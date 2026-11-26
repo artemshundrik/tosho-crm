@@ -219,8 +219,9 @@ export const canMarkContacted = (actor: RequestActor, request: RequestWithReacti
   request.channel === "website" &&
   request.kind === "ad" &&
   request.assigned_user_id === actor.userId &&
-  (request.status === "new" || request.status === "in_progress") &&
-  (request.first_response_at === null || request.awaiting_reply);
+  (((request.status === "new" || request.status === "in_progress") && (request.first_response_at === null || request.awaiting_reply)) ||
+    // Повторна заявка від клієнта, що вже став лідом: статус лишається, гасимо лише «Чекає відповіді».
+    (request.status === "lead" && request.awaiting_reply));
 
 export const canDecline = (actor: RequestActor, request: RequestWithReaction): boolean =>
   request.kind === "ad" &&

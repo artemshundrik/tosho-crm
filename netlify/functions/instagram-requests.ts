@@ -344,10 +344,11 @@ export const handler = async (event: HttpEvent) => {
         // Лише «Чекає відповіді», якщо перша реакція вже є: firstResponsePatch тоді порожній.
         const { data: marked, error: markError } = await tosho
           .from("instagram_requests")
-          .update({ ...firstResponsePatch(request, now, actor.userId, workHoursOf(settings)), awaiting_reply: false })
+          // У ліда статус не чіпаємо: лише гасимо «Чекає відповіді».
+          .update(request.status === "lead" ? { awaiting_reply: false } : { ...firstResponsePatch(request, now, actor.userId, workHoursOf(settings)), awaiting_reply: false })
           .eq("id", request.id)
           .eq("assigned_user_id", actor.userId)
-          .in("status", ["new", "in_progress"])
+          .in("status", ["new", "in_progress", "lead"])
           .select("id");
         if (markError) throw new Error(`instagram_requests: ${markError.message}`);
         if (!marked || marked.length === 0) return jsonResponse(409, { error: "Заявку вже передали або змінили. Оновіть сторінку." });

@@ -178,6 +178,8 @@ describe("«Зв'язався» і «Відмовитись»", () => {
     expect(canMarkContacted(other, repeated)).toBe(false);
     expect(canMarkContacted(me, { ...repeated, status: "closed" })).toBe(false);
     expect(canMarkContacted(me, { ...repeated, awaiting_reply: false })).toBe(false);
+    expect(canMarkContacted(me, { ...repeated, status: "lead" })).toBe(true);
+    expect(canMarkContacted(me, { ...repeated, status: "lead", awaiting_reply: false })).toBe(false);
   });
 
   it("Відмовитись: менеджер до першої реакції, не СЕО", () => {
