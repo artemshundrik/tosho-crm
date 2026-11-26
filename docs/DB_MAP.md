@@ -473,6 +473,9 @@ Defined in [scripts/instagram-requests-schema.sql](/Users/artem/Projects/tosho-c
 - `instagram_requests` — a conversation with its assignee, status and deadlines. `kind = 'other'` is a conversation not from an ad
 - `instagram_messages` — messages of a request
 - `instagram_request_events` — history of a request
+- `instagram_requests.channel` — `instagram` (default) or `website`: where the request came from (form on tosho.agency)
+- `instagram_requests.email` — customer email from the website form; null for Instagram
+- `instagram_settings.website_alerted_at` — when the team was last alerted about website requests
 
 Practical implication:
 - the browser only reads: `authenticated` has `select`, every write goes through the `instagram-requests` function under service role, so handover, timer and first reply settle in one place
