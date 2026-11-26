@@ -3,6 +3,18 @@ import { toneBadgeClass, type Tone } from "@/lib/statusTones";
 import { cn } from "@/lib/utils";
 import type { WorkspaceMemberDisplayRow } from "@/lib/workspaceMemberDirectory";
 
+import { CHANNELS } from "./channels";
+import type { RequestChannel } from "./rules";
+
+export function ChannelIcon({ channel }: { channel: RequestChannel }) {
+  const { Icon, label } = CHANNELS[channel];
+  return (
+    <span role="img" aria-label={label} title={label} className="inline-flex shrink-0 text-muted-foreground">
+      <Icon className="size-3.5" />
+    </span>
+  );
+}
+
 export const ToneTag = ({ text, tone, className }: { text: string; tone: Tone; className?: string }) => (
   <span className={cn("inline-flex items-center whitespace-nowrap rounded-md px-1.5 py-px text-2xs", toneBadgeClass[tone], className)}>{text}</span>
 );

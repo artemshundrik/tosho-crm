@@ -19,23 +19,14 @@ import {
   type RequestTab,
 } from "./presentation";
 import type { RequestRow } from "./queries";
-import { TestTag, ToneTag, OwnerMark } from "./ui";
+import { ChannelIcon, TestTag, ToneTag, OwnerMark } from "./ui";
 import type { WorkHours } from "./rules";
 
 const channelOptions: Array<{ key: ChannelFilter; label: string }> = [
   { key: "all", label: "Усі" },
   { key: "website", label: CHANNELS.website.label },
-  ...(INSTAGRAM_CHANNEL_LIVE ? [{ key: "instagram" as const, label: CHANNELS.instagram.label }] : []),
+  { key: "instagram", label: CHANNELS.instagram.label },
 ];
-
-function ChannelIcon({ channel }: { channel: RequestRow["channel"] }) {
-  const { Icon, label } = CHANNELS[channel];
-  return (
-    <span role="img" aria-label={label} title={label} className="inline-flex shrink-0 text-muted-foreground">
-      <Icon className="size-3.5" />
-    </span>
-  );
-}
 
 type Props = {
   requests: RequestRow[];

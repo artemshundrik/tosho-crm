@@ -8,11 +8,11 @@ import { ROUTES } from "@/layout/routes";
 import { cn } from "@/lib/utils";
 import type { WorkspaceMemberDisplayRow } from "@/lib/workspaceMemberDirectory";
 
-import { INSTAGRAM_CHANNEL_LIVE } from "./channels";
+import { CHANNELS, INSTAGRAM_CHANNEL_LIVE, type ChannelFilter } from "./channels";
 import { STATS_WINDOW_DAYS, clientName, firstResponseText, lastMessageText, messageTime, requestStatus, teamStats } from "./presentation";
 import type { RequestRow } from "./queries";
 import type { WorkHours } from "./rules";
-import { OwnerMark, SectionLabel, TestTag, ToneTag } from "./ui";
+import { ChannelIcon, OwnerMark, SectionLabel, TestTag, ToneTag } from "./ui";
 
 type Props = {
   requests: RequestRow[];
@@ -33,10 +33,12 @@ const minutesText = (minutes: number | null) => (minutes === null ? "—" : `${m
 export function TeamTable({ requests, userId, managers, memberById, now, hours, onOpenSettings, className }: Props) {
   const navigate = useNavigate();
   const [filter, setFilter] = React.useState<string | null>(null);
+  const [channel, setChannel] = React.useState<ChannelFilter>("all");
   const stats = teamStats(requests, now);
   const otherCount = requests.filter((request) => request.kind === "other" && request.status !== "closed").length;
 
   const rows = requests.filter((request) => {
+    if (channel !== "all" && request.channel !== channel) return false;
     if (filter === OTHER) return request.kind === "other";
     if (request.kind === "other") return false;
     return !filter || request.assigned_user_id === filter;
@@ -72,6 +74,14 @@ export function TeamTable({ requests, userId, managers, memberById, now, hours, 
         ))}
         <span className="ml-auto self-end text-xs text-muted-foreground">за {STATS_WINDOW_DAYS} днів</span>
       </section>
+
+      <div className="flex flex-wrap gap-1">
+        {(["all", "website", "instagram"] as const).map((key) => (
+          <button key={key} type="button" className={chip(channel === key)} onClick={() => setChannel(key)}>
+            {key === "all" ? "Усі канали" : CHANNELS[key].label}
+          </button>
+        ))}
+      </div>
 
       <div className="flex flex-wrap gap-1">
         <button type="button" className={chip(filter === null)} onClick={() => setFilter(null)}>
@@ -118,6 +128,7 @@ export function TeamTable({ requests, userId, managers, memberById, now, hours, 
                 return (
                   <TableRow key={request.id} className="cursor-pointer" onClick={() => navigate(href)}>
                     <TableCell className="whitespace-nowrap font-semibold">
+                      <ChannelIcon channel={request.channel} />{" "}
                       <a
                         href={href}
                         onClick={(event) => {
