@@ -33,6 +33,8 @@ const request = (patch: Partial<InstagramRequestRow> = {}): InstagramRequestRow 
   external_user_id: "e",
   handle: "olha",
   display_name: null,
+  channel: "instagram",
+  email: null,
   kind: "ad",
   status: "new",
   assigned_user_id: "me",

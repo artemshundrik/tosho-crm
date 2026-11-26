@@ -27,6 +27,8 @@ const request = (patch: Partial<RequestRow> = {}): RequestRow => ({
   handle: "olha",
   display_name: null,
   avatar_url: null,
+  channel: "instagram",
+  email: null,
   kind: "ad",
   status: "new",
   assigned_user_id: "me",

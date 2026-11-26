@@ -46,6 +46,7 @@ export type RequestRow = RequestAccessShape & {
   awaiting_reply: boolean;
   auto_replied_at: string | null;
   is_test: boolean;
+  email: string | null;
   created_at: string;
 };
 

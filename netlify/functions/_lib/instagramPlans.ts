@@ -49,6 +49,7 @@ export type InstagramRequestRow = RequestAccessShape & {
   ad_id: string | null;
   ad_title: string | null;
   is_test: boolean;
+  email: string | null;
   created_by: string | null;
 };
 

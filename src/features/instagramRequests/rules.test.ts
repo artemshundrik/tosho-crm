@@ -118,8 +118,8 @@ describe("вікно відповіді", () => {
 });
 
 describe("хто що може", () => {
-  const mine = { kind: "ad", status: "new", assigned_user_id: "me" } as const;
-  const other = { kind: "ad", status: "in_progress", assigned_user_id: "them" } as const;
+  const mine = { channel: "instagram", kind: "ad", status: "new", assigned_user_id: "me" } as const;
+  const other = { channel: "instagram", kind: "ad", status: "in_progress", assigned_user_id: "them" } as const;
   const manager = { userId: "me", isOwnerOrCeo: false };
   const ceo = { userId: "boss", isOwnerOrCeo: true };
 
@@ -130,7 +130,7 @@ describe("хто що може", () => {
   });
 
   it("у розмові не з реклами пише керівник, менеджер ні", () => {
-    const talk = { kind: "other", status: "new", assigned_user_id: null } as const;
+    const talk = { channel: "instagram", kind: "other", status: "new", assigned_user_id: null } as const;
     expect(canReply(ceo, talk)).toBe(true);
     expect(canReply(manager, talk)).toBe(false);
   });

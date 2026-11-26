@@ -180,7 +180,9 @@ export const isReplyWindowOpen = (lastClientMessageAt: string | Date | null | un
 };
 
 export type RequestActor = { userId: string; isOwnerOrCeo: boolean };
+export type RequestChannel = "instagram" | "website";
 export type RequestAccessShape = {
+  channel: RequestChannel;
   kind: "ad" | "other";
   status: "new" | "in_progress" | "lead" | "closed";
   assigned_user_id: string | null;
