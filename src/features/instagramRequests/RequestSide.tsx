@@ -11,6 +11,7 @@ import { listCustomersBySearch, listLeadsBySearch } from "@/lib/toshoApi";
 import { cn } from "@/lib/utils";
 
 import { createLeadFromDraft, findExistingParty, validateLeadDraft, type ExistingParty, type LeadDraft } from "./createLead";
+import { INSTAGRAM_CHANNEL_LIVE } from "./channels";
 import { eventText, hasContact, messageTime, requestStatus } from "./presentation";
 import { useRequestAction, type EventRow, type RequestRow } from "./queries";
 import { canClose, canManage, canReopen, type RequestActor, type WorkHours } from "./rules";
@@ -75,7 +76,7 @@ export function RequestSide({ request, events, actor, teamId, nameOf, now, hours
   const createLead = async (force: boolean) => {
     const person = request.assigned_user_id ?? actor.userId;
     const manager = { userId: person, name: nameOf(person) ?? "" };
-    const draft: LeadDraft = { company: company.trim(), firstName: firstName.trim(), contact: contact.trim(), handle: request.handle ?? "" };
+    const draft: LeadDraft = { company: company.trim(), firstName: firstName.trim(), contact: contact.trim(), handle: request.handle ?? "", channel: request.channel, email: request.email ?? "" };
     const invalid = validateLeadDraft(draft, manager);
     setLeadError(invalid);
     setDuplicate(null);
@@ -142,6 +143,14 @@ export function RequestSide({ request, events, actor, teamId, nameOf, now, hours
               onBlur={saveContact}
             />
           </div>
+          {request.email ? (
+            <div className="flex flex-col gap-1">
+              <span className="text-xs text-muted-foreground">E-mail</span>
+              <a href={`mailto:${request.email}`} className="truncate text-md text-primary hover:underline">
+                {request.email}
+              </a>
+            </div>
+          ) : null}
           <Button size="lg" variant={leadReady ? "primary" : "secondary"} loading={creatingLead} onClick={() => void createLead(false)}>
             Створити ліда
           </Button>
@@ -194,7 +203,7 @@ export function RequestSide({ request, events, actor, teamId, nameOf, now, hours
         </Button>
       ) : null}
 
-      {request.kind === "other" && actor.isOwnerOrCeo && request.status !== "closed" ? (
+      {INSTAGRAM_CHANNEL_LIVE && request.kind === "other" && actor.isOwnerOrCeo && request.status !== "closed" ? (
         <>
           <Button size="lg" loading={action.isPending} onClick={() => action.mutate({ action: "convert_other", requestId: request.id })}>
             Це клієнт: передати менеджеру
@@ -205,7 +214,7 @@ export function RequestSide({ request, events, actor, teamId, nameOf, now, hours
         </>
       ) : null}
 
-      {request.is_test && actor.isOwnerOrCeo ? <TestPanel request={request} /> : null}
+      {INSTAGRAM_CHANNEL_LIVE && request.channel === "instagram" && request.is_test && actor.isOwnerOrCeo ? <TestPanel request={request} /> : null}
 
       <div className="flex flex-col gap-2 border-t border-line-subtle pt-3">
         <SectionLabel>Історія</SectionLabel>

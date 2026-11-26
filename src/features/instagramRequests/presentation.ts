@@ -4,6 +4,7 @@
  */
 import type { Tone } from "@/lib/statusTones";
 
+import type { ChannelFilter } from "./channels";
 import type { EventRow, RequestRow } from "./queries";
 import {
   closeReasonLabel,
@@ -11,6 +12,7 @@ import {
   isWorkingTime,
   workingMinutesBetween,
   canReply,
+  type RequestChannel,
   type RequestActor,
   type WorkHours,
 } from "./rules";
@@ -30,6 +32,9 @@ export function matchesTab(request: Pick<RequestRow, "kind" | "status">, tab: Re
   if (tab === "active") return request.status === "new" || request.status === "in_progress";
   return request.status === tab;
 }
+
+export const matchesChannel = (request: Pick<RequestRow, "channel">, filter: ChannelFilter): boolean =>
+  filter === "all" || request.channel === filter;
 
 export const clientName = (request: Pick<RequestRow, "handle" | "display_name">): string =>
   request.handle || request.display_name || "Клієнт";
@@ -222,6 +227,10 @@ export function eventText(event: EventRow, nameOf: (userId: string | null) => st
       return `Лід: ${event.note ?? "картка"}`;
     case "converted":
       return "Переведено в заявку";
+    case "contacted":
+      return `Зв'язався: ${actor ?? "колега"}`;
+    case "declined":
+      return `${from ?? "Колега"} відмовився, передана: ${to}`;
     case "no_manager":
       return "Немає доступного менеджера";
     case "ad_seen":
@@ -249,9 +258,12 @@ const median = (values: number[]): number | null => {
   return sorted.length % 2 ? sorted[middle] : Math.round((sorted[middle - 1] + sorted[middle]) / 2);
 };
 
+const channelMedian = (rows: RequestRow[], channel: RequestChannel): number | null =>
+  median(rows.filter((request) => request.channel === channel).map((request) => request.first_response_minutes).filter((minutes): minutes is number => minutes !== null));
+
 export const STATS_WINDOW_DAYS = 30;
 
-export type TeamStats = { fresh: number; working: number; leads: number; closed: number; replyMinutes: number | null };
+export type TeamStats = { fresh: number; working: number; leads: number; closed: number; replyMinutes: Record<RequestChannel, number | null> };
 
 /** Цифри керівника: заявки з реклами за 30 днів. Тестові не рахуються. Медіана, бо одна нічна заявка не має псувати картину. */
 export function teamStats(requests: RequestRow[], now: Date): TeamStats {
@@ -262,7 +274,10 @@ export function teamStats(requests: RequestRow[], now: Date): TeamStats {
     working: rows.filter((request) => request.status === "in_progress").length,
     leads: rows.filter((request) => request.status === "lead").length,
     closed: rows.filter((request) => request.status === "closed").length,
-    replyMinutes: median(rows.map((request) => request.first_response_minutes).filter((minutes): minutes is number => minutes !== null)),
+    replyMinutes: {
+      instagram: channelMedian(rows, "instagram"),
+      website: channelMedian(rows, "website"),
+    },
   };
 }
 
@@ -288,7 +303,7 @@ export function managerLoad(requests: RequestRow[], userId: string, now: Date): 
 }
 
 /** Заповнює форму ліда тим, що менеджер уже дізнався. Телефон і Telegram живуть у різних полях. */
-export function leadPrefill(request: Pick<RequestRow, "company_name" | "contact" | "display_name" | "handle">) {
+export function leadPrefill(request: Pick<RequestRow, "company_name" | "contact" | "display_name" | "handle" | "channel" | "email">) {
   const contact = (request.contact ?? "").trim();
   const digits = contact.replace(/\D/g, "");
   const isPhone = digits.length >= 9 && /^[+\d\s()-]+$/.test(contact);
@@ -299,7 +314,8 @@ export function leadPrefill(request: Pick<RequestRow, "company_name" | "contact"
     lastName: rest.join(" "),
     phones: [isPhone ? contact : ""],
     telegram: isPhone ? "" : contact,
-    source: "Instagram",
+    email: request.email ?? "",
+    source: request.channel === "website" ? "Сайт" : "Instagram",
   };
 }
 

@@ -8,10 +8,12 @@ import { ROUTES } from "@/layout/routes";
 import { cn } from "@/lib/utils";
 import type { WorkspaceMemberDisplayRow } from "@/lib/workspaceMemberDirectory";
 
+import { CHANNELS, INSTAGRAM_CHANNEL_LIVE, type ChannelFilter } from "./channels";
 import {
   REQUEST_TABS,
   clientName,
   managerLoad,
+  matchesChannel,
   matchesTab,
   requestTag,
   type RequestTab,
@@ -19,6 +21,21 @@ import {
 import type { RequestRow } from "./queries";
 import { TestTag, ToneTag, OwnerMark } from "./ui";
 import type { WorkHours } from "./rules";
+
+const channelOptions: Array<{ key: ChannelFilter; label: string }> = [
+  { key: "all", label: "Усі" },
+  { key: "website", label: CHANNELS.website.label },
+  ...(INSTAGRAM_CHANNEL_LIVE ? [{ key: "instagram" as const, label: CHANNELS.instagram.label }] : []),
+];
+
+function ChannelIcon({ channel }: { channel: RequestRow["channel"] }) {
+  const { Icon, label } = CHANNELS[channel];
+  return (
+    <span role="img" aria-label={label} title={label} className="inline-flex shrink-0 text-muted-foreground">
+      <Icon className="size-3.5" />
+    </span>
+  );
+}
 
 type Props = {
   requests: RequestRow[];
@@ -34,6 +51,7 @@ type Props = {
 
 export function RequestsList({ requests, selectedId, userId, isOwnerOrCeo, managers, memberById, now, hours, className }: Props) {
   const [tab, setTab] = React.useState<RequestTab>("active");
+  const [channel, setChannel] = React.useState<ChannelFilter>("all");
   const [scope, setScope] = React.useState<"mine" | "all">(isOwnerOrCeo ? "all" : "mine");
 
   // Посилання зі сповіщення веде на конкретну заявку: вона має бути видна в списку.
@@ -45,9 +63,10 @@ export function RequestsList({ requests, selectedId, userId, isOwnerOrCeo, manag
     lastSelectedRef.current = selected.id;
     if (selectedTab) setTab(selectedTab);
     if (selected.assigned_user_id !== userId) setScope("all");
+    setChannel("all");
   }, [selected, selectedTab, userId]);
 
-  const inTab = requests.filter((request) => matchesTab(request, tab));
+  const inTab = requests.filter((request) => matchesTab(request, tab) && matchesChannel(request, channel));
   const mine = inTab.filter((request) => request.assigned_user_id === userId);
   const rows = scope === "mine" ? mine : inTab;
 
@@ -76,8 +95,16 @@ export function RequestsList({ requests, selectedId, userId, isOwnerOrCeo, manag
           <ManagersPanel requests={requests} managers={managers} now={now} />
         )}
 
+        <SegmentedGroup className="flex gap-0.5 rounded-lg bg-muted p-0.5" aria-label="Канал заявки">
+          {channelOptions.map((option) => (
+            <Button key={option.key} variant="segmented" size="sm" className="flex-1" aria-pressed={channel === option.key} onClick={() => setChannel(option.key)}>
+              {option.label}
+            </Button>
+          ))}
+        </SegmentedGroup>
+
         <div className="flex flex-wrap gap-1" role="tablist" aria-label="Вкладки заявок">
-          {REQUEST_TABS.filter((item) => isOwnerOrCeo || !item.reviewersOnly).map((item) => (
+          {REQUEST_TABS.filter((item) => (isOwnerOrCeo || !item.reviewersOnly) && (INSTAGRAM_CHANNEL_LIVE || item.key !== "other")).map((item) => (
             <button
               key={item.key}
               type="button"
@@ -119,11 +146,13 @@ export function RequestsList({ requests, selectedId, userId, isOwnerOrCeo, manag
                     {request.awaiting_reply && request.status !== "new" ? (
                       <span role="img" aria-label="Чекає відповіді" className={cn("size-1.5 shrink-0 rounded-full", toneDotClass.warning)} />
                     ) : null}
+                    <ChannelIcon channel={request.channel} />
                     <span className="truncate font-semibold">{clientName(request)}</span>
                     {request.is_test ? <TestTag /> : null}
                   </span>
                   <ToneTag {...tag} />
                 </span>
+                {request.channel === "website" && request.contact ? <span className="truncate text-muted-foreground">{request.contact}</span> : null}
                 <span className="truncate text-muted-foreground">{request.last_message_preview}</span>
                 {request.kind === "ad" ? <OwnerMark member={owner} isMe={request.assigned_user_id === userId} /> : null}
               </Link>

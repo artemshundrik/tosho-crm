@@ -6,6 +6,7 @@ import {
   firstResponseText,
   leadPrefill,
   managerLoad,
+  matchesChannel,
   matchesTab,
   previousAssignee,
   requestBanner,
@@ -166,7 +167,11 @@ describe("цифри керівника", () => {
       request({ kind: "other" }),
       request({}),
     ];
-    expect(teamStats(rows, now)).toEqual({ fresh: 1, working: 1, leads: 1, closed: 1, replyMinutes: 4 });
+    expect(teamStats(rows, now)).toEqual({ fresh: 1, working: 1, leads: 1, closed: 1, replyMinutes: { instagram: 4, website: null } });
+  });
+  it("час реакції окремо за каналами", () => {
+    const stats = teamStats([request({ channel: "website", first_response_minutes: 4 }), request({ channel: "instagram", first_response_minutes: 20 })], now);
+    expect(stats.replyMinutes).toEqual({ website: 4, instagram: 20 });
   });
   it("завантаження менеджера", () => {
     const rows = [request(), request({ status: "in_progress", first_response_by: "me", first_response_minutes: 6 }), request({ assigned_user_id: "x" })];
@@ -191,7 +196,7 @@ describe("історія", () => {
 
 describe("форма ліда", () => {
   it("телефон і Telegram у свої поля", () => {
-    expect(leadPrefill({ company_name: "Бренд", contact: "+380 67 000 00 00", display_name: "Ольга Коваль", handle: "o" })).toMatchObject({
+    expect(leadPrefill({ company_name: "Бренд", contact: "+380 67 000 00 00", display_name: "Ольга Коваль", handle: "o", channel: "instagram", email: null })).toMatchObject({
       companyName: "Бренд",
       firstName: "Ольга",
       lastName: "Коваль",
@@ -199,7 +204,7 @@ describe("форма ліда", () => {
       telegram: "",
       source: "Instagram",
     });
-    expect(leadPrefill({ company_name: null, contact: "@olha", display_name: null, handle: "o" })).toMatchObject({ phones: [""], telegram: "@olha", firstName: "" });
+    expect(leadPrefill({ company_name: null, contact: "@olha", display_name: null, handle: "o", channel: "instagram", email: null })).toMatchObject({ phones: [""], telegram: "@olha", firstName: "" });
   });
 });
 
@@ -207,5 +212,23 @@ describe("вкладення", () => {
   it("javascript: і чужі формати не проходять", () => {
     expect(safeAttachments([{ url: "javascript:alert(1)" }, { url: "https://x/a.jpg", type: "image" }, null, "x"])).toEqual([{ url: "https://x/a.jpg", isImage: true, name: "Вкладення" }]);
     expect(safeAttachments("nope")).toEqual([]);
+  });
+});
+
+describe("канал заявки", () => {
+  it("лід із сайту: джерело «Сайт», телефон і e-mail", () => {
+    const p = leadPrefill({ company_name: "Ромашка", contact: "0671234567", display_name: "Олена", handle: null, channel: "website", email: "o@example.com" });
+    expect(p.source).toBe("Сайт");
+    expect(p.phones).toEqual(["0671234567"]);
+    expect(p.email).toBe("o@example.com");
+  });
+  it("фільтр каналу", () => {
+    expect(matchesChannel({ channel: "website" }, "all")).toBe(true);
+    expect(matchesChannel({ channel: "website" }, "instagram")).toBe(false);
+  });
+  it("тексти нових подій", () => {
+    const event = (patch: Partial<EventRow>): EventRow => ({ id: "e", request_id: "r", kind: "assigned", from_user_id: null, to_user_id: null, actor_user_id: null, note: null, created_at: "", ...patch });
+    expect(eventText(event({ kind: "contacted", actor_user_id: "u1" }), () => "Ія")).toBe("Зв'язався: Ія");
+    expect(eventText(event({ kind: "declined", from_user_id: "u1", to_user_id: "u2" }), (id) => (id === "u1" ? "Ія" : "Петро"))).toBe("Ія відмовився, передана: Петро");
   });
 });

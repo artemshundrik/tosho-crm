@@ -8,6 +8,7 @@ import { ROUTES } from "@/layout/routes";
 import { cn } from "@/lib/utils";
 import type { WorkspaceMemberDisplayRow } from "@/lib/workspaceMemberDirectory";
 
+import { INSTAGRAM_CHANNEL_LIVE } from "./channels";
 import { STATS_WINDOW_DAYS, clientName, firstResponseText, lastMessageText, messageTime, requestStatus, teamStats } from "./presentation";
 import type { RequestRow } from "./queries";
 import type { WorkHours } from "./rules";
@@ -25,6 +26,8 @@ type Props = {
 };
 
 const OTHER = "__other";
+
+const minutesText = (minutes: number | null) => (minutes === null ? "—" : `${minutes} хв`);
 
 /** Стартовий екран власника й СЕО: уся команда одним поглядом, клік відкриває розмову. */
 export function TeamTable({ requests, userId, managers, memberById, now, hours, onOpenSettings, className }: Props) {
@@ -44,7 +47,8 @@ export function TeamTable({ requests, userId, managers, memberById, now, hours, 
     ["В роботі", String(stats.working)],
     ["Стали лідом", String(stats.leads)],
     ["Закриті без ліда", String(stats.closed)],
-    ["Перша відповідь", stats.replyMinutes === null ? "—" : `${stats.replyMinutes} хв`],
+    ["Відповідь, сайт", minutesText(stats.replyMinutes.website)],
+    ...(INSTAGRAM_CHANNEL_LIVE ? ([["Відповідь, Instagram", minutesText(stats.replyMinutes.instagram)]] as Array<[string, string]>) : []),
   ];
   const chip = (active: boolean) =>
     cn("h-7 rounded-md px-2.5 text-md", active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted");
@@ -78,9 +82,11 @@ export function TeamTable({ requests, userId, managers, memberById, now, hours, 
             {manager.label}
           </button>
         ))}
-        <button type="button" className={chip(filter === OTHER)} onClick={() => setFilter(OTHER)}>
-          Інше{otherCount > 0 ? ` ${otherCount}` : ""}
-        </button>
+        {INSTAGRAM_CHANNEL_LIVE ? (
+          <button type="button" className={chip(filter === OTHER)} onClick={() => setFilter(OTHER)}>
+            Інше{otherCount > 0 ? ` ${otherCount}` : ""}
+          </button>
+        ) : null}
       </div>
 
       <div className="rounded-xl border border-line bg-card">
@@ -100,7 +106,7 @@ export function TeamTable({ requests, userId, managers, memberById, now, hours, 
               <TableRow>
                 <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
                   {requests.length === 0
-                    ? "Заявок ще немає. Вони з'являться, коли підключимо Instagram. Перевірити роботу можна на тестовій заявці в налаштуваннях."
+                    ? "Заявок ще немає. Вони з'являться, коли хтось залишить заявку на сайті."
                     : "Тут поки порожньо."}
                 </TableCell>
               </TableRow>

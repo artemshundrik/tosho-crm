@@ -4,14 +4,15 @@ import { findParty } from "@/lib/partyNameMatch";
 import { listCustomersBySearch, listLeadsBySearch } from "@/lib/toshoApi";
 
 import { leadPrefill } from "./presentation";
+import type { RequestChannel } from "./rules";
 
-export type LeadDraft = { company: string; firstName: string; contact: string; handle: string };
+export type LeadDraft = { company: string; firstName: string; contact: string; handle: string; channel: RequestChannel; email: string };
 export type ExistingParty = { kind: "customer" | "lead"; id: string; name: string };
 type Person = { userId: string; name: string };
 
 /** Форма ліда зі значень на екрані, а не з бази: збереження полів могло ще не дійти. */
-export function buildLeadForm({ company, firstName, contact, handle }: LeadDraft, manager: Person) {
-  const prefill = leadPrefill({ company_name: company, contact, display_name: firstName, handle });
+export function buildLeadForm({ company, firstName, contact, handle, channel, email }: LeadDraft, manager: Person) {
+  const prefill = leadPrefill({ company_name: company, contact, display_name: firstName, handle, channel, email });
   return { ...createEmptyLeadForm({ label: manager.name, id: manager.userId }), ...prefill };
 }
 

@@ -11,6 +11,7 @@ import { ROUTES } from "@/layout/routes";
 import { cn } from "@/lib/utils";
 import type { WorkspaceMemberDisplayRow } from "@/lib/workspaceMemberDirectory";
 
+import { INSTAGRAM_CHANNEL_LIVE } from "./channels";
 import { callRequests, useRequestAction, type SettingsRow } from "./queries";
 import { SectionLabel } from "./ui";
 
@@ -148,6 +149,7 @@ export function SettingsDialog({ open, onOpenChange, settings, managers, reviewe
                 ))}
               </div>
             </div>
+            {INSTAGRAM_CHANNEL_LIVE ? (
             <div className="flex flex-col gap-2">
               <SectionLabel>Хто переглядає «Інше»</SectionLabel>
               <div className="flex flex-wrap gap-1.5">
@@ -161,16 +163,23 @@ export function SettingsDialog({ open, onOpenChange, settings, managers, reviewe
                 ))}
               </div>
             </div>
+            ) : null}
+            {INSTAGRAM_CHANNEL_LIVE ? (
             <div className="flex flex-col gap-1">
               <label htmlFor="set-auto" className="text-xs text-muted-foreground">
                 Автовідповідь поза робочим часом
               </label>
               <AutoTextarea id="set-auto" value={form.auto_reply_text} maxLength={1000} onChange={(event) => patch({ auto_reply_text: event.target.value })} />
             </div>
+            ) : null}
             <DialogFooter className="sm:justify-between">
-              <Button variant="ghost" onClick={() => setView("test")}>
-                Тестова заявка
-              </Button>
+              {INSTAGRAM_CHANNEL_LIVE ? (
+                <Button variant="ghost" onClick={() => setView("test")}>
+                  Тестова заявка
+                </Button>
+              ) : (
+                <span />
+              )}
               <div className="flex flex-col-reverse gap-2 sm:flex-row">
                 <Button variant="outline" onClick={() => onOpenChange(false)}>
                   Скасувати

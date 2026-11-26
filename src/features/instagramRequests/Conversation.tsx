@@ -9,6 +9,7 @@ import { toneBadgeClass } from "@/lib/statusTones";
 import { cn } from "@/lib/utils";
 import type { WorkspaceMemberDisplayRow } from "@/lib/workspaceMemberDirectory";
 
+import { CHANNELS } from "./channels";
 import {
   clientName,
   composerBlockedReason,
@@ -17,9 +18,9 @@ import {
   safeAttachments,
   type BannerContext,
 } from "./presentation";
-import { RequestActionError, callRequests, requestKeys, type MessageRow, type RequestRow } from "./queries";
+import { RequestActionError, callRequests, requestKeys, useRequestAction, type MessageRow, type RequestRow } from "./queries";
 import { useQueryClient } from "@tanstack/react-query";
-import { canClaim, canPass, type RequestActor } from "./rules";
+import { canClaim, canDecline, canMarkContacted, canPass, type RequestActor } from "./rules";
 import { OwnerMark, TestTag } from "./ui";
 
 type Props = {
@@ -69,6 +70,10 @@ export function Conversation({ request, messages, actor, assignee, nameOf, banne
   const mine = request.assigned_user_id === actor.userId;
   const banner = requestBanner(request, { ...bannerContext, actor, assigneeName: assignee?.label ?? null });
   const blocked = composerBlockedReason(request, actor, now, assignee?.label ?? null);
+  const isWebsite = request.channel === "website";
+  const ChannelMark = CHANNELS[request.channel].Icon;
+  const decline = useRequestAction();
+  const contacted = useRequestAction();
   const ownerLine = mine ? "Займаєтесь ви" : assignee ? `Займається ${assignee.label}` : "Ніхто не займається";
 
   React.useEffect(() => {
@@ -124,11 +129,14 @@ export function Conversation({ request, messages, actor, assignee, nameOf, banne
             Усі заявки
           </Link>
           <span className="flex items-center gap-1.5 text-sm font-semibold">
+            <span role="img" aria-label={CHANNELS[request.channel].label} title={CHANNELS[request.channel].label} className="inline-flex shrink-0 text-muted-foreground">
+              <ChannelMark className="size-4" />
+            </span>
             <span className="truncate">{clientName(request)}</span>
             {request.is_test ? <TestTag /> : null}
           </span>
           <span className="text-xs text-muted-foreground">
-            {request.kind === "other" ? "Написали не з реклами" : request.ad_title ? `Прийшла з реклами «${request.ad_title}»` : "Прийшла з реклами"}
+            {isWebsite ? "Заявка з форми на сайті" : request.kind === "other" ? "Написали не з реклами" : request.ad_title ? `Прийшла з реклами «${request.ad_title}»` : "Прийшла з реклами"}
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -141,6 +149,11 @@ export function Conversation({ request, messages, actor, assignee, nameOf, banne
           {canPass(actor, request) ? (
             <Button variant="outline" size="md" onClick={onPass}>
               Передати
+            </Button>
+          ) : null}
+          {!isWebsite && canDecline(actor, request) ? (
+            <Button variant="outline" size="md" disabled={decline.isPending} onClick={() => decline.mutate({ action: "decline", requestId: request.id })}>
+              Відмовитись
             </Button>
           ) : null}
           {canClaim(actor, request) ? (
@@ -201,7 +214,34 @@ export function Conversation({ request, messages, actor, assignee, nameOf, banne
       </div>
 
       <div className="px-4 pb-4 md:px-5 md:pb-5">
-        {blocked ? (
+        {isWebsite ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-card px-3 py-2.5 text-md">
+            <div className="flex min-w-0 flex-col gap-0.5">
+              {request.contact ? (
+                <a href={`tel:${request.contact.replace(/[^\d+]/g, "")}`} className="text-primary hover:underline">
+                  {request.contact}
+                </a>
+              ) : null}
+              {request.email ? (
+                <a href={`mailto:${request.email}`} className="truncate text-primary hover:underline">
+                  {request.email}
+                </a>
+              ) : null}
+            </div>
+            <div className="flex gap-2">
+              {canDecline(actor, request) ? (
+                <Button variant="outline" size="md" disabled={decline.isPending || contacted.isPending} onClick={() => decline.mutate({ action: "decline", requestId: request.id })}>
+                  Відмовитись
+                </Button>
+              ) : null}
+              {canMarkContacted(actor, request) ? (
+                <Button size="md" loading={contacted.isPending} disabled={decline.isPending} onClick={() => contacted.mutate({ action: "contacted", requestId: request.id })}>
+                  Зв'язався
+                </Button>
+              ) : null}
+            </div>
+          </div>
+        ) : blocked ? (
           <div className="rounded-xl bg-muted p-3 text-md text-muted-foreground">{blocked}</div>
         ) : (
           <div className="flex flex-col gap-2 rounded-xl border border-line bg-card px-3 py-2.5">

@@ -64,10 +64,10 @@ const ownerOrSeo = (ctx: RoleContext) => isOwner(ctx) || job(ctx) === "seo";
 const canReadInstagramRequests = (ctx: RoleContext) => ownerOrSeo(ctx) || isRequestManagerRole(ctx.jobRole);
 
 /**
- * Запобіжник до підключення Meta: поки заявок із Instagram немає, менеджери не
- * бачать порожнього розділу. На запуску перемикається одним цим рядком.
+ * Розділ «Заявки» відкритий: заявки з сайту йдуть у нього вже зараз. Усе, що
+ * стосується лише Instagram, ховає `INSTAGRAM_CHANNEL_LIVE` у features/instagramRequests.
  */
-const INSTAGRAM_REQUESTS_LIVE = false;
+const REQUESTS_LIVE = true;
 
 export type ModuleDefinition = {
   key: ModuleKey;
@@ -126,7 +126,7 @@ export const MODULE_DEFINITIONS: ModuleDefinition[] = [
   { key: "orders", label: "Замовлення", group: "orders" },
   {
     key: "instagram_requests",
-    label: "Заявки з Instagram",
+    label: "Заявки",
     group: "orders",
     // Дані ріже база: іншій посаді галочка показала б порожній розділ.
     restrictedTo: canReadInstagramRequests,
@@ -253,7 +253,7 @@ const SALES_MENU: ModuleKey[] = ["overview", "customers", "quotes", "orders", "c
 const SALES_MANAGER_MENU: ModuleKey[] = [...SALES_MENU, "documents"];
 
 /** Менеджери продажів, які беруть заявки по колу. PM і офіс-менеджер їх не отримують. */
-const REQUEST_MANAGER_MENU: ModuleKey[] = INSTAGRAM_REQUESTS_LIVE
+const REQUEST_MANAGER_MENU: ModuleKey[] = REQUESTS_LIVE
   ? [...SALES_MANAGER_MENU, "instagram_requests"]
   : SALES_MANAGER_MENU;
 
