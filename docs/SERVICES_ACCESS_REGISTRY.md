@@ -86,6 +86,7 @@ Variables in use:
   - `SUPABASE_SERVICE_ROLE_KEY`
   - `WEB_PUSH_VAPID_PUBLIC_KEY`
   - `WEB_PUSH_VAPID_PRIVATE_KEY`
+- `WEBSITE_REQUESTS_KEY`
   - `WEB_PUSH_VAPID_SUBJECT`
 
 Notes:
@@ -193,6 +194,19 @@ Used in:
 Config:
 - no secret found
 - fixed public URL: `https://minfin.com.ua/ua/currency/mb/`
+
+### 7. Website requests (tosho.agency -> CRM)
+
+Role:
+- the WordPress plugin on tosho.agency posts each contact-form request server-to-server to `/.netlify/functions/website-requests`
+
+Used in:
+- `netlify/functions/website-requests.ts`
+
+Config:
+- `WEBSITE_REQUESTS_KEY` (secret) — the same value lives in two places: Netlify environment (CRM side) and the plugin settings in the WordPress admin of tosho.agency (site side); the master record is the password manager
+- `WEBSITE_REQUESTS_TEAM_ID` (not secret) — Netlify environment only
+- rotate the key on both sides together
 
 ## Where secrets currently live
 

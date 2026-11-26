@@ -3,6 +3,7 @@ import {
   assignmentPatch,
   checkReply,
   firstResponsePatch,
+  newRequestTitle,
   notificationTargets,
   shouldAutoReply,
   timerStep,
@@ -35,6 +36,7 @@ const request = (patch: Partial<InstagramRequestRow> = {}): InstagramRequestRow 
   display_name: null,
   channel: "instagram",
   email: null,
+  contact: null,
   kind: "ad",
   status: "new",
   assigned_user_id: "me",
@@ -135,6 +137,15 @@ describe("автовідповідь", () => {
   it("наступного вечора йде знову", () => {
     const yesterday = kyiv("2026-11-04T22:10:00").toISOString();
     expect(shouldAutoReply({ kind: "ad", auto_replied_at: yesterday }, kyiv("2026-11-05T22:00:00"), hours)).toBe(true);
+  });
+  it("для сайту автовідповіді немає навіть уночі", () => {
+    const night = kyiv("2026-11-26T23:00:00");
+    expect(shouldAutoReply({ kind: "ad", auto_replied_at: null, channel: "website" }, night, hours)).toBe(false);
+    expect(shouldAutoReply({ kind: "ad", auto_replied_at: null, channel: "instagram" }, night, hours)).toBe(true);
+  });
+  it("заголовок нової заявки за каналом", () => {
+    expect(newRequestTitle("website")).toBe("Нова заявка з сайту");
+    expect(newRequestTitle("instagram")).toBe("Нова заявка з Instagram");
   });
   it("розмові не з реклами не йде", () => {
     expect(shouldAutoReply({ kind: "other", auto_replied_at: null }, kyiv("2026-11-04T22:10:00"), hours)).toBe(false);

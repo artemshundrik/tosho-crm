@@ -9,6 +9,7 @@ import {
   isWorkingTime,
   workingMinutesBetween,
   type RequestAccessShape,
+  type RequestChannel,
   type RequestActor,
   type WorkHours,
 } from "../../../src/features/instagramRequests/rules";
@@ -50,6 +51,7 @@ export type InstagramRequestRow = RequestAccessShape & {
   ad_title: string | null;
   is_test: boolean;
   email: string | null;
+  contact: string | null;
   created_by: string | null;
 };
 
@@ -136,12 +138,16 @@ export function checkReply(
   return { ok: true };
 }
 
+export const newRequestTitle = (channel: RequestChannel): string =>
+  channel === "website" ? "Нова заявка з сайту" : "Нова заявка з Instagram";
+
 /** Автовідповідь: лише поза робочим часом і лише раз за неробочий проміжок. */
 export function shouldAutoReply(
-  request: Pick<InstagramRequestRow, "kind" | "auto_replied_at">,
+  request: Pick<InstagramRequestRow, "kind" | "auto_replied_at"> & Partial<Pick<InstagramRequestRow, "channel">>,
   now: Date,
   hours: WorkHours
 ): boolean {
+  if (request.channel === "website") return false;
   if (request.kind !== "ad" || isWorkingTime(now, hours)) return false;
   if (!request.auto_replied_at) return true;
   return workingMinutesBetween(new Date(request.auto_replied_at), now, hours) > 0;

@@ -51,6 +51,8 @@
     "_lib/websiteRequests.ts",
     "_lib/websiteRequests.test.ts",
     "instagram-requests.ts",
+    "website-requests.ts",
+    "_lib/websiteRequestsHandler.test.ts",
     "_lib/instagramPlans.test.ts",
     "_lib/instagramPlans.ts",
     "_lib/instagramRequests.ts",

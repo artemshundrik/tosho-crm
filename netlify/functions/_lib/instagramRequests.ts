@@ -6,13 +6,14 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { isRequestManagerRole, isWorkingTime, pickNextManager } from "../../../src/features/instagramRequests/rules";
+import { isRequestManagerRole, isWorkingTime, pickNextManager, type RequestChannel } from "../../../src/features/instagramRequests/rules";
 import { deliverNotifications } from "../_notificationDelivery";
 import { loadMembers, type MemberRow } from "./digestDelivery";
 import {
   assignmentPatch,
   clientLabel,
   firstResponsePatch,
+  newRequestTitle,
   notificationTargets,
   preview,
   shouldAutoReply,
@@ -33,6 +34,11 @@ export type NormalizedEvent = {
   avatarUrl?: string | null;
   /** Звідки людина прийшла. Для наявної розмови не міняє нічого, крім історії. */
   kind: "ad" | "other";
+  /** За замовчуванням `instagram`. */
+  channel?: RequestChannel;
+  /** Телефон чи інший контакт; наявній заявці пишеться лише у порожнє поле. */
+  contact?: string | null;
+  email?: string | null;
   externalMessageId: string;
   text: string;
   attachments?: unknown[];
@@ -144,7 +150,7 @@ async function notify(admin: AdminClient, request: InstagramRequestRow, notice: 
   }
 }
 
-async function managersWhoLead(members: MemberRow[], settings: InstagramSettings): Promise<string[]> {
+export async function managersWhoLead(members: MemberRow[], settings: InstagramSettings): Promise<string[]> {
   if (settings.other_reviewer_user_id) return [settings.other_reviewer_user_id];
   return members.filter((member) => (member.jobRole ?? "").toLowerCase() === "seo").map((member) => member.userId);
 }
@@ -214,7 +220,7 @@ export async function assignNext(
     await notify(
       admin,
       request,
-      { to: [pick.userId], title: "Нова заявка з Instagram", body: `${client}: ${request.last_message_preview ?? ""}` },
+      { to: [pick.userId], title: newRequestTitle(request.channel), body: `${client}: ${request.last_message_preview ?? ""}` },
       now,
       open
     );
@@ -319,6 +325,9 @@ export async function ingestEvent(admin: AdminClient, event: NormalizedEvent): P
         display_name: event.displayName ?? null,
         avatar_url: event.avatarUrl ?? null,
         kind: event.kind,
+        channel: event.channel ?? "instagram",
+        contact: event.contact ?? null,
+        email: event.email ?? null,
         ad_id: event.ad?.id ?? null,
         ad_title: event.ad?.title ?? null,
         is_test: event.isTest ?? false,
@@ -340,7 +349,17 @@ export async function ingestEvent(admin: AdminClient, event: NormalizedEvent): P
     .eq("external_user_id", event.externalUserId)
     .single();
   if (rowError) throw new Error(`instagram_requests: ${rowError.message}`);
-  const request = row as InstagramRequestRow;
+  let request = row as InstagramRequestRow;
+
+  if (!created) {
+    const fill: Record<string, string> = {};
+    if (event.contact && !request.contact) fill.contact = event.contact;
+    if (event.email && !request.email) fill.email = event.email;
+    if (Object.keys(fill).length > 0) {
+      await updateRequest(admin, request.id, fill);
+      request = { ...request, ...fill };
+    }
+  }
 
   const messageId = await insertMessage(admin, {
     request,
