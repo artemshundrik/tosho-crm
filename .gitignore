@@ -91,3 +91,6 @@ evals/*/results/
 
 # Рушій PDF і шрифт сторінки файлів: копіює scripts/copy-share-assets.mjs
 public/share/vendor/
+
+# Архів плагіна WordPress збирає scripts/build-wp-plugin.sh
+ops/wordpress/*.zip
