@@ -46,57 +46,85 @@ function tosho_crm_lang( $form_id ) {
 }
 
 function tosho_crm_send( $contact_form ) {
-	$url = get_option( TOSHO_CRM_OPTION_URL, '' );
-	$key = get_option( TOSHO_CRM_OPTION_KEY, '' );
-	if ( '' === $url || '' === $key ) {
-		return;
-	}
+	// Лист із форми вже пішов: що б тут не сталось, відповідь відвідувачу ламати не можна.
+	try {
+		if ( ! class_exists( 'WPCF7_Submission' ) ) {
+			return;
+		}
+		$url = get_option( TOSHO_CRM_OPTION_URL, '' );
+		$key = get_option( TOSHO_CRM_OPTION_KEY, '' );
+		if ( '' === $url || '' === $key ) {
+			return;
+		}
 
-	$submission = WPCF7_Submission::get_instance();
-	if ( ! $submission ) {
-		return;
-	}
-	$posted = $submission->get_posted_data();
+		$submission = WPCF7_Submission::get_instance();
+		if ( ! $submission ) {
+			return;
+		}
+		$posted = $submission->get_posted_data();
 
-	$email = tosho_crm_clamp( isset( $posted['your-email'] ) ? $posted['your-email'] : '', 200 );
-	if ( '' !== $email && ! is_email( $email ) ) {
-		$email = '';
-	}
+		$email = tosho_crm_clamp( isset( $posted['your-email'] ) ? $posted['your-email'] : '', 200 );
+		if ( '' !== $email && ! is_email( $email ) ) {
+			$email = '';
+		}
 
-	$body = array(
-		'submissionId' => wp_generate_uuid4(),
-		'name'         => tosho_crm_clamp( isset( $posted['your-name'] ) ? $posted['your-name'] : '', 120 ),
-		'phone'        => tosho_crm_clamp( isset( $posted['your-phone'] ) ? $posted['your-phone'] : '', 40 ),
-		'email'        => $email,
-		'message'      => tosho_crm_clamp( isset( $posted['your-message'] ) ? $posted['your-message'] : '', 5000 ),
-		'lang'         => tosho_crm_lang( $contact_form->id() ),
-	);
+		$body = array(
+			'submissionId' => wp_generate_uuid4(),
+			'name'         => tosho_crm_clamp( isset( $posted['your-name'] ) ? $posted['your-name'] : '', 120 ),
+			'phone'        => tosho_crm_clamp( isset( $posted['your-phone'] ) ? $posted['your-phone'] : '', 40 ),
+			'email'        => $email,
+			'message'      => tosho_crm_clamp( isset( $posted['your-message'] ) ? $posted['your-message'] : '', 5000 ),
+			'lang'         => tosho_crm_lang( $contact_form->id() ),
+		);
 
-	$response = wp_remote_post(
-		$url,
-		array(
-			'timeout' => 5,
-			'headers' => array(
-				'Content-Type' => 'application/json',
-				'x-tosho-key'  => $key,
-			),
-			'body'    => wp_json_encode( $body ),
-		)
-	);
+		$json = wp_json_encode( $body );
+		if ( false === $json ) {
+			error_log( '[tosho-crm] JSON encode failed' );
+			return;
+		}
 
-	if ( is_wp_error( $response ) ) {
-		error_log( '[tosho-crm] request failed: ' . $response->get_error_code() );
-		return;
-	}
-	$code = (int) wp_remote_retrieve_response_code( $response );
-	if ( 200 !== $code ) {
-		error_log( '[tosho-crm] CRM answered HTTP ' . $code );
+		$response = wp_remote_post(
+			$url,
+			array(
+				'timeout' => 5,
+				'headers' => array(
+					'Content-Type' => 'application/json',
+					'x-tosho-key'  => $key,
+				),
+				'body'    => $json,
+			)
+		);
+
+		if ( is_wp_error( $response ) ) {
+			error_log( '[tosho-crm] request failed: ' . $response->get_error_code() );
+			return;
+		}
+		$code = (int) wp_remote_retrieve_response_code( $response );
+		if ( 200 !== $code ) {
+			error_log( '[tosho-crm] CRM answered HTTP ' . $code );
+		}
+	} catch ( \Throwable $e ) {
+		error_log( '[tosho-crm] ' . get_class( $e ) );
 	}
 }
 add_action( 'wpcf7_mail_sent', 'tosho_crm_send' );
 
+function tosho_crm_sanitize_url( $input ) {
+	$input = trim( (string) $input );
+	if ( '' === $input ) {
+		return '';
+	}
+	$clean = esc_url_raw( $input, array( 'https' ) );
+	if ( '' === $clean ) {
+		add_settings_error( 'tosho_crm', 'tosho_crm_url', 'Адреса має починатися з https://. Попереднє значення збережено.' );
+		return get_option( TOSHO_CRM_OPTION_URL, '' );
+	}
+	return $clean;
+}
+
 function tosho_crm_sanitize_key( $input ) {
-	$input = sanitize_text_field( (string) $input );
+	// Лише обрізати пробіли: sanitize_text_field псує %xx у ключі, тому ключ має бути hex.
+	$input = trim( (string) $input );
 	if ( '' === $input ) {
 		return get_option( TOSHO_CRM_OPTION_KEY, '' );
 	}
@@ -109,7 +137,7 @@ function tosho_crm_register_settings() {
 		TOSHO_CRM_OPTION_URL,
 		array(
 			'type'              => 'string',
-			'sanitize_callback' => 'esc_url_raw',
+			'sanitize_callback' => 'tosho_crm_sanitize_url',
 			'default'           => '',
 		)
 	);
