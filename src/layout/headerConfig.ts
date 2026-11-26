@@ -138,7 +138,7 @@ const getHeaderConfig = (pathname: string): HeaderConfig => {
   if (pathname.startsWith(ROUTES.requests))
     return {
       title: "Заявки",
-      subtitle: "Заявки з Instagram Direct.",
+      subtitle: "Заявки з сайту та Instagram.",
       breadcrumbLabel: "Заявки",
       breadcrumbTo: ROUTES.requests,
       showPageHeader: false,

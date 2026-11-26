@@ -63,7 +63,7 @@ export function RequestsList({ requests, selectedId, userId, isOwnerOrCeo, manag
     lastSelectedRef.current = selected.id;
     if (selectedTab) setTab(selectedTab);
     if (selected.assigned_user_id !== userId) setScope("all");
-    setChannel("all");
+    setChannel((current) => (matchesChannel(selected, current) ? current : "all"));
   }, [selected, selectedTab, userId]);
 
   const inTab = requests.filter((request) => matchesTab(request, tab) && matchesChannel(request, channel));

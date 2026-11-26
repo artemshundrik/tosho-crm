@@ -183,7 +183,7 @@ export const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
   },
   {
     key: "instagram_requests",
-    label: "Заявки з Instagram",
+    label: "Заявки з сайту та Instagram",
     description: "Нова заявка на вас, нагадування про відповідь, передача й нові повідомлення клієнта",
   },
 ];

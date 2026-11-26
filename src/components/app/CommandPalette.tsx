@@ -468,9 +468,9 @@ export function CommandPalette({ open, onOpenChange, onAskAi }: CommandPalettePr
       {
         key: "route-requests",
         label: "Заявки",
-        description: "Заявки з Instagram Direct: відповіді, розподіл, ліди",
+        description: "Заявки з сайту та Instagram: розподіл, відповіді, ліди",
         kindLabel: "Сторінка",
-        keywords: ["заявки", "instagram", "інстаграм", "директ", "direct", "реклама"],
+        keywords: ["заявки", "сайт", "форма", "instagram", "інстаграм", "директ", "direct", "реклама"],
         to: "/requests",
         icon: MessagesSquare,
       },

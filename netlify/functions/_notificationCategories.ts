@@ -64,7 +64,7 @@ export const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
   { key: "team_activity", label: "Робота команди в CRM" },
   { key: "dev_news", label: "Підбірка для розробки" },
   { key: "supplier_new_models", label: "Нові моделі для сайту" },
-  { key: "instagram_requests", label: "Заявки з Instagram" },
+  { key: "instagram_requests", label: "Заявки з сайту та Instagram" },
 ];
 
 // Видимість категорій за роллю — копія src/lib/notificationCategories.ts (тримати синхронно).
