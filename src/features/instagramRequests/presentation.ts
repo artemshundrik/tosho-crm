@@ -55,6 +55,7 @@ export function minutesLeft(request: Pick<RequestRow, "handover_due_at">, now: D
 const isTimerRunning = (request: RequestRow) => request.status === "new" && request.kind === "ad" && !request.first_response_at;
 
 const windowClosed = (request: RequestRow, now: Date) =>
+  request.channel !== "website" &&
   Boolean(request.last_client_message_at) && !isReplyWindowOpen(request.last_client_message_at, now);
 
 /** Коротка мітка в рядку списку. */
@@ -144,7 +145,7 @@ export function requestBanner(request: RequestRow, context: BannerContext): Labe
   if (windowClosed(request, now)) {
     return { text: "Минуло 7 днів від останнього повідомлення клієнта. Instagram більше не дає відповісти.", tone: "danger" };
   }
-  if (context.hasFailedMessage && mine) {
+  if (context.hasFailedMessage && mine && request.channel !== "website") {
     return { text: "Повідомлення не надіслано. Клієнт його не отримав.", tone: "danger" };
   }
   if (!request.assigned_user_id) {
@@ -169,7 +170,7 @@ export function requestBanner(request: RequestRow, context: BannerContext): Labe
       return { text: `Ніхто з менеджерів не відповів за повне коло. Заявка на вас, ${roundWord(request.round).toLowerCase()}.`, tone: "danger" };
     }
     if (!isWorkingTime(now, hours)) {
-      const lead = request.auto_replied_at ? "Клієнт написав поза робочим часом і отримав автовідповідь." : "Зараз неробочий час.";
+      const lead = request.channel === "website" ? "Зараз неробочий час." : request.auto_replied_at ? "Клієнт написав поза робочим часом і отримав автовідповідь." : "Зараз неробочий час.";
       return { text: `${lead} ${handoverMinutes} хв почнуть рахуватись о ${hours.startHour}:00.`, tone: "neutral" };
     }
     if (previousName) {
@@ -177,10 +178,11 @@ export function requestBanner(request: RequestRow, context: BannerContext): Labe
     }
     return { text: `Нова заявка на вас. Лишилось ${minutesLeft(request, now, hours) ?? 0} хв на відповідь, потім вона перейде наступному менеджеру.`, tone: "warning" };
   }
-  if (context.lastReplyFromApp) {
+  if (context.lastReplyFromApp && request.channel !== "website") {
     return { text: "Клієнту відповіли із застосунку Instagram. Перегляньте відповідь, перш ніж писати самі.", tone: "info" };
   }
   if (hasContact(request)) return { text: "Дані є. Можна створювати ліда.", tone: "success" };
+  if (request.channel === "website") return { text: "Ви зв'язалися з клієнтом. Тепер візьміть назву компанії й контакт, щоб створити ліда.", tone: "info" };
   return { text: "Ви відповіли. Тепер візьміть назву компанії й контакт, щоб створити ліда.", tone: "info" };
 }
 

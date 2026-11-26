@@ -232,3 +232,20 @@ describe("канал заявки", () => {
     expect(eventText(event({ kind: "declined", from_user_id: "u1", to_user_id: "u2" }), (id) => (id === "u1" ? "Ія" : "Петро"))).toBe("Ія відмовився, передана: Петро");
   });
 });
+
+describe("заявка з сайту без вікна Instagram", () => {
+  const old = { status: "in_progress" as const, last_client_message_at: kyiv("2026-10-28T10:00:00").toISOString() };
+  it("сайт: ні мітки «7 днів минуло», ні банера Instagram", () => {
+    const site = request({ ...old, channel: "website" });
+    expect(requestTag(site, now, hours).text).toBe("В роботі");
+    const text = requestBanner(site, context({ lastReplyFromApp: true, hasFailedMessage: true })).text;
+    expect(text).not.toContain("Instagram");
+    expect(text).not.toContain("7 днів");
+  });
+  it("Instagram: те саме вікно досі закрите", () => {
+    const ig = request({ ...old, channel: "instagram" });
+    expect(requestTag(ig, now, hours).text).toBe("7 днів минуло");
+    expect(requestBanner(ig, context()).text).toContain("Instagram більше не дає відповісти");
+  });
+});
+
