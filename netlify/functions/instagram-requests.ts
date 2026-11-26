@@ -341,10 +341,16 @@ export const handler = async (event: HttpEvent) => {
 
       case "contacted": {
         if (!canMarkContacted(actor, request)) return forbidden();
-        await updateRequest(admin, request.id, {
-          ...firstResponsePatch(request, now, actor.userId, workHoursOf(settings)),
-          awaiting_reply: false,
-        });
+        // Лише «Чекає відповіді», якщо перша реакція вже є: firstResponsePatch тоді порожній.
+        const { data: marked, error: markError } = await tosho
+          .from("instagram_requests")
+          .update({ ...firstResponsePatch(request, now, actor.userId, workHoursOf(settings)), awaiting_reply: false })
+          .eq("id", request.id)
+          .eq("assigned_user_id", actor.userId)
+          .in("status", ["new", "in_progress"])
+          .select("id");
+        if (markError) throw new Error(`instagram_requests: ${markError.message}`);
+        if (!marked || marked.length === 0) return jsonResponse(409, { error: "Заявку вже передали або змінили. Оновіть сторінку." });
         await writeEvent(admin, request, "contacted", { actor: actor.userId });
         return jsonResponse(200, { ok: true });
       }
@@ -355,7 +361,10 @@ export const handler = async (event: HttpEvent) => {
         if (others.length === 0) {
           return jsonResponse(409, { error: "Більше нікому передати: інших доступних менеджерів зараз немає" });
         }
-        await assignNext(admin, request, settings, Array.from(members.values()), now, "declined", actor.userId);
+        const outcome = await assignNext(admin, request, settings, Array.from(members.values()), now, "declined", actor.userId);
+        if (!outcome.assignedTo || outcome.assignedTo === actor.userId) {
+          return jsonResponse(409, { error: "Не вдалося передати заявку: її вже змінили. Оновіть сторінку." });
+        }
         return jsonResponse(200, { ok: true });
       }
 

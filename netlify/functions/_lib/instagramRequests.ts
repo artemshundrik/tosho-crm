@@ -11,6 +11,7 @@ import { deliverNotifications } from "../_notificationDelivery";
 import { loadMembers, type MemberRow } from "./digestDelivery";
 import {
   assignmentPatch,
+  assignmentPlan,
   clientLabel,
   firstResponsePatch,
   newRequestTitle,
@@ -19,6 +20,7 @@ import {
   shouldAutoReply,
   timerStep,
   workHoursOf,
+  type AssignReason,
   type InstagramRequestRow,
   type InstagramSettings,
 } from "./instagramPlans";
@@ -39,6 +41,8 @@ export type NormalizedEvent = {
   /** Телефон чи інший контакт; наявній заявці пишеться лише у порожнє поле. */
   contact?: string | null;
   email?: string | null;
+  /** Помітка до єдиної події «Заявка прийшла», напр. мова форми. */
+  receivedNote?: string | null;
   externalMessageId: string;
   text: string;
   attachments?: unknown[];
@@ -150,7 +154,7 @@ async function notify(admin: AdminClient, request: InstagramRequestRow, notice: 
   }
 }
 
-export async function managersWhoLead(members: MemberRow[], settings: InstagramSettings): Promise<string[]> {
+async function managersWhoLead(members: MemberRow[], settings: InstagramSettings): Promise<string[]> {
   if (settings.other_reviewer_user_id) return [settings.other_reviewer_user_id];
   return members.filter((member) => (member.jobRole ?? "").toLowerCase() === "seo").map((member) => member.userId);
 }
@@ -164,7 +168,7 @@ export async function assignNext(
   settings: InstagramSettings,
   members: MemberRow[],
   now: Date,
-  reason: "new" | "timeout" | "declined",
+  reason: AssignReason,
   /** Хто відмовився: йому заявка не дістанеться навіть на новому колі. */
   excludeUserId?: string
 ): Promise<AssignOutcome> {
@@ -194,11 +198,8 @@ export async function assignNext(
   }
 
   const previous = request.assigned_user_id;
-  const patch = assignmentPatch(now, pick.userId, settings, {
-    round: pick.newRound ? request.round + 1 : request.round,
-    roundUserIds: pick.newRound ? [] : request.round_user_ids,
-    isOverdue: pick.newRound || request.is_overdue,
-  });
+  const plan = assignmentPlan(pick, reason, request, excludeUserId);
+  const patch = assignmentPatch(now, pick.userId, settings, plan.round);
   let query = tosho(admin).from("instagram_requests").update(patch).eq("id", request.id).is("first_response_at", null);
   // Два тіки одночасно: перший змінить відповідального, другий нічого не знайде.
   query = previous ? query.eq("assigned_user_id", previous) : query.is("assigned_user_id", null);
@@ -212,9 +213,10 @@ export async function assignNext(
     .eq("team_id", request.team_id);
   if (cursorError) throw new Error(`instagram_settings: ${cursorError.message}`);
 
-  await writeEvent(admin, request, pick.newRound ? "new_round" : reason === "new" ? "assigned" : reason === "declined" ? "declined" : "handed_over", {
+  await writeEvent(admin, request, plan.eventKind, {
     from: previous,
     to: pick.userId,
+    note: plan.eventNote,
   });
 
   const nextName = memberName(members.find((member) => member.userId === pick.userId));
@@ -235,7 +237,8 @@ export async function assignNext(
         title: "Заявку передано вам",
         body: `${client}: ${memberName(members.find((member) => member.userId === previous)) ?? "менеджер"} відмовився. У вас є ${settings.handover_minutes} хв.`,
       },
-      now
+      now,
+      open
     );
   } else {
     await notify(
@@ -365,12 +368,13 @@ export async function ingestEvent(admin: AdminClient, event: NormalizedEvent): P
   let request = row as InstagramRequestRow;
 
   if (!created) {
-    const fill: Record<string, string> = {};
-    if (event.contact && !request.contact) fill.contact = event.contact;
-    if (event.email && !request.email) fill.email = event.email;
-    if (Object.keys(fill).length > 0) {
-      await updateRequest(admin, request.id, fill);
-      request = { ...request, ...fill };
+    // Умовне оновлення: дві одночасні заявки не затруть одна одну.
+    for (const field of ["contact", "email"] as const) {
+      const value = event[field];
+      if (!value || request[field]) continue;
+      const { error: fillError } = await tosho(admin).from("instagram_requests").update({ [field]: value }).eq("id", request.id).is(field, null);
+      if (fillError) throw new Error(`instagram_requests: ${fillError.message}`);
+      request = { ...request, [field]: value };
     }
   }
 
@@ -423,7 +427,7 @@ export async function ingestEvent(admin: AdminClient, event: NormalizedEvent): P
     await writeEvent(admin, request, "ad_seen", { note: event.ad.title ?? event.ad.id });
   }
   if (created && request.kind === "ad") {
-    await writeEvent(admin, request, "received");
+    await writeEvent(admin, request, "received", { note: event.receivedNote ?? null });
   }
 
   if (current.kind === "other") {
@@ -544,7 +548,7 @@ export async function runTimerTick(admin: AdminClient, now: Date): Promise<Timer
 
     if (step === "notify_morning") {
       await updateRequest(admin, request.id, { assignee_notified_at: now.toISOString() });
-      await notify(admin, request, { to: [request.assigned_user_id], title: request.status === "new" ? "Нова заявка з Instagram" : "Клієнт написав, поки вас не було", body: `${client}: ${request.last_message_preview ?? ""}` }, now);
+      await notify(admin, request, { to: [request.assigned_user_id], title: request.status === "new" ? newRequestTitle(request.channel) : "Клієнт написав, поки вас не було", body: `${client}: ${request.last_message_preview ?? ""}` }, now);
     } else if (step === "remind") {
       const left = settings.handover_minutes - settings.reminder_minutes;
       await updateRequest(admin, request.id, { reminded_at: now.toISOString() });

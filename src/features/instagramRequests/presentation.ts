@@ -200,7 +200,7 @@ export function eventText(event: EventRow, nameOf: (userId: string | null) => st
   const actor = nameOf(event.actor_user_id);
   switch (event.kind) {
     case "received":
-      return "Заявка прийшла";
+      return event.note ? `Заявка прийшла · ${event.note}` : "Заявка прийшла";
     case "other_received":
       return "Нова розмова у вкладці «Інше»";
     case "assigned":
@@ -232,7 +232,7 @@ export function eventText(event: EventRow, nameOf: (userId: string | null) => st
     case "contacted":
       return `Зв'язався: ${actor ?? "колега"}`;
     case "declined":
-      return `${from ?? "Колега"} відмовився, передана: ${to}`;
+      return `${from ?? "Колега"} відмовився, передана: ${to}${event.note ? `. ${event.note}` : ""}`;
     case "no_manager":
       return "Немає доступного менеджера";
     case "ad_seen":

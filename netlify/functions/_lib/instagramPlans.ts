@@ -115,6 +115,27 @@ export function firstResponsePatch(
   };
 }
 
+export type AssignReason = "new" | "timeout" | "declined";
+
+/**
+ * Що записати при призначенні: подія й склад поточного кола. Відмова завжди лишає
+ * подію `declined`, а на новому колі відмовившийся стартує вже «побувавшим», щоб
+ * таймер не повернув йому заявку.
+ */
+export function assignmentPlan(
+  pick: { newRound: boolean },
+  reason: AssignReason,
+  request: Pick<InstagramRequestRow, "round" | "round_user_ids" | "is_overdue">,
+  excludeUserId?: string
+) {
+  const eventKind = reason === "declined" ? "declined" : pick.newRound ? "new_round" : reason === "new" ? "assigned" : "handed_over";
+  return {
+    eventKind,
+    eventNote: reason === "declined" && pick.newRound ? "нове коло" : null,
+    round: { round: pick.newRound ? request.round + 1 : request.round, roundUserIds: pick.newRound ? (excludeUserId ? [excludeUserId] : []) : request.round_user_ids, isOverdue: pick.newRound || request.is_overdue },
+  };
+}
+
 export type ReplyCheck = { ok: true } | { ok: false; status: number; error: string };
 
 export function checkReply(
@@ -146,7 +167,7 @@ export const newRequestTitle = (channel: RequestChannel): string =>
 
 /** Автовідповідь: лише поза робочим часом і лише раз за неробочий проміжок. */
 export function shouldAutoReply(
-  request: Pick<InstagramRequestRow, "kind" | "auto_replied_at"> & Partial<Pick<InstagramRequestRow, "channel">>,
+  request: Pick<InstagramRequestRow, "kind" | "auto_replied_at" | "channel">,
   now: Date,
   hours: WorkHours
 ): boolean {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   assignmentPatch,
+  assignmentPlan,
   checkReply,
   firstResponsePatch,
   newRequestTitle,
@@ -135,16 +136,16 @@ describe("хто може надіслати", () => {
 
 describe("автовідповідь", () => {
   it("удень не йде", () => {
-    expect(shouldAutoReply({ kind: "ad", auto_replied_at: null }, kyiv("2026-11-05T10:00:00"), hours)).toBe(false);
+    expect(shouldAutoReply({ kind: "ad", auto_replied_at: null, channel: "instagram" }, kyiv("2026-11-05T10:00:00"), hours)).toBe(false);
   });
   it("уночі йде один раз", () => {
     const night = kyiv("2026-11-04T22:10:00");
-    expect(shouldAutoReply({ kind: "ad", auto_replied_at: null }, night, hours)).toBe(true);
-    expect(shouldAutoReply({ kind: "ad", auto_replied_at: night.toISOString() }, kyiv("2026-11-04T23:00:00"), hours)).toBe(false);
+    expect(shouldAutoReply({ kind: "ad", auto_replied_at: null, channel: "instagram" }, night, hours)).toBe(true);
+    expect(shouldAutoReply({ kind: "ad", auto_replied_at: night.toISOString(), channel: "instagram" }, kyiv("2026-11-04T23:00:00"), hours)).toBe(false);
   });
   it("наступного вечора йде знову", () => {
     const yesterday = kyiv("2026-11-04T22:10:00").toISOString();
-    expect(shouldAutoReply({ kind: "ad", auto_replied_at: yesterday }, kyiv("2026-11-05T22:00:00"), hours)).toBe(true);
+    expect(shouldAutoReply({ kind: "ad", auto_replied_at: yesterday, channel: "instagram" }, kyiv("2026-11-05T22:00:00"), hours)).toBe(true);
   });
   it("для сайту автовідповіді немає навіть уночі", () => {
     const night = kyiv("2026-11-26T23:00:00");
@@ -156,7 +157,7 @@ describe("автовідповідь", () => {
     expect(newRequestTitle("instagram")).toBe("Нова заявка з Instagram");
   });
   it("розмові не з реклами не йде", () => {
-    expect(shouldAutoReply({ kind: "other", auto_replied_at: null }, kyiv("2026-11-04T22:10:00"), hours)).toBe(false);
+    expect(shouldAutoReply({ kind: "other", auto_replied_at: null, channel: "instagram" }, kyiv("2026-11-04T22:10:00"), hours)).toBe(false);
   });
 });
 
@@ -202,6 +203,30 @@ describe("таймер", () => {
     expect(timerStep(request({ first_response_at: "2026-11-05T08:10:00Z" }), late)).toBeNull();
     expect(timerStep(request({ kind: "other" }), late)).toBeNull();
     expect(timerStep(request({ status: "closed" }), late)).toBeNull();
+  });
+});
+
+describe("assignmentPlan", () => {
+  const base = { round: 2, round_user_ids: ["a", "b"], is_overdue: false };
+  it("відмова без нового кола: подія declined, коло те саме", () => {
+    const plan = assignmentPlan({ newRound: false }, "declined", base, "b");
+    expect(plan.eventKind).toBe("declined");
+    expect(plan.eventNote).toBeNull();
+    expect(plan.round).toEqual({ round: 2, roundUserIds: ["a", "b"], isOverdue: false });
+  });
+  it("відмова, що відкриває нове коло: declined з приміткою, відмовившийся вже в колі", () => {
+    const plan = assignmentPlan({ newRound: true }, "declined", base, "b");
+    expect(plan.eventKind).toBe("declined");
+    expect(plan.eventNote).toBe("нове коло");
+    expect(plan.round).toEqual({ round: 3, roundUserIds: ["b"], isOverdue: true });
+    // Новому менеджеру заявка йде з таким колом, і тайм-аут не поверне її відмовившемуся.
+    expect(assignmentPatch(kyiv("2026-11-05T10:00:00"), "c", settings, plan.round).round_user_ids).toEqual(["b", "c"]);
+  });
+  it("таймер і нова заявка: власні події, нове коло чисте", () => {
+    expect(assignmentPlan({ newRound: true }, "timeout", base).eventKind).toBe("new_round");
+    expect(assignmentPlan({ newRound: true }, "timeout", base).round.roundUserIds).toEqual([]);
+    expect(assignmentPlan({ newRound: false }, "timeout", base).eventKind).toBe("handed_over");
+    expect(assignmentPlan({ newRound: false }, "new", base).eventKind).toBe("assigned");
   });
 });
 

@@ -228,6 +228,9 @@ describe("канал заявки", () => {
   });
   it("тексти нових подій", () => {
     const event = (patch: Partial<EventRow>): EventRow => ({ id: "e", request_id: "r", kind: "assigned", from_user_id: null, to_user_id: null, actor_user_id: null, note: null, created_at: "", ...patch });
+    expect(eventText(event({ kind: "received" }), () => null)).toBe("Заявка прийшла");
+    expect(eventText(event({ kind: "received", note: "EN" }), () => null)).toBe("Заявка прийшла · EN");
+    expect(eventText(event({ kind: "declined", from_user_id: "u1", to_user_id: "u2", note: "нове коло" }), (id) => (id === "u1" ? "Ія" : "Петро"))).toBe("Ія відмовився, передана: Петро. нове коло");
     expect(eventText(event({ kind: "contacted", actor_user_id: "u1" }), () => "Ія")).toBe("Зв'язався: Ія");
     expect(eventText(event({ kind: "declined", from_user_id: "u1", to_user_id: "u2" }), (id) => (id === "u1" ? "Ія" : "Петро"))).toBe("Ія відмовився, передана: Петро");
   });

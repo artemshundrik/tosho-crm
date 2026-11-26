@@ -214,12 +214,13 @@ export const canClaim = (actor: RequestActor, request: RequestAccessShape): bool
 
 type RequestWithReaction = RequestAccessShape & { first_response_at: string | null };
 
-export const canMarkContacted = (actor: RequestActor, request: RequestWithReaction): boolean =>
+/** Після повторної заявки «Чекає відповіді» знову горить, хоч перша реакція вже була: «Зв'язався» його гасить. */
+export const canMarkContacted = (actor: RequestActor, request: RequestWithReaction & { awaiting_reply: boolean }): boolean =>
   request.channel === "website" &&
   request.kind === "ad" &&
   request.assigned_user_id === actor.userId &&
   (request.status === "new" || request.status === "in_progress") &&
-  request.first_response_at === null;
+  (request.first_response_at === null || request.awaiting_reply);
 
 export const canDecline = (actor: RequestActor, request: RequestWithReaction): boolean =>
   request.kind === "ad" &&

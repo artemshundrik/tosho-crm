@@ -19,7 +19,8 @@ export const websiteSubmissionSchema = z
     submissionId: z.string().uuid(),
     name: z.string().min(1).max(120),
     phone: z.string().min(1).max(40),
-    email: z.union([z.literal(""), z.string().email().max(200)]),
+    // Лише верхня межа: адресу перевіряє softEmail, а помилка в необов'язковому полі заявку не губить.
+    email: z.string().max(1000),
     message: z.string().max(5000),
     lang: z.enum(["uk", "en"]),
     test: z.boolean().optional(),
@@ -35,3 +36,10 @@ export function keyMatches(provided: string | undefined, expected: string | unde
 }
 
 export const websiteMessageText = (message: string): string => message.trim() || "Без тексту";
+
+/** Некоректна чи завелика адреса стає null: заявка все одно доходить, а менеджер дзвонить на телефон. */
+export function softEmail(raw: string): string | null {
+  const value = raw.trim();
+  if (!value || value.length > 200) return null;
+  return z.string().email().safeParse(value).success ? value : null;
+}

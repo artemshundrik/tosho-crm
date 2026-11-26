@@ -160,6 +160,7 @@ describe("«Зв'язався» і «Відмовитись»", () => {
     status: "new" as const,
     assigned_user_id: "me",
     first_response_at: null as string | null,
+    awaiting_reply: false,
     ...patch,
   });
 
@@ -169,6 +170,14 @@ describe("«Зв'язався» і «Відмовитись»", () => {
     expect(canMarkContacted(me, { ...r, channel: "instagram" })).toBe(false);
     expect(canMarkContacted(other, r)).toBe(false);
     expect(canMarkContacted(me, { ...r, first_response_at: "2026-11-26T10:00:00Z" })).toBe(false);
+  });
+
+  it("Зв'язався гасить «Чекає відповіді» після повторної заявки, навіть коли перша реакція вже була", () => {
+    const repeated = request({ status: "in_progress", first_response_at: "2026-11-26T10:00:00Z", awaiting_reply: true });
+    expect(canMarkContacted(me, repeated)).toBe(true);
+    expect(canMarkContacted(other, repeated)).toBe(false);
+    expect(canMarkContacted(me, { ...repeated, status: "closed" })).toBe(false);
+    expect(canMarkContacted(me, { ...repeated, awaiting_reply: false })).toBe(false);
   });
 
   it("Відмовитись: менеджер до першої реакції, не СЕО", () => {
@@ -182,9 +191,10 @@ describe("«Зв'язався» і «Відмовитись»", () => {
     expect(canReply(me, request())).toBe(false);
   });
 
-  it("після відмови заявка не вертається тому, хто відмовився", () => {
+  it("після відмови заявка не вертається тому, хто відмовився, і на новому колі", () => {
     const candidates = ["a", "b", "c"].filter((id) => id !== "b");
     const pick = pickNextManager({ candidates, cursor: "a", alreadyHad: ["a", "b", "c"], current: "b" });
     expect(pick?.userId).not.toBe("b");
+    expect(pick?.newRound).toBe(true);
   });
 });

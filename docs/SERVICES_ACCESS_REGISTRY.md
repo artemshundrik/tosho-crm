@@ -86,8 +86,9 @@ Variables in use:
   - `SUPABASE_SERVICE_ROLE_KEY`
   - `WEB_PUSH_VAPID_PUBLIC_KEY`
   - `WEB_PUSH_VAPID_PRIVATE_KEY`
-- `WEBSITE_REQUESTS_KEY`
   - `WEB_PUSH_VAPID_SUBJECT`
+  - `WEBSITE_REQUESTS_KEY`
+  - `WEBSITE_REQUESTS_TEAM_ID`
 
 Notes:
 - Netlify should be treated as the runtime source for server-side secrets.
