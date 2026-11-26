@@ -123,6 +123,9 @@ export function checkReply(
   now: Date,
   assigneeName: string | null
 ): ReplyCheck {
+  if (request.channel === "website") {
+    return { ok: false, status: 409, error: "Заявка з сайту: відповідайте клієнту телефоном або поштою" };
+  }
   if (!canReply(actor, request)) {
     return {
       ok: false,

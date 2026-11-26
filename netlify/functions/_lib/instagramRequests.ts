@@ -164,9 +164,11 @@ export async function assignNext(
   settings: InstagramSettings,
   members: MemberRow[],
   now: Date,
-  reason: "new" | "timeout"
+  reason: "new" | "timeout" | "declined",
+  /** Хто відмовився: йому заявка не дістанеться навіть на новому колі. */
+  excludeUserId?: string
 ): Promise<AssignOutcome> {
-  const candidates = await loadAvailableManagers(admin, members, settings, now);
+  const candidates = (await loadAvailableManagers(admin, members, settings, now)).filter((id) => id !== excludeUserId);
   const pick = pickNextManager({
     candidates,
     cursor: settings.round_cursor_user_id,
@@ -210,7 +212,7 @@ export async function assignNext(
     .eq("team_id", request.team_id);
   if (cursorError) throw new Error(`instagram_settings: ${cursorError.message}`);
 
-  await writeEvent(admin, request, pick.newRound ? "new_round" : reason === "new" ? "assigned" : "handed_over", {
+  await writeEvent(admin, request, pick.newRound ? "new_round" : reason === "new" ? "assigned" : reason === "declined" ? "declined" : "handed_over", {
     from: previous,
     to: pick.userId,
   });
@@ -223,6 +225,17 @@ export async function assignNext(
       { to: [pick.userId], title: newRequestTitle(request.channel), body: `${client}: ${request.last_message_preview ?? ""}` },
       now,
       open
+    );
+  } else if (reason === "declined") {
+    await notify(
+      admin,
+      request,
+      {
+        to: [pick.userId],
+        title: "Заявку передано вам",
+        body: `${client}: ${memberName(members.find((member) => member.userId === previous)) ?? "менеджер"} відмовився. У вас є ${settings.handover_minutes} хв.`,
+      },
+      now
     );
   } else {
     await notify(

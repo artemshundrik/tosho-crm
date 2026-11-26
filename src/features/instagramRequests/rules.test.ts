@@ -3,6 +3,8 @@ import {
   addWorkingMinutes,
   canClaim,
   canClose,
+  canDecline,
+  canMarkContacted,
   canPass,
   canReply,
   isCloseReason,
@@ -146,5 +148,43 @@ describe("хто що може", () => {
   it("причина закриття лише з трьох", () => {
     expect(isCloseReason("not_client")).toBe(true);
     expect(isCloseReason("spam")).toBe(false);
+  });
+});
+
+describe("«Зв'язався» і «Відмовитись»", () => {
+  const me = { userId: "me", isOwnerOrCeo: false };
+  const other = { userId: "them", isOwnerOrCeo: false };
+  const request = (patch: Record<string, unknown> = {}) => ({
+    channel: "website" as const,
+    kind: "ad" as const,
+    status: "new" as const,
+    assigned_user_id: "me",
+    first_response_at: null as string | null,
+    ...patch,
+  });
+
+  it("Зв'язався: лише відповідальний, лише сайт, лише до першої реакції", () => {
+    const r = request();
+    expect(canMarkContacted(me, r)).toBe(true);
+    expect(canMarkContacted(me, { ...r, channel: "instagram" })).toBe(false);
+    expect(canMarkContacted(other, r)).toBe(false);
+    expect(canMarkContacted(me, { ...r, first_response_at: "2026-11-26T10:00:00Z" })).toBe(false);
+  });
+
+  it("Відмовитись: менеджер до першої реакції, не СЕО", () => {
+    const r = request({ channel: "instagram" });
+    expect(canDecline(me, r)).toBe(true);
+    expect(canDecline({ userId: "me", isOwnerOrCeo: true }, r)).toBe(false);
+    expect(canDecline(me, { ...r, status: "in_progress" })).toBe(false);
+  });
+
+  it("у заявці з сайту відповідати з CRM не можна", () => {
+    expect(canReply(me, request())).toBe(false);
+  });
+
+  it("після відмови заявка не вертається тому, хто відмовився", () => {
+    const candidates = ["a", "b", "c"].filter((id) => id !== "b");
+    const pick = pickNextManager({ candidates, cursor: "a", alreadyHad: ["a", "b", "c"], current: "b" });
+    expect(pick?.userId).not.toBe("b");
   });
 });

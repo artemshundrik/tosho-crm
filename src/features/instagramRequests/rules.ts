@@ -190,6 +190,7 @@ export type RequestAccessShape = {
 
 /** Двох відповідей клієнт не отримає: пише лише той, хто займається. «Інше» нікому не призначене, там пише керівник. */
 export function canReply(actor: RequestActor, request: RequestAccessShape): boolean {
+  if (request.channel === "website") return false;
   if (request.kind === "other") return actor.isOwnerOrCeo;
   return request.assigned_user_id === actor.userId;
 }
@@ -210,3 +211,19 @@ export const canReopen = (actor: RequestActor, request: RequestAccessShape): boo
 
 export const canClaim = (actor: RequestActor, request: RequestAccessShape): boolean =>
   request.kind === "ad" && request.assigned_user_id !== actor.userId && request.status !== "lead";
+
+type RequestWithReaction = RequestAccessShape & { first_response_at: string | null };
+
+export const canMarkContacted = (actor: RequestActor, request: RequestWithReaction): boolean =>
+  request.channel === "website" &&
+  request.kind === "ad" &&
+  request.assigned_user_id === actor.userId &&
+  (request.status === "new" || request.status === "in_progress") &&
+  request.first_response_at === null;
+
+export const canDecline = (actor: RequestActor, request: RequestWithReaction): boolean =>
+  request.kind === "ad" &&
+  request.assigned_user_id === actor.userId &&
+  !actor.isOwnerOrCeo &&
+  request.status === "new" &&
+  request.first_response_at === null;

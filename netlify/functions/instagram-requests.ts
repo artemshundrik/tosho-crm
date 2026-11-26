@@ -6,7 +6,9 @@ import { z } from "zod";
 import {
   canClaim,
   canClose,
+  canDecline,
   canManage,
+  canMarkContacted,
   canPass,
   canReopen,
   closeReasonLabel,
@@ -18,13 +20,16 @@ import {
   assignmentWithoutTimer,
   checkReply,
   clientLabel,
+  firstResponsePatch,
   notificationTargets,
+  workHoursOf,
 } from "./_lib/instagramPlans";
 import {
   assignNext,
   deliverMessage,
   ingestEvent,
   insertMessage,
+  loadAvailableManagers,
   loadMemberMap,
   loadRequest,
   loadSettings,
@@ -50,6 +55,8 @@ const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("claim"), requestId: id }).strict(),
   z.object({ action: z.literal("close"), requestId: id, reason: z.enum(["not_client", "cannot_do", "changed_mind"]) }).strict(),
   z.object({ action: z.literal("reopen"), requestId: id }).strict(),
+  z.object({ action: z.literal("contacted"), requestId: id }).strict(),
+  z.object({ action: z.literal("decline"), requestId: id }).strict(),
   z
     .object({
       action: z.literal("set_contact"),
@@ -329,6 +336,26 @@ export const handler = async (event: HttpEvent) => {
         if (!canReopen(actor, request)) return forbidden();
         await updateRequest(admin, request.id, { status: "in_progress", closed_at: null, closed_by: null, close_reason: null });
         await writeEvent(admin, request, "reopened", { actor: actor.userId });
+        return jsonResponse(200, { ok: true });
+      }
+
+      case "contacted": {
+        if (!canMarkContacted(actor, request)) return forbidden();
+        await updateRequest(admin, request.id, {
+          ...firstResponsePatch(request, now, actor.userId, workHoursOf(settings)),
+          awaiting_reply: false,
+        });
+        await writeEvent(admin, request, "contacted", { actor: actor.userId });
+        return jsonResponse(200, { ok: true });
+      }
+
+      case "decline": {
+        if (!canDecline(actor, request)) return forbidden();
+        const others = (await loadAvailableManagers(admin, Array.from(members.values()), settings, now)).filter((userId) => userId !== actor.userId);
+        if (others.length === 0) {
+          return jsonResponse(409, { error: "Більше нікому передати: інших доступних менеджерів зараз немає" });
+        }
+        await assignNext(admin, request, settings, Array.from(members.values()), now, "declined", actor.userId);
         return jsonResponse(200, { ok: true });
       }
 

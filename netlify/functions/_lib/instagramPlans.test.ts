@@ -115,6 +115,14 @@ describe("хто може надіслати", () => {
     expect(result).toEqual({ ok: false, status: 409, error: expect.stringContaining("Анна П.") });
   });
 
+  it("заявка з сайту: відповідь з CRM відхиляється", () => {
+    expect(checkReply(me, request({ channel: "website" }), now, null)).toEqual({
+      ok: false,
+      status: 409,
+      error: "Заявка з сайту: відповідайте клієнту телефоном або поштою",
+    });
+  });
+
   it("СЕО спершу забирає заявку", () => {
     expect(checkReply({ userId: "boss", isOwnerOrCeo: true }, request(), now, "Марія К.").ok).toBe(false);
   });
