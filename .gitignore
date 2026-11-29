@@ -94,3 +94,4 @@ public/share/vendor/
 
 # Архів плагіна WordPress збирає scripts/build-wp-plugin.sh
 ops/wordpress/*.zip
+.work/

@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabaseClient";
 import type { Database } from "@/lib/database.types";
+import { QuoteZeroCostError } from "@/lib/quoteZeroCost";
 
 /**
  * ЗМІНА СТАТУСУ ПРОРАХУНКУ — І ЧЕСНА ВІДПОВІДЬ, ЧИ ВІН СПРАВДІ ЗМІНИВСЯ.
@@ -49,6 +50,11 @@ export async function setQuoteStatus(params: {
     // зайве сповіщення дешевше за проґавлене.
     return data !== false;
   } catch (error: unknown) {
+    // REQ-289: база не пустила через нульову собівартість. Перекладаємо ТУТ, до
+    // перевірки на запасний шлях — інакше прямий update обійшов би заборону.
+    if (typeof error === "object" && error && (error as { hint?: unknown }).hint === "zero_cost_runs") {
+      throw new QuoteZeroCostError(undefined, params.quoteId);
+    }
     const message =
       typeof error === "object" && error && typeof (error as { message?: unknown }).message === "string"
         ? ((error as { message: string }).message)

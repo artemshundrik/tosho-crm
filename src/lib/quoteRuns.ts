@@ -275,6 +275,25 @@ export function needsMarkupApproval(params: {
 }
 
 /**
+ * Собівартість тиражу: (товар + нанесення) × кількість + логістика.
+ *
+ * Одна формула на всі місця. Дзеркало в базі — scripts/quote-status-zero-cost-gate.sql
+ * (REQ-289): міняєш тут — міняй і там.
+ */
+export function getRunCostTotal(run: {
+  quantity?: number | null;
+  unit_price_model?: number | null;
+  unit_price_print?: number | null;
+  logistics_cost?: number | null;
+}): number {
+  const quantity = Math.max(0, Number(run.quantity) || 0);
+  const model = Number(run.unit_price_model) || 0;
+  const print = Number(run.unit_price_print) || 0;
+  const logistics = Number(run.logistics_cost) || 0;
+  return (model + print) * quantity + logistics;
+}
+
+/**
  * Продажна ціна для збереженого run-у — бере собівартість (model+print+логістика)
  * і ставки безпосередньо з самого run-у (вони вже дефолтяться у getQuoteRuns).
  *
@@ -285,10 +304,7 @@ export function needsMarkupApproval(params: {
  */
 export function getRunSalePricingFromRun(run: QuoteRun): RunSalePricing {
   const quantity = Math.max(0, Number(run.quantity) || 0);
-  const model = Number(run.unit_price_model) || 0;
-  const print = Number(run.unit_price_print) || 0;
-  const logistics = Number(run.logistics_cost) || 0;
-  const costTotal = (model + print) * quantity + logistics;
+  const costTotal = getRunCostTotal(run);
   return computeRunSalePricingFromMarkup({
     quantity,
     costTotal,

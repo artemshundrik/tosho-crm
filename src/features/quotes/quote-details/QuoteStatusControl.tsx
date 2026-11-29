@@ -47,6 +47,12 @@ type QuoteStatusControlProps = {
    * банері вгорі сторінки, давно прокрученому. `pending` — запит уже пішов.
    */
   blockAction?: { label: string; onSelect: () => void; pending?: boolean } | null;
+  /**
+   * REQ-289: чому не можна саме в цей статус (нульова собівартість) — або null.
+   * Окремо від `blockReason`, бо вимикає лише рух уперед: назад і скасувати
+   * лишаються, інакше прорахунок застряг би без виходу.
+   */
+  zeroCostReasonFor?: (status: string) => string | null;
 };
 
 export function QuoteStatusControl({
@@ -60,7 +66,9 @@ export function QuoteStatusControl({
   onOpenStatusDialog,
   onOpenCancelDialog,
   blockAction = null,
+  zeroCostReasonFor,
 }: QuoteStatusControlProps) {
+  const nextZeroCostReason = !blockReason && nextStatus ? zeroCostReasonFor?.(nextStatus) ?? null : null;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -95,6 +103,11 @@ export function QuoteStatusControl({
               </DropdownMenuItem>
             ) : null}
           </>
+        ) : nextZeroCostReason ? (
+          <div className="tone-warning-subtle m-1 flex items-start gap-2 rounded-lg px-2.5 py-2 text-xs leading-relaxed">
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span>{nextZeroCostReason}</span>
+          </div>
         ) : nextStatus ? (
           <>
             <DropdownMenuLabel className="text-3xs uppercase tracking-caps text-muted-foreground">
@@ -121,7 +134,7 @@ export function QuoteStatusControl({
           return (
             <DropdownMenuItem
               key={`status-${option}`}
-              disabled={Boolean(blockReason) || isCurrent}
+              disabled={Boolean(blockReason) || isCurrent || Boolean(!isCurrent && zeroCostReasonFor?.(option))}
               onSelect={(event) => {
                 event.preventDefault();
                 onPickStatus(option);

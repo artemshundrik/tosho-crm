@@ -130,7 +130,7 @@ import { usePrintSpecPanelProps } from "@/features/quotes/quote-details/usePrint
 import { collectRunIdsNeedingModelPriceVat, inheritModelPriceVat, modelPriceVatGateMessage, MODEL_PRICE_VAT_ROW_HINT } from "@/features/quotes/quote-details/quoteRunModelPriceVat";
 import { QuoteDealTypeBadge } from "@/features/quotes/quote-details/QuoteDealTypeBadge";
 import { isMarkupFrozen } from "@/lib/quoteMarkupApproval";
-import { resolveQuoteStatusGate, resolveStatusBlockReason } from "@/features/quotes/quote-details/quoteStatusGates";
+import { describeZeroCostGate, resolveQuoteStatusGate, resolveStatusBlockReason } from "@/features/quotes/quote-details/quoteStatusGates";
 import { commitQuoteStatusChange } from "@/features/quotes/quote-details/quoteStatusCommit";
 import { blankRunRates, buildRunsAutosaveSignature, createBlankQuoteRun, type PristineDraftRun } from "@/features/quotes/quote-details/quoteRunAutosave";
 import { useQuoteRunsSaveState } from "@/features/quotes/quote-details/useQuoteRunsSaveState";
@@ -1756,12 +1756,11 @@ export function QuoteDetailsPage({ teamId, quoteId }: QuoteDetailsPageProps) {
    * (нічого не вдієш), потім чужий лок (можна попросити), потім поля (можна
    * заповнити самому).
    */
+  // REQ-289. «Затверджено» з вибором позицій вирішує база: відмову від позиції пишуть у вікні, якого гейт ще не бачив.
+  const zeroCostReasonFor = (status: string) => (status === "approved" && needsQuoteItemChoice(items) ? null : describeZeroCostGate({ nextStatus: status, runs: runsOriginal, items }));
   const statusBlockReason = resolveStatusBlockReason({
     canEditContent: canEditQuoteContent,
-    lockHolderName: quoteLock.holderName,
-    lockedByOther: quoteLockedByOther,
-    requirements: quoteRequirements,
-    unsavedRunCount: runIdsNeedingModelPriceVat.size,
+    lockHolderName: quoteLock.holderName, lockedByOther: quoteLockedByOther, requirements: quoteRequirements, unsavedRunCount: runIdsNeedingModelPriceVat.size,
   });
 
   const canEditRuns = useMemo(
@@ -3330,7 +3329,7 @@ export function QuoteDetailsPage({ teamId, quoteId }: QuoteDetailsPageProps) {
   ) => {
     const nextStatus = normalizeStatus(newStatus);
     // Двері назовні — усі гейти в одному вузлі: quote-details/quoteStatusGates.
-    const gate = resolveQuoteStatusGate(nextStatus, markup.gate.blocked, dealType, runIdsNeedingModelPriceVat.size);
+    const gate = resolveQuoteStatusGate(nextStatus, markup.gate.blocked, dealType, runIdsNeedingModelPriceVat.size, zeroCostReasonFor(nextStatus));
     if (gate) {
       setStatusError(gate.message);
       toast.error(gate.title, { description: gate.message });
@@ -3991,6 +3990,7 @@ export function QuoteDetailsPage({ teamId, quoteId }: QuoteDetailsPageProps) {
               currentStatus={currentStatus}
               busy={statusBusy}
               blockReason={statusBlockReason}
+              zeroCostReasonFor={zeroCostReasonFor}
               nextStatus={nextAction.nextStatus}
               nextActionLabel={nextAction.ctaLabel}
               onPrimaryAction={handlePrimaryStatusAction}

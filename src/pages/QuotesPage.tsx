@@ -73,6 +73,8 @@ import {
   type QuoteRun,
   type TeamMemberRow,
 } from "@/lib/toshoApi";
+import { QuoteZeroCostError, ZERO_COST_GATE_TITLE } from "@/lib/quoteZeroCost";
+import { runBulkQuoteStatus } from "@/features/quotes/quotes-page/bulkQuoteStatus";
 import { useCompanyPricingRates } from "@/lib/companyPricingRates";
 import {
   COLUMN_MARKUP_FALLBACK,
@@ -3224,7 +3226,7 @@ export function QuotesPage({ teamId }: QuotesPageProps) {
       setRows((prev) =>
         prev.map((row) => (row.id === quoteId ? { ...row, status: currentStatus } : row))
       );
-      toast.error("Не вдалося змінити статус", { description: getErrorMessage(e, "") });
+      toast.error(e instanceof QuoteZeroCostError ? ZERO_COST_GATE_TITLE : "Не вдалося змінити статус", { description: getErrorMessage(e, "") });
     }
   };
 
@@ -3775,24 +3777,17 @@ export function QuotesPage({ teamId }: QuotesPageProps) {
       const idsToChange = Array.from(selectedIds).filter(
         (id) => rows.find((row) => row.id === id)?.status !== nextStatus
       );
-      await Promise.all(
-        idsToChange.map(async (id) => {
-          await setQuoteStatus({ quoteId: id, status: nextStatus });
-          try {
-            await notifyQuoteInitiatorOnStatusChange({
-              quoteId: id,
-              toStatus: nextStatus,
-              actorUserId: currentUserId ?? null,
-            });
-          } catch (notifyError) {
-            console.warn("Failed to notify quote initiator about status change", notifyError);
-          }
-          setRows((prev) =>
-            prev.map((row) => (row.id === id ? { ...row, status: nextStatus } : row))
-          );
-        })
-      );
+      const { failedIds, failure } = await runBulkQuoteStatus({
+        ids: idsToChange, nextStatus, actorUserId: currentUserId ?? null,
+        numberOf: (id) => rows.find((row) => row.id === id)?.number ?? "—",
+        onChanged: (id) => setRows((prev) => prev.map((row) => (row.id === id ? { ...row, status: nextStatus } : row))),
+      });
       refreshQuoteStatusCounts();
+      if (failure) {
+        toast.error(failure.title, { description: failure.description });
+        setSelectedIds(new Set(failedIds));
+        return;
+      }
       toast.success(
         idsToChange.length > 0
           ? `Статус оновлено (${idsToChange.length})`

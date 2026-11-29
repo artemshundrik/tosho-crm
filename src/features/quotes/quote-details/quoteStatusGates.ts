@@ -1,6 +1,10 @@
 import { markupGateMessage } from "@/lib/quoteMarkupApproval";
 import type { QuoteDealType } from "@/lib/quoteDealType";
 import { modelPriceVatGateMessage } from "./quoteRunModelPriceVat";
+import { isZeroCostGatedStatus, ZERO_COST_GATE_TITLE } from "@/lib/quoteZeroCost";
+
+/** Сторінка бере причину нуля звідси ж — усі гейти статусу в одному вузлі. */
+export { describeZeroCostGate } from "@/lib/quoteZeroCost";
 
 /**
  * Двері назовні: що мусить бути зроблене, перш ніж прорахунок поїде далі
@@ -36,12 +40,18 @@ export function resolveQuoteStatusGate(
   nextStatus: string,
   markupBlocked: boolean,
   dealType: QuoteDealType | null | undefined,
-  unsavedRunCount: number
+  unsavedRunCount: number,
+  /** Причина нульової собівартості (zeroCostGateMessage) або null — REQ-289. */
+  zeroCostMessage?: string | null
 ): QuoteStatusGate | null {
   // Незбережене — ПЕРШИМ: погоджувати накрутку на ціні, якої ще немає в базі,
   // означало б погоджувати не те число, що поїде в замовлення.
   if (unsavedRunCount > 0 && STATUSES_REQUIRING_SAVED_RUNS.has(nextStatus)) {
     return { title: "Тираж не збережено", message: modelPriceVatGateMessage(unsavedRunCount) };
+  }
+  // Нуль — перед накруткою: погоджувати націнку на ціні від нуля безглуздо.
+  if (zeroCostMessage && isZeroCostGatedStatus(nextStatus)) {
+    return { title: ZERO_COST_GATE_TITLE, message: zeroCostMessage };
   }
   if (nextStatus === "approved" && markupBlocked) {
     return { title: "Спершу погодження ціни", message: markupGateMessage(dealType) };
