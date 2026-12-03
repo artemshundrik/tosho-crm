@@ -4,7 +4,7 @@
  * кнопка «Додати посилання на товар». Порожнє збереження прибирає посилання.
  */
 import { useState } from "react";
-import { ExternalLink, Link2, PencilLine } from "@/components/icons/appIcons";
+import { Check, ExternalLink, Link2, PencilLine, X } from "@/components/icons/appIcons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DesignTaskProductCard } from "@/components/design/DesignTaskProductCard";
@@ -61,7 +61,7 @@ export function DesignTaskProductLink({ url, disabled, onSave }: DesignTaskProdu
   if (editing) {
     return (
       <div className="space-y-1.5">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex items-center gap-1.5">
           <Input
             autoFocus
             type="url"
@@ -82,16 +82,31 @@ export function DesignTaskProductLink({ url, disabled, onSave }: DesignTaskProdu
               }
             }}
             placeholder="https://…"
-            className="sm:flex-1"
+            className="flex-1"
           />
-          <div className="flex gap-2">
-            <Button size="sm" onClick={() => void save()} disabled={saving}>
-              Зберегти
-            </Button>
-            <Button size="sm" variant="ghost" onClick={() => setEditing(false)} disabled={saving}>
-              Скасувати
-            </Button>
-          </div>
+          {/* Тихі значки, а не «Зберегти» кнопкою: просто над полем уже стоїть
+              чорна «Правка», і дві однакові кнопки одна під одною сперечались. */}
+          <Button
+            size="iconSm"
+            variant="ghost"
+            aria-label="Зберегти посилання"
+            title="Зберегти (Enter)"
+            onClick={() => void save()}
+            disabled={saving}
+          >
+            <Check className="h-4 w-4" />
+          </Button>
+          <Button
+            size="iconSm"
+            variant="ghost"
+            className="text-muted-foreground"
+            aria-label="Скасувати"
+            title="Скасувати (Esc)"
+            onClick={() => setEditing(false)}
+            disabled={saving}
+          >
+            <X className="h-4 w-4" />
+          </Button>
         </div>
         {error ? <div className="text-xs text-destructive">{error}</div> : null}
       </div>

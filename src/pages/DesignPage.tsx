@@ -5389,14 +5389,14 @@ export default function DesignPage() {
           }
         }}
       >
-        <DialogContent className="max-w-[640px] max-h-[85vh] p-0 gap-0 notranslate" translate="no">
+        <DialogContent className="max-w-[640px] max-h-[calc(100dvh-2rem)] p-0 gap-0 notranslate" translate="no">
           <DialogHeader className="px-4 pt-4 pb-2">
             <DialogTitle>Нова дизайн-задача (без прорахунку)</DialogTitle>
             <DialogDescription>
               Заповніть основні поля задачі, виберіть дедлайн, відповідальних та додайте матеріали для дизайнера.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4 overflow-y-auto px-4 pb-4 pr-3 max-h-[calc(85vh-170px)]">
+          <div className="space-y-4 overflow-y-auto px-4 pb-4 pr-3 max-h-[calc(100dvh-2rem-170px)]">
             <div className="space-y-2">
               <Label htmlFor="standalone-design-title">Назва задачі</Label>
               <Input
