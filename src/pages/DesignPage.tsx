@@ -17,6 +17,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { DuplicateDesignTaskDialog } from "@/components/design/DuplicateDesignTaskDialog";
 import { DesignersDashboard } from "@/components/design/DesignersDashboard";
 import { Input } from "@/components/ui/input";
+import { toDesignTaskProductUrl } from "@/lib/designTaskProductUrl";
 import { DateTimePicker } from "@/components/ui/picker-input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -978,6 +979,7 @@ export default function DesignPage() {
   const createDialog = useModalMount();
   const [createTitle, setCreateTitle] = useState("");
   const [createBrief, setCreateBrief] = useState("");
+  const [createProductUrl, setCreateProductUrl] = useState("");
   const createBriefTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   /* Розкладка «смуга» (REQ-255#p3): ТЗ — велике поле, і людина договорює вже
      написане, тож ховати його на час запису не можна. Кнопка лишається в кутку,
@@ -1035,6 +1037,7 @@ export default function DesignPage() {
   type NewDesignTaskDraft = {
     title?: string;
     brief?: string;
+    productUrl?: string;
     customer?: string;
     customerId?: string | null;
     customerLogoUrl?: string | null;
@@ -1054,6 +1057,7 @@ export default function DesignPage() {
     if (!draft) return;
     if (typeof draft.title === "string") setCreateTitle(draft.title);
     if (typeof draft.brief === "string") setCreateBrief(draft.brief);
+    if (typeof draft.productUrl === "string") setCreateProductUrl(draft.productUrl);
     if (typeof draft.customer === "string") setCreateCustomer(draft.customer);
     if (typeof draft.customerId === "string" || draft.customerId === null)
       setCreateCustomerId(draft.customerId ?? null);
@@ -1081,6 +1085,7 @@ export default function DesignPage() {
     () => ({
       title: createTitle,
       brief: createBrief,
+      productUrl: createProductUrl,
       customer: createCustomer,
       customerId: createCustomerId,
       customerLogoUrl: createCustomerLogoUrl,
@@ -1094,6 +1099,7 @@ export default function DesignPage() {
     [
       createTitle,
       createBrief,
+      createProductUrl,
       createCustomer,
       createCustomerId,
       createCustomerLogoUrl,
@@ -1110,6 +1116,7 @@ export default function DesignPage() {
     isEmpty: (d) =>
       !d.title?.trim() &&
       !d.brief?.trim() &&
+      !d.productUrl?.trim() &&
       !d.customerId &&
       !d.customer?.trim() &&
       !d.designTaskType &&
@@ -3771,6 +3778,11 @@ export default function DesignPage() {
       toast.error("Оберіть тип дизайнерської задачі.");
       return;
     }
+    const productUrl = toDesignTaskProductUrl(createProductUrl);
+    if (createProductUrl.trim() && !productUrl) {
+      toast.error("Посилання на товар має бути адресою сайту, напр. avanprint.ua/…");
+      return;
+    }
 
     setCreateSaving(true);
     try {
@@ -3832,6 +3844,7 @@ export default function DesignPage() {
               customer_logo_url: customerLogoUrl,
               design_task_type: createDesignTaskType,
               design_brief: brief || null,
+              product_url: productUrl,
               standalone_brief_files: [],
               design_deadline: deadline,
               deadline,
@@ -3970,6 +3983,7 @@ export default function DesignPage() {
       createDialog.close();
       setCreateTitle("");
       setCreateBrief("");
+      setCreateProductUrl("");
       setCreateCustomer("");
       setCreateCustomerId(null);
       setCreateCustomerLogoUrl(null);
@@ -5802,6 +5816,17 @@ export default function DesignPage() {
                 <div className="flex justify-end px-2 pb-2">{createBriefDictation.button}</div>
                 {createBriefDictation.strip}
               </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="standalone-design-product-url">Посилання на товар</Label>
+              <Input
+                id="standalone-design-product-url"
+                type="url"
+                inputMode="url"
+                value={createProductUrl}
+                onChange={(event) => setCreateProductUrl(event.target.value)}
+                placeholder="https://… — необовʼязково"
+              />
             </div>
             <div className="space-y-2">
               <Label>Файли / картинки</Label>

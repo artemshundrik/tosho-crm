@@ -206,7 +206,7 @@ import {
   normalizeQuoteAttachmentAudience,
   type QuoteAttachmentAudience,
 } from "@/lib/quoteAttachmentAudience";
-import { DesignTaskProductCard } from "@/components/design/DesignTaskProductCard";
+import { DesignTaskProductSection } from "@/components/design/DesignTaskProductLink";
 import { CreativePayControl } from "@/components/design/CreativePayControl";
 import { loadPayDefaults } from "@/lib/designerPayroll";
 import { designTaskTypeShowsProduct, parseDesignTaskProduct } from "@/lib/designTaskProduct";
@@ -10075,9 +10075,7 @@ export default function DesignTaskPage() {
               </div>
             </summary>
             <div className="space-y-4">
-              {standaloneProduct ? (
-                <DesignTaskProductCard product={standaloneProduct} />
-              ) : null}
+              <DesignTaskProductSection product={standaloneProduct} standalone={!isLinkedQuote} taskId={task.id} teamId={effectiveTeamId} metadata={task.metadata} locked={designTaskLockedByOther} onUrlSaved={(product_url) => setTask((prev) => (prev ? { ...prev, metadata: { ...prev.metadata, product_url } } : prev))} />
               {/* CARD 1: Brief */}
               <Card className="border-line bg-card-soft">
                 <CardContent className="space-y-4 p-5">
