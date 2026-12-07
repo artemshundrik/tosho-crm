@@ -58,6 +58,7 @@ jobs:
           path: |
             playwright-report-local/
             e2e-screens/
+            test-results/local/
           retention-days: 7
           if-no-files-found: ignore
 

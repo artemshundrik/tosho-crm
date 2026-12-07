@@ -26,9 +26,20 @@ type Problem = { kind: string; detail: string };
 
 export const test = base.extend<{ problems: Problem[] }>({
   problems: [
-    async ({ page }, use) => {
+    async ({ page }, use, testInfo) => {
       const problems: Problem[] = [];
       const supabaseUrl = process.env.E2E_LOCAL_SUPABASE_URL ?? "";
+      /**
+       * Слід для розбору падіння прямо в лозі CI. Артефакт зі звітом є, але
+       * його треба качати й розпаковувати; три рядки «де стояв, що бачив, що
+       * казала консоль» часто відповідають на питання одразу.
+       */
+      const trail: string[] = [];
+      page.on("console", (message) => {
+        if (message.type() === "error" || message.type() === "warning") {
+          trail.push(`консоль ${message.type()}: ${message.text().slice(0, 300)}`);
+        }
+      });
 
       page.on("pageerror", (error) => {
         problems.push({ kind: "виняток на сторінці", detail: error.stack ?? error.message });
@@ -41,9 +52,24 @@ export const test = base.extend<{ problems: Problem[] }>({
         if (status >= 500 || (status === 400 && path.startsWith("/rest/v1/"))) {
           problems.push({ kind: `відповідь ${status}`, detail: `${response.request().method()} ${path}` });
         }
+        if (status >= 400) trail.push(`${status} ${response.request().method()} ${path.slice(0, 200)}`);
       });
 
       await use(problems);
+
+      if (testInfo.status !== testInfo.expectedStatus) {
+        const text = await page
+          .evaluate(() => document.body?.innerText ?? "")
+          .catch(() => "(сторінка недоступна)");
+        console.log(
+          [
+            `── слід «${testInfo.title}» ──`,
+            `адреса: ${page.url()}`,
+            `на екрані: ${text.replace(/\s+/g, " ").slice(0, 1500)}`,
+            ...trail.slice(-40),
+          ].join("\n")
+        );
+      }
 
       expect(
         problems,
