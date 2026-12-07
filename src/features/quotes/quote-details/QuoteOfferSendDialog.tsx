@@ -12,9 +12,12 @@ import {
 } from "@/components/ui/dialog";
 import { DateInput } from "@/components/ui/picker-input";
 import { SegmentedGroup } from "@/components/ui/segmented-group";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { executorBadge } from "@/features/orders/orderExecutor";
 import { cn } from "@/lib/utils";
 
 import type { OfferFormat } from "./useQuoteOfferSend";
+import type { QuoteSellerState } from "./useQuoteSeller";
 
 /**
  * Коротка форма надсилання пропозиції (REQ-296#p3).
@@ -73,10 +76,14 @@ export function QuoteOfferSendDialog(props: {
   markSent: boolean;
   onMarkSentChange: (value: boolean) => void;
   onSubmit: () => void;
+  seller?: QuoteSellerState;
+  /** Чому документ не можна віддати (продавця не обрано) — кнопка стоїть, поки є. */
+  sellerIssue?: string | null;
 }) {
   const activeFormat = FORMATS.find((item) => item.value === props.format) ?? FORMATS[0];
   const SubmitIcon = SUBMIT_ICON[props.format];
   const ready = !props.building && !props.error && Boolean(props.previewHtml);
+  const seller = props.seller?.available ? props.seller : null;
 
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
@@ -126,6 +133,47 @@ export function QuoteOfferSendDialog(props: {
           </div>
 
           <div className="flex w-full shrink-0 flex-col gap-5 overflow-y-auto p-5 md:w-[320px]">
+            {/* Продавець — ПЕРШИМ і обов'язковим (власник, 07.12.2026): від нього
+                залежить ПДВ у цінах, і саме його замовник побачить у шапці. */}
+            {seller ? (
+              <div className="space-y-2">
+                <label
+                  htmlFor="offer-seller"
+                  className="text-2xs font-medium uppercase tracking-wide text-muted-foreground"
+                >
+                  Юр. особа-продавець <span className="text-danger-foreground">*</span>
+                </label>
+                <Select
+                  value={seller.sellerId ?? ""}
+                  disabled={seller.saving}
+                  onValueChange={(value) => void seller.choose(value)}
+                >
+                  <SelectTrigger
+                    id="offer-seller"
+                    className={cn(props.sellerIssue && "border-danger-soft-border")}
+                    aria-invalid={Boolean(props.sellerIssue)}
+                  >
+                    <SelectValue placeholder="Оберіть, від кого КП" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {seller.options.map((option) => (
+                      <SelectItem key={option.row.id} value={option.row.id}>
+                        {executorBadge(option.executor)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p
+                  className={cn(
+                    "text-xs leading-relaxed",
+                    props.sellerIssue ? "text-danger-foreground" : "text-muted-foreground"
+                  )}
+                >
+                  {props.sellerIssue ?? "Стане рядком «Продавець» у шапці й перейде в замовлення."}
+                </p>
+              </div>
+            ) : null}
+
             <div className="space-y-2">
               <div className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">
                 Формат
@@ -207,7 +255,7 @@ export function QuoteOfferSendDialog(props: {
           <Button variant="ghost" onClick={() => props.onOpenChange(false)}>
             Скасувати
           </Button>
-          <Button disabled={!ready} onClick={props.onSubmit}>
+          <Button disabled={!ready || Boolean(props.sellerIssue)} onClick={props.onSubmit}>
             <SubmitIcon className="mr-1.5 h-4 w-4" />
             {SUBMIT_LABEL[props.format]}
           </Button>

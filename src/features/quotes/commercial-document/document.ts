@@ -128,7 +128,37 @@ export type CommercialDocument = {
     phone?: string;
     email?: string;
   };
+  /** Юр. особа-продавець — від кого пропозиція (власник, 07.12.2026). */
+  seller?: CommercialSeller;
+  /**
+   * Чому документ не можна віддати замовнику: продавця не обрано, у наборі
+   * різні продавці тощо. Прев'ю показується, а виходи (PDF, Excel, друк)
+   * зупиняються на `assertOfferReady`. Порожнє — можна.
+   */
+  sellerIssue?: string | null;
 };
+
+export type CommercialSeller = {
+  /** Коротка назва — «ТОВ «АВАНПРІНТ»», «ФОП Іваненко І.І.». */
+  name: string;
+  /** «Код ЄДРПОУ 12345678 · платник ПДВ» — другий рядок під назвою. */
+  details: string;
+};
+
+/**
+ * Єдині двері назовні для КП: кожен вихід, що віддає документ замовнику,
+ * проходить тут. Окрема перевірка на кожній кнопці рано чи пізно розійшлася б.
+ */
+export const assertOfferReady = (doc: CommercialDocument): void => {
+  if (doc.sellerIssue) throw new Error(doc.sellerIssue);
+};
+
+const sellerBlockHtml = (doc: CommercialDocument) =>
+  doc.seller
+    ? `<div class="eyebrow valid-label">Продавець</div>
+       <div class="seller-name">${escapeHtml(doc.seller.name)}</div>
+       ${doc.seller.details ? `<div class="seller-details">${escapeHtml(doc.seller.details)}</div>` : ""}`
+    : "";
 
 /**
  * Підсумок одного прорахунку в документі — сума позицій, де кожна позиція
@@ -684,6 +714,8 @@ export const renderCommercialDocumentHtml = (doc: CommercialDocument) => {
   .doc-no { font-size: 13px; font-weight: 600; margin-top: 5px; }
   .valid-label { margin-top: 10px; }
   .valid-value { font-size: 13px; font-weight: 700; margin-top: 2px; }
+  .seller-name { font-size: 13px; font-weight: 700; margin-top: 2px; }
+  .seller-details { font-size: 10px; color: #6b6c72; margin-top: 1px; }
   .lede { margin-top: 20px; }
   .lede h1 { margin: 0; font-size: 23px; font-weight: 700; letter-spacing: 0.01em; line-height: 1.2; text-transform: uppercase; }
   .lede-sub { font-size: 16px; font-weight: 500; color: #6b6c72; margin-top: 2px; }
@@ -735,6 +767,7 @@ export const renderCommercialDocumentHtml = (doc: CommercialDocument) => {
     <div class="head-right">
       <div class="eyebrow">${escapeHtml(OFFER_DOC_LABEL)}</div>
       <div class="doc-no">${numberLine}</div>
+      ${sellerBlockHtml(doc)}
       ${
         doc.validUntil
           ? `<div class="eyebrow valid-label">Пропозиція дійсна до</div>
@@ -806,6 +839,7 @@ export const buildCommercialSheetRows = (doc: CommercialDocument): CommercialShe
   if (doc.customerName) rows.push(["Замовник", doc.customerName]);
   rows.push(["Номер", doc.sections.map((section) => section.quoteNumber).join(", ")]);
   rows.push(["Сформовано", doc.generatedAt]);
+  if (doc.seller) rows.push(["Продавець", doc.seller.name, doc.seller.details || null]);
   if (doc.validUntil) rows.push(["Дійсна до", doc.validUntil]);
   rows.push(["Позицій", countItems(doc)]);
   rows.push([]);

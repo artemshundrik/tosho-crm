@@ -1,6 +1,7 @@
 import { QuoteOfferSendButton } from "./QuoteOfferSendButton";
 import { QuoteOfferSendDialog } from "./QuoteOfferSendDialog";
 import { useQuoteOfferSend, type QuoteOfferSource } from "./useQuoteOfferSend";
+import type { QuoteSellerState } from "./useQuoteSeller";
 
 /**
  * Надсилання пропозиції як один вузол: кнопка, вікно й стан між ними.
@@ -17,6 +18,7 @@ export function QuoteOfferSend(props: {
   quote: QuoteOfferSource | null;
   managerName?: string | null;
   primary?: boolean;
+  seller?: QuoteSellerState;
 }) {
   const offer = useQuoteOfferSend(props);
 
@@ -59,6 +61,8 @@ export function QuoteOfferSend(props: {
         markSent={offer.markSent}
         onMarkSentChange={offer.setMarkSent}
         onSubmit={offer.submit}
+        seller={props.seller}
+        sellerIssue={offer.sellerIssue}
       />
     </>
   );

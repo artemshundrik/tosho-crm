@@ -209,6 +209,7 @@ import { getCurrentUserId } from "@/lib/currentUser";
 // яке більше не знає про набори. Сторінці лишились друк через iframe і розмітка
 // прев'ю — усе, що без React не існує.
 import {
+  assertOfferReady,
   formatMoney,
   formatMoneyPlain,
   initialsFor,
@@ -4098,8 +4099,8 @@ export function QuotesPage({ teamId }: QuotesPageProps) {
         return;
       }
       setQuoteSetCommercialDoc(doc);
-      const html = renderCommercialDocumentHtml(doc);
-      printCommercialHtml(html);
+      assertOfferReady(doc);
+      printCommercialHtml(renderCommercialDocumentHtml(doc));
     } catch (e: unknown) {
       toast.error("Не вдалося підготувати друк", { description: getErrorMessage(e, "") });
     } finally {

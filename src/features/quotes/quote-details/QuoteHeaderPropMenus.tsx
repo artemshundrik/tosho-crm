@@ -13,6 +13,11 @@ import {
 import { QUOTE_TYPE_OPTIONS, quoteTypeIcon, quoteTypeLabel } from "@/features/quotes/quotes-page/config";
 import { type DeadlineTabBadge } from "@/features/quotes/quote-details/deadlineLabels";
 import { quoteItemCatalogTypeIds, quoteTypeLock, type QuoteTypeItem, type QuoteTypeCatalog } from "@/features/quotes/quote-details/quoteTypeConstraint";
+import { executorBadge } from "@/features/orders/orderExecutor";
+import type { QuoteSellerState } from "@/features/quotes/quote-details/useQuoteSeller";
+
+/** Стан продавця живе в хуку; сторінка бере його звідси ж, де й меню. */
+export { useQuoteSeller } from "@/features/quotes/quote-details/useQuoteSeller";
 import { updateQuote } from "@/lib/toshoApi";
 import { cn } from "@/lib/utils";
 
@@ -161,6 +166,51 @@ export function QuoteDeadlinePropMenu({
         })}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={onMore}>Інша дата, час, нагадування…</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/**
+ * Юр. особа-продавець (власник, 07.12.2026) — у шапці, бо це властивість
+ * прорахунку, а не лише вікна надсилання: менеджер бачить її одразу і може
+ * обрати заздалегідь. Порожня — підсвічена: без неї КП не піде.
+ */
+export function QuoteSellerPropMenu({ seller, disabled }: { seller: QuoteSellerState; disabled?: boolean }) {
+  if (!seller.available) return null;
+  const current = seller.options.find((option) => option.row.id === seller.sellerId) ?? null;
+  const content = current ? (
+    <span>{current.executor.shortName}</span>
+  ) : (
+    <span className="text-warning-foreground">не обрано</span>
+  );
+  if (disabled) {
+    return (
+      <span className={ENTITY_PROP}>
+        <span className="text-muted-foreground">Продавець</span>
+        {content}
+      </span>
+    );
+  }
+  const pick = async (id: string) => {
+    const option = seller.options.find((item) => item.row.id === id);
+    if (await seller.choose(id)) toast.success(`Продавець — ${option?.executor.shortName ?? "збережено"}`);
+  };
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <EntityPropButton label="Продавець" disabled={seller.saving} aria-label="Змінити юр. особу-продавця">
+          {content}
+          <ChevronDown className="h-3 w-3 shrink-0 opacity-60" />
+        </EntityPropButton>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-64">
+        {seller.options.map((option) => (
+          <DropdownMenuItem key={option.row.id} onSelect={() => void pick(option.row.id)} className="gap-2">
+            <Check className={cn("h-3.5 w-3.5", option.row.id === seller.sellerId ? "opacity-100" : "opacity-0")} />
+            {executorBadge(option.executor)}
+          </DropdownMenuItem>
+        ))}
       </DropdownMenuContent>
     </DropdownMenu>
   );
