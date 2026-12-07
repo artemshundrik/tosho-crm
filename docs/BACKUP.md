@@ -381,3 +381,11 @@ app was closed at 08:51 the task runs on the next launch.
 - Keep Storage weekly archives: 8
 - Keep Storage monthly archives: 6
 - Test Storage restore at least once per month on a test location
+
+## Навчальне відновлення (щомісяця, автоматично)
+
+`.github/workflows/restore-drill.yml` 3-го числа о 07:15 за Києвом (і вручну: Actions → restore-drill → Run workflow) бере найсвіжіший архів бази з Dropbox, розгортає його в порожню тимчасову базу `supabase/postgres:17` всередині GitHub і перевіряє: контрольну суму дампу, нуль помилок `pg_restore`, непорожні `tosho.quotes` / `tosho.orders` / `tosho.customers` / `public.activity_log` і свіжість журналу дій (≤ 48 год до часу архіву). Звіт — у Telegram тим самим одержувачам, що й сторож (`WATCHDOG_CHAT_IDS`).
+
+- Бойової бази джоб не бачить; `scripts/restore-drill-verify.sh` відмовляється писати не в localhost.
+- Потрібні секрети GitHub: `DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET`, `DROPBOX_REFRESH_TOKEN` (ті самі, що в `.env.backup`), необов'язково `DROPBOX_BACKUP_ROOT`.
+- Локально на будь-якому архіві: підняти `supabase/postgres:17.12.0.006` і `TARGET_DB_URL=postgresql://supabase_admin:postgres@127.0.0.1:5432/postgres bash scripts/restore-drill-verify.sh <архів>`.
