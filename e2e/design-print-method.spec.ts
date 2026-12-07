@@ -69,3 +69,29 @@ test("вікно нової дизайн-задачі: усі рядки кла�
   await closeDialog(page, "cancel");
   await expectDialogClosed(page);
 });
+
+test("вікно нової дизайн-задачі: порожні обов'язкові поля підсвічуються червоним", async ({ page }) => {
+  await page.goto("/design");
+  await waitForPageBody(page, page.locator(".kanban-column-surface"));
+
+  await page.getByRole("button", { name: "Нова дизайн-задача" }).click();
+  const box = dialog(page).first();
+  await expect(box.getByText("Нова дизайн-задача · без прорахунку")).toBeVisible();
+
+  // Порожня форма не йде в базу: перевірка спрацьовує ще до запису.
+  await box.getByRole("button", { name: "Створити задачу" }).click();
+  await expect(box.getByText("Вкажіть назву задачі")).toBeVisible();
+  await expect(box.getByText("Оберіть замовника або ліда")).toBeVisible();
+  await expect(box.getByText("Оберіть тип задачі")).toBeVisible();
+  await expect(page.getByText(/Заповніть назву, клієнта, тип задачі/)).toBeVisible();
+  // TEMP-DUMP
+  console.log(`SHOT pomylky ${(await box.screenshot()).toString("base64")}`);
+
+  // Заповнене поле перестає бути червоним одразу, без нової спроби.
+  await box.getByLabel("Назва задачі").fill("Візуал футболок");
+  await expect(box.getByText("Вкажіть назву задачі")).toHaveCount(0);
+  await expect(box.getByText("Оберіть тип задачі")).toBeVisible();
+
+  await closeDialog(page, "cancel");
+  await expectDialogClosed(page);
+});

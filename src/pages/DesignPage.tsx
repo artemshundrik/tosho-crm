@@ -983,6 +983,8 @@ export default function DesignPage() {
   const [createBrief, setCreateBrief] = useState("");
   const [createProductUrl, setCreateProductUrl] = useState("");
   const [createPrintMethod, setCreatePrintMethod] = useState<DesignTaskPrintMethodOption | null>(null);
+  // Після невдалої спроби «Створити» порожні обов'язкові рядки стають червоними.
+  const [createTriedSubmit, setCreateTriedSubmit] = useState(false);
   const createBriefTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   /* Розкладка «смуга» (REQ-255#p3): ТЗ — велике поле, і людина договорює вже
      написане, тож ховати його на час запису не можна. Кнопка лишається в кутку,
@@ -3774,16 +3776,10 @@ export default function DesignPage() {
     if (!effectiveTeamId || createSaving) return;
     const subject = createTitle.trim();
     const customerName = createCustomer.trim();
-    if (!subject) {
-      toast.error("Вкажіть назву задачі.");
-      return;
-    }
-    if (!customerName) {
-      toast.error("Замовник/лід обов'язковий");
-      return;
-    }
-    if (!createDesignTaskType) {
-      toast.error("Оберіть тип дизайнерської задачі.");
+    const missing = [!subject && "назву", !customerName && "клієнта", !createDesignTaskType && "тип задачі"].filter(Boolean);
+    if (missing.length > 0) {
+      setCreateTriedSubmit(true);
+      toast.error(`Заповніть ${missing.join(", ")} — вони позначені червоним.`);
       return;
     }
     const productUrl = toDesignTaskProductUrl(createProductUrl);
@@ -3995,6 +3991,7 @@ export default function DesignPage() {
       setCreateBrief("");
       setCreateProductUrl("");
       setCreatePrintMethod(null);
+      setCreateTriedSubmit(false);
       setCreateCustomer("");
       setCreateCustomerId(null);
       setCreateCustomerLogoUrl(null);
@@ -5390,6 +5387,7 @@ export default function DesignPage() {
             setCreateCustomerType("customer");
             setCreateCustomerPopoverOpen(false);
             setCreateDesignTaskType(null);
+            setCreateTriedSubmit(false);
             setCreateProduct(null);
             setCreateDesignTaskTypePopoverOpen(false);
             setCreateAssigneePopoverOpen(false);
@@ -5415,11 +5413,13 @@ export default function DesignPage() {
               aria-label="Назва задачі"
               value={createTitle}
               onChange={(event) => setCreateTitle(event.target.value)}
-              placeholder="Назва задачі"
-              className="w-full bg-transparent text-xl font-semibold sm:text-2xl text-foreground outline-none placeholder:text-muted-foreground"
+              placeholder="Назва задачі *"
+              aria-invalid={createTriedSubmit && !createTitle.trim()}
+              className={cn("w-full bg-transparent text-xl font-semibold sm:text-2xl text-foreground outline-none placeholder:text-muted-foreground", createTriedSubmit && !createTitle.trim() && "placeholder:text-destructive")}
             />
+            {createTriedSubmit && !createTitle.trim() ? <div role="alert" className="-mt-3 text-xs text-destructive">Вкажіть назву задачі</div> : null}
             <div className="divide-y divide-line">
-              <PropRow icon={<Package />} label="Тип задачі">
+              <PropRow icon={<Package />} label="Тип задачі" required error={createTriedSubmit && !createDesignTaskType ? "Оберіть тип задачі" : null}>
               <Popover open={createDesignTaskTypePopoverOpen} onOpenChange={setCreateDesignTaskTypePopoverOpen}>
                 <PopoverTrigger asChild>
                   <PropValue empty={!createDesignTaskType}>
@@ -5453,7 +5453,7 @@ export default function DesignPage() {
               </Popover>
               </PropRow>
 
-              <PropRow icon={<Building2 />} label="Клієнт">
+              <PropRow icon={<Building2 />} label="Клієнт" required error={createTriedSubmit && !createCustomer.trim() ? "Оберіть замовника або ліда" : null}>
               <CustomerLeadPicker
                 trigger={
                   <PropValue

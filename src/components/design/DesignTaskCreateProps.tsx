@@ -18,27 +18,45 @@ import { cn } from "@/lib/utils";
 export const PROP_CONTROL_CLASS =
   "w-full border-transparent bg-transparent shadow-none hover:bg-tint-subtle focus-visible:border-line-strong";
 
+/**
+ * `required` ставить червону зірочку біля підпису — щоб обов'язкове було видно
+ * ще до натискання «Створити». `error` (після невдалої спроби) фарбує рядок і
+ * пише під значенням, чого бракує; зникає, щойно поле заповнили.
+ */
 export function PropRow({
   icon,
   label,
   htmlFor,
+  required,
+  error,
   children,
 }: {
   icon: React.ReactNode;
   label: string;
   htmlFor?: string;
+  required?: boolean;
+  error?: string | null;
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] items-center gap-2 py-1 sm:grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] items-center gap-x-2 py-1 sm:grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)]">
       <label
         htmlFor={htmlFor}
-        className="flex items-center gap-2 text-sm text-muted-foreground [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0 max-sm:[&>svg]:hidden"
+        className={cn(
+          "flex items-center gap-2 text-sm text-muted-foreground [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0 max-sm:[&>svg]:hidden",
+          error && "text-destructive"
+        )}
       >
         {icon}
         <span className="truncate">{label}</span>
+        {required ? <span aria-hidden="true" className="-ml-1.5 text-destructive">*</span> : null}
       </label>
-      <div className="min-w-0">{children}</div>
+      <div className={cn("min-w-0 rounded-lg", error && "bg-destructive/5 ring-1 ring-destructive/40")}>{children}</div>
+      {error ? (
+        <div role="alert" className="col-start-2 px-3 pt-1 text-xs text-destructive">
+          {error}
+        </div>
+      ) : null}
     </div>
   );
 }
