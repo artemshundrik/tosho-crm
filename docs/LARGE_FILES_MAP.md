@@ -72,14 +72,14 @@ grep -nE '^  const handle' src/pages/<file>.tsx
 | 194–550 | types + cache helpers (`readQuotesPageCache`, `readQuotesPageFiltersState`, `readQuotesPageMembersCache`) |
 | **470** | `export function QuotesPage(...)` — main component starts |
 
-## src/pages/DesignPage.tsx (~5 981 lines, 265 KB, as of 2026-12-07)
+## src/pages/DesignPage.tsx (~5 977 lines, 267 KB, as of 2026-12-07)
 
 | Range | Content |
 |---|---|
 | 1–144 | imports |
 | 145–943 | types + module-level helpers (cache I/O, `sanitizeDesignTaskMetadataForCache`, `sanitizeDesignTaskForCache`, `buildDesignPageCachePayload`, `resolveTaskCustomerLogo`, `applyCustomerLogosToTasks`) |
-| **911** | `export default function DesignPage()` — main component starts |
-| 4026 | `duplicateStandaloneTask(source, options)` — builds the new task's metadata when copying a design task |
+| **913** | `export default function DesignPage()` — main component starts |
+| 4034 | `duplicateStandaloneTask(source, options)` — builds the new task's metadata when copying a design task |
 | 5895 | `<DuplicateDesignTaskDialog>` mount + `source`/`onConfirm` wiring |
 
 ---

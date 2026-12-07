@@ -10075,7 +10075,7 @@ export default function DesignTaskPage() {
               </div>
             </summary>
             <div className="space-y-4">
-              <DesignTaskProductSection product={standaloneProduct} standalone={!isLinkedQuote} taskId={task.id} teamId={effectiveTeamId} metadata={task.metadata} locked={designTaskLockedByOther} onUrlSaved={(product_url) => setTask((prev) => (prev ? { ...prev, metadata: { ...prev.metadata, product_url } } : prev))} />
+              <DesignTaskProductSection product={standaloneProduct} standalone={!isLinkedQuote} taskId={task.id} teamId={effectiveTeamId} metadata={task.metadata} locked={designTaskLockedByOther} onMetadataSaved={(patch) => setTask((prev) => (prev ? { ...prev, metadata: { ...prev.metadata, ...patch } } : prev))} />
               {/* CARD 1: Brief */}
               <Card className="border-line bg-card-soft">
                 <CardContent className="space-y-4 p-5">

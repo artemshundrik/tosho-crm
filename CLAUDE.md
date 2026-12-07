@@ -45,7 +45,7 @@ If older docs conflict with current code, current code wins.
 
 ## Large files navigation
 
-`QuoteDetailsPage.tsx` (~6052 рядків), `DesignTaskPage.tsx` (~12870), `QuotesPage.tsx` (~6641), `DesignPage.tsx` (~5981) — станом на 07.12.2026. `Read` ріже по 2000 рядків, тож стрибай за офсетами з [docs/LARGE_FILES_MAP.md](docs/LARGE_FILES_MAP.md), а не скануй з першого рядка.
+`QuoteDetailsPage.tsx` (~6052 рядків), `DesignTaskPage.tsx` (~12870), `QuotesPage.tsx` (~6641), `DesignPage.tsx` (~5977) — станом на 07.12.2026. `Read` ріже по 2000 рядків, тож стрибай за офсетами з [docs/LARGE_FILES_MAP.md](docs/LARGE_FILES_MAP.md), а не скануй з першого рядка.
 
 ## Skills
 
