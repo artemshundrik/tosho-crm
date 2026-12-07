@@ -28,6 +28,7 @@
     "check:rpc-contracts": "node scripts/check-rpc-contracts.mjs",
     "check:sql-journal": "node scripts/check-sql-journal.mjs",
     "check:docs-drift": "node scripts/check-docs-drift.mjs",
+    "check:project-map": "node scripts/check-project-map.mjs",
     "docs:sync": "node scripts/check-docs-drift.mjs --fix && node scripts/check-file-growth.mjs --fix && node scripts/check-instruction-size.mjs --fix",
     "check:page-surfaces": "node scripts/check-page-surfaces.mjs",
     "check:rule-readers": "node scripts/check-rule-readers.mjs",
