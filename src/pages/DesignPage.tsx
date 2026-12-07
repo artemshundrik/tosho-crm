@@ -11,16 +11,18 @@ import { shouldRestorePageUiState } from "@/lib/pageUiState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FileDropZone } from "@/components/ui/file-drop-zone";
-import { Chip } from "@/components/ui/chip";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { DuplicateDesignTaskDialog } from "@/components/design/DuplicateDesignTaskDialog";
 import { DesignersDashboard } from "@/components/design/DesignersDashboard";
 import { Input } from "@/components/ui/input";
 import { toDesignTaskProductUrl } from "@/lib/designTaskProductUrl";
+import { CreatePrintMethodField } from "@/components/design/DesignTaskPrintMethod";
+import { PROP_CONTROL_CLASS, PropRow, PropValue } from "@/components/design/DesignTaskCreateProps";
+import { Building2, BriefcaseBusiness, Shirt, X } from "@/components/icons/appIcons";
+import type { DesignTaskPrintMethodOption } from "@/lib/designTaskPrintMethod";
 import { DateTimePicker } from "@/components/ui/picker-input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { AutoTextarea } from "@/components/ui/auto-textarea";
 import { useDictationField } from "@/components/dictation/DictationButton";
@@ -980,6 +982,7 @@ export default function DesignPage() {
   const [createTitle, setCreateTitle] = useState("");
   const [createBrief, setCreateBrief] = useState("");
   const [createProductUrl, setCreateProductUrl] = useState("");
+  const [createPrintMethod, setCreatePrintMethod] = useState<DesignTaskPrintMethodOption | null>(null);
   const createBriefTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   /* Розкладка «смуга» (REQ-255#p3): ТЗ — велике поле, і людина договорює вже
      написане, тож ховати його на час запису не можна. Кнопка лишається в кутку,
@@ -1038,6 +1041,7 @@ export default function DesignPage() {
     title?: string;
     brief?: string;
     productUrl?: string;
+    printMethod?: DesignTaskPrintMethodOption | null;
     customer?: string;
     customerId?: string | null;
     customerLogoUrl?: string | null;
@@ -1058,6 +1062,7 @@ export default function DesignPage() {
     if (typeof draft.title === "string") setCreateTitle(draft.title);
     if (typeof draft.brief === "string") setCreateBrief(draft.brief);
     if (typeof draft.productUrl === "string") setCreateProductUrl(draft.productUrl);
+    if (draft.printMethod && typeof draft.printMethod.name === "string") setCreatePrintMethod(draft.printMethod);
     if (typeof draft.customer === "string") setCreateCustomer(draft.customer);
     if (typeof draft.customerId === "string" || draft.customerId === null)
       setCreateCustomerId(draft.customerId ?? null);
@@ -1086,6 +1091,7 @@ export default function DesignPage() {
       title: createTitle,
       brief: createBrief,
       productUrl: createProductUrl,
+      printMethod: createPrintMethod,
       customer: createCustomer,
       customerId: createCustomerId,
       customerLogoUrl: createCustomerLogoUrl,
@@ -1100,6 +1106,7 @@ export default function DesignPage() {
       createTitle,
       createBrief,
       createProductUrl,
+      createPrintMethod,
       createCustomer,
       createCustomerId,
       createCustomerLogoUrl,
@@ -1117,6 +1124,7 @@ export default function DesignPage() {
       !d.title?.trim() &&
       !d.brief?.trim() &&
       !d.productUrl?.trim() &&
+      !d.printMethod &&
       !d.customerId &&
       !d.customer?.trim() &&
       !d.designTaskType &&
@@ -3845,6 +3853,8 @@ export default function DesignPage() {
               design_task_type: createDesignTaskType,
               design_brief: brief || null,
               product_url: productUrl,
+              print_method: createPrintMethod?.name ?? null,
+              print_method_id: createPrintMethod && !createPrintMethod.id.startsWith("current:") ? createPrintMethod.id : null,
               standalone_brief_files: [],
               design_deadline: deadline,
               deadline,
@@ -3984,6 +3994,7 @@ export default function DesignPage() {
       setCreateTitle("");
       setCreateBrief("");
       setCreateProductUrl("");
+      setCreatePrintMethod(null);
       setCreateCustomer("");
       setCreateCustomerId(null);
       setCreateCustomerLogoUrl(null);
@@ -5389,42 +5400,31 @@ export default function DesignPage() {
           }
         }}
       >
-        <DialogContent className="max-w-[640px] max-h-[calc(100dvh-2rem)] p-0 gap-0 notranslate" translate="no">
-          <DialogHeader className="px-4 pt-4 pb-2">
-            <DialogTitle>Нова дизайн-задача (без прорахунку)</DialogTitle>
-            <DialogDescription>
-              Заповніть основні поля задачі, виберіть дедлайн, відповідальних та додайте матеріали для дизайнера.
-            </DialogDescription>
+        <DialogContent className="max-w-[720px] max-h-[calc(100dvh-2rem)] p-0 gap-0 notranslate" translate="no">
+          {/* Розкладка «документ» (07.12.2026): велика назва, під нею рядки
+              «поле — значення», далі ТЗ. Див. DesignTaskCreateProps. */}
+          <DialogHeader className="px-5 pt-5 pb-1">
+            <DialogTitle className="text-3xs font-semibold uppercase tracking-caps text-muted-foreground">
+              Нова дизайн-задача · без прорахунку
+            </DialogTitle>
+            <DialogDescription className="sr-only">Назва, властивості задачі й ТЗ для дизайнера.</DialogDescription>
           </DialogHeader>
-          <div className="space-y-4 overflow-y-auto px-4 pb-4 pr-3 max-h-[calc(100dvh-2rem-170px)]">
-            <div className="space-y-2">
-              <Label htmlFor="standalone-design-title">Назва задачі</Label>
-              <Input
-                id="standalone-design-title"
-                value={createTitle}
-                onChange={(event) => setCreateTitle(event.target.value)}
-                placeholder="Напр. Розробити брендбук / Пост для Instagram"
-              />
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="space-y-4 overflow-y-auto px-5 pb-4 pr-4 max-h-[calc(100dvh-2rem-140px)]">
+            <input
+              id="standalone-design-title"
+              aria-label="Назва задачі"
+              value={createTitle}
+              onChange={(event) => setCreateTitle(event.target.value)}
+              placeholder="Назва задачі"
+              className="w-full bg-transparent text-xl font-semibold sm:text-2xl text-foreground outline-none placeholder:text-muted-foreground"
+            />
+            <div className="divide-y divide-line">
+              <PropRow icon={<Package />} label="Тип задачі">
               <Popover open={createDesignTaskTypePopoverOpen} onOpenChange={setCreateDesignTaskTypePopoverOpen}>
                 <PopoverTrigger asChild>
-                  <Chip
-                    size="md"
-                    icon={
-                      createDesignTaskType ? (
-                        (() => {
-                          const TypeIcon = DESIGN_TASK_TYPE_ICONS[createDesignTaskType];
-                          return <TypeIcon className="h-4 w-4" />;
-                        })()
-                      ) : (
-                        <Package className="h-4 w-4" />
-                      )
-                    }
-                    active={!!createDesignTaskType}
-                  >
-                    {createDesignTaskType ? DESIGN_TASK_TYPE_LABELS[createDesignTaskType] : "Тип задачі"}
-                  </Chip>
+                  <PropValue empty={!createDesignTaskType}>
+                    {createDesignTaskType ? DESIGN_TASK_TYPE_LABELS[createDesignTaskType] : "Оберіть тип"}
+                  </PropValue>
                 </PopoverTrigger>
                 <PopoverContent className="w-64 p-2" align="start" portalled={false}>
                   <div className="space-y-1">
@@ -5451,8 +5451,18 @@ export default function DesignPage() {
                   </div>
                 </PopoverContent>
               </Popover>
+              </PropRow>
 
+              <PropRow icon={<Building2 />} label="Клієнт">
               <CustomerLeadPicker
+                trigger={
+                  <PropValue
+                    empty={!createCustomer}
+                    leading={createCustomer ? <EntityAvatar src={createCustomerLogoUrl} name={createCustomer} size={20} className="border-line" fallbackClassName="text-3xs font-semibold" /> : null}
+                  >
+                    {createCustomer ? `${createCustomerType === "lead" ? "Лід: " : ""}${createCustomer}` : "Замовник або лід"}
+                  </PropValue>
+                }
                 open={createCustomerPopoverOpen}
                 onOpenChange={(open) => {
                   setCreateCustomerPopoverOpen(open);
@@ -5486,32 +5496,30 @@ export default function DesignPage() {
                   setCreateCustomerSearch("");
                 }}
               />
+              </PropRow>
 
-              {/* Дедлайн — спільний пікер; тригером лишається чіп цього ряду. */}
+              <PropRow icon={<CalendarIcon />} label="Дедлайн">
               <DateTimePicker
                 value={createDeadline ?? null}
                 onChange={(next) => setCreateDeadline(next ?? undefined)}
                 open={createDeadlinePopoverOpen}
                 onOpenChange={setCreateDeadlinePopoverOpen}
                 trigger={
-                  <Chip
-                    size="md"
-                    icon={<CalendarIcon className="h-4 w-4" />}
-                    active={!!createDeadline}
-                    className="min-w-[210px]"
-                  >
+                  <PropValue empty={!createDeadline}>
                     {createDeadline
                       ? `${format(createDeadline, "d MMM yyyy", { locale: uk })} · ${createDeadlineTime}`
-                      : "Дедлайн"}
-                  </Chip>
+                      : "Оберіть дату"}
+                  </PropValue>
                 }
               />
+              </PropRow>
 
+              <PropRow icon={<BriefcaseBusiness />} label="Менеджер">
               <Popover open={createManagerPopoverOpen} onOpenChange={setCreateManagerPopoverOpen}>
                 <PopoverTrigger asChild>
-                  <Chip
-                    size="md"
-                    icon={
+                  <PropValue
+                    empty={!selectedManager}
+                    leading={
                       selectedManager ? (
                         <AvatarBase
                           src={selectedManager.avatarUrl ?? null}
@@ -5522,14 +5530,11 @@ export default function DesignPage() {
                           fallbackClassName="text-3xs font-semibold"
                           inactive={memberInactiveById[selectedManager.id] ?? false}
                         />
-                      ) : (
-                        <User className="h-4 w-4" />
-                      )
+                      ) : null
                     }
-                    active={createManagerUserId !== "none"}
                   >
-                    {selectedManager?.label ?? "Менеджер"}
-                  </Chip>
+                    {selectedManager?.label ?? "Не вказано"}
+                  </PropValue>
                 </PopoverTrigger>
                 <PopoverContent className="w-64 p-2" align="start" portalled={false}>
                   <div className="space-y-1">
@@ -5572,11 +5577,14 @@ export default function DesignPage() {
                   </div>
                 </PopoverContent>
               </Popover>
+              </PropRow>
 
+              <PropRow icon={<User />} label="Виконавець">
               {shouldForceSelfAssignee ? (
-                <Chip
-                  size="md"
-                  icon={
+                <PropValue
+                  static
+                  disabled
+                  leading={
                     userId ? (
                       <AvatarBase
                         src={getMemberAvatar(userId)}
@@ -5586,20 +5594,17 @@ export default function DesignPage() {
                         className="border-line"
                         fallbackClassName="text-3xs font-semibold"
                       />
-                    ) : (
-                      <User className="h-4 w-4" />
-                    )
+                    ) : null
                   }
-                  active
                 >
                   {userId ? getMemberLabel(userId) : "Виконавець"}
-                </Chip>
+                </PropValue>
               ) : (
                 <Popover open={createAssigneePopoverOpen} onOpenChange={setCreateAssigneePopoverOpen}>
                   <PopoverTrigger asChild>
-                    <Chip
-                      size="md"
-                      icon={
+                    <PropValue
+                      empty={!selectedAssignee}
+                      leading={
                         selectedAssignee ? (
                           <AvatarBase
                             src={selectedAssignee.avatarUrl ?? null}
@@ -5610,14 +5615,11 @@ export default function DesignPage() {
                             fallbackClassName="text-3xs font-semibold"
                             inactive={memberInactiveById[selectedAssignee.id] ?? false}
                           />
-                        ) : (
-                          <User className="h-4 w-4" />
-                        )
+                        ) : null
                       }
-                      active={createAssigneeUserId !== "none"}
                     >
-                      {selectedAssignee?.label ?? "Виконавець"}
-                    </Chip>
+                      {selectedAssignee?.label ?? "Без виконавця"}
+                    </PropValue>
                   </PopoverTrigger>
                   <PopoverContent className="w-80 p-2" align="start" portalled={false}>
                     <div className="space-y-1">
@@ -5704,20 +5706,16 @@ export default function DesignPage() {
                   </PopoverContent>
                 </Popover>
               )}
+              </PropRow>
 
+              <PropRow icon={<Users />} label="Співвиконавці">
               <Popover open={createCollaboratorsPopoverOpen} onOpenChange={setCreateCollaboratorsPopoverOpen}>
                 <PopoverTrigger asChild>
-                  <Chip
-                    size="md"
-                    icon={<Users className="h-4 w-4" />}
-                    active={createCollaboratorIds.length > 0}
-                  >
+                  <PropValue empty={createCollaboratorIds.length === 0}>
                     {createCollaboratorIds.length === 0
-                      ? "Співвиконавці"
-                      : createCollaboratorIds.length === 1
-                      ? getMemberLabel(createCollaboratorIds[0])
-                      : `Співвиконавці · ${createCollaboratorIds.length}`}
-                  </Chip>
+                      ? "Немає"
+                      : createCollaboratorIds.map((id) => getMemberLabel(id)).join(", ")}
+                  </PropValue>
                 </PopoverTrigger>
                 <PopoverContent className="w-72 p-2" align="start" portalled={false}>
                   <div className="space-y-1">
@@ -5767,26 +5765,35 @@ export default function DesignPage() {
                   </div>
                 </PopoverContent>
               </Popover>
+              </PropRow>
+
+              <CreatePrintMethodField teamId={effectiveTeamId} value={createPrintMethod} onChange={setCreatePrintMethod} />
+              <PropRow icon={<Link2 />} label="Товар на сайті" htmlFor="standalone-design-product-url">
+                <Input
+                  id="standalone-design-product-url"
+                  type="url"
+                  inputMode="url"
+                  value={createProductUrl}
+                  onChange={(event) => setCreateProductUrl(event.target.value)}
+                  placeholder="https://… — необовʼязково"
+                  className={PROP_CONTROL_CLASS}
+                />
+              </PropRow>
+              {designTaskTypeShowsProduct(createDesignTaskType) ? (
+                <PropRow icon={<Shirt />} label="Товар з каталогу">
+                  <PropValue
+                    static
+                    empty
+                    leading={createProduct ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+                    onClick={() => setCreateProduct(createProduct ? null : createEmptyDesignTaskProduct("merch"))}
+                  >
+                    {createProduct ? "Прибрати" : "Додати"}
+                  </PropValue>
+                </PropRow>
+              ) : null}
             </div>
-            {designTaskTypeShowsProduct(createDesignTaskType) ? (
-              <div className="space-y-3">
-                <label className="flex w-fit cursor-pointer items-center gap-2 text-sm text-foreground">
-                  <Checkbox
-                    checked={createProduct != null}
-                    onCheckedChange={(checked) =>
-                      setCreateProduct(checked === true ? createEmptyDesignTaskProduct("merch") : null)
-                    }
-                  />
-                  Додати товар
-                </label>
-                {createProduct != null ? (
-                  <DesignTaskProductPicker
-                    teamId={effectiveTeamId}
-                    value={createProduct}
-                    onChange={setCreateProduct}
-                  />
-                ) : null}
-              </div>
+            {designTaskTypeShowsProduct(createDesignTaskType) && createProduct != null ? (
+              <DesignTaskProductPicker teamId={effectiveTeamId} value={createProduct} onChange={setCreateProduct} />
             ) : null}
             <div className="space-y-2">
               <Label htmlFor="standalone-design-brief">ТЗ для дизайнера</Label>
@@ -5818,19 +5825,8 @@ export default function DesignPage() {
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="standalone-design-product-url">Посилання на товар</Label>
-              <Input
-                id="standalone-design-product-url"
-                type="url"
-                inputMode="url"
-                value={createProductUrl}
-                onChange={(event) => setCreateProductUrl(event.target.value)}
-                placeholder="https://… — необовʼязково"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Файли / картинки</Label>
               <FileDropZone
+                size="row"
                 hint={`до ${MAX_BRIEF_FILES} файлів`}
                 label="Додати файли до задачі"
                 multiple
