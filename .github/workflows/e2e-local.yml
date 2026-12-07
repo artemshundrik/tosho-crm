@@ -67,4 +67,4 @@ jobs:
 
       - name: Зупинити стек
         if: ${{ always() }}
-        run: supabase stop --no-backup || true
+        run: supabase stop || true

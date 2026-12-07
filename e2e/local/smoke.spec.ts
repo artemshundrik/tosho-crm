@@ -32,10 +32,14 @@ test.describe("Прорахунки", () => {
     const dialog = page.locator('[role="dialog"]').filter({ hasText: "Для кого й що рахуємо." });
     await expect(dialog).toBeVisible();
 
-    // Замовник. Дедлайн у майстрі навмисно необов'язковий (QuoteWizardDialog.tsx).
+    // Замовник і дедлайн: без дедлайну вікно не створює, а розкриває календар
+    // («Оберіть дедлайн — прорахунок одразу йде в роботу»).
     const school = page.locator("[data-radix-popper-content-wrapper]").getByRole("button", { name: /IT-школа «Код»/ }).first();
     await openMenu(dialog.getByRole("button", { name: /Замовник \/ Лід/ }), school);
     await pick(school, "IT-школа");
+    const plus3 = page.locator("[data-radix-popper-content-wrapper]").getByRole("button", { name: "+3 дні" });
+    await openMenu(dialog.getByRole("button", { name: "Дедлайн", exact: true }), plus3);
+    await pick(plus3, "+3 дні");
 
     // Позиція «як нова»: каталог у списку підказок згорнутий за постачальниками,
     // а пулу постачальників у тестовій базі немає. Нова позиція — те, що
