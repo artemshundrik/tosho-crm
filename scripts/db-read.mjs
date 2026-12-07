@@ -31,9 +31,18 @@ const TOKEN = process.env.CLAUDE_RO_TOKEN || "";
 
 const args = process.argv.slice(2);
 const asJson = args.includes("--json");
-const query = args.filter((arg) => arg !== "--json").join(" ").trim();
+// --lines: вивід як у `psql -A -t` (колонки через «|», NULL — порожньо) — для
+// перевірок перед пушем (scripts/lib/liveDb.mjs). Порядок колонок зберігає
+// row_to_json (json, не jsonb).
+const asLines = args.includes("--lines");
+const userQuery = args.filter((arg) => arg !== "--json" && arg !== "--lines").join(" ").trim();
+const query = asLines
+  ? `select (select string_agg(coalesce(e.value, ''), '|' order by e.n)
+               from json_each_text(row_to_json(src)) with ordinality as e(key, value, n)) as line
+       from (${userQuery.replace(/;\s*$/u, "")}) as src`
+  : userQuery;
 
-if (!query) {
+if (!userQuery) {
   console.error('Вкажіть запит: npm run db:read -- "select …"');
   process.exit(2);
 }
@@ -82,6 +91,14 @@ if (!response.ok) {
 }
 
 const rows = JSON.parse(text);
+if (asLines) {
+  if (rows.length === 2000) {
+    console.error("Більше 2000 рядків — відповідь обрізана, тож для перевірки вона не годиться.");
+    process.exit(3);
+  }
+  process.stdout.write(rows.map((row) => row.line ?? "").join("\n") + (rows.length ? "\n" : ""));
+  process.exit(0);
+}
 if (asJson || !Array.isArray(rows) || rows.length === 0 || rows.some((row) => typeof row !== "object" || row === null)) {
   console.log(JSON.stringify(rows, null, 2));
 } else {

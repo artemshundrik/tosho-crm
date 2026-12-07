@@ -33,12 +33,10 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 
+import { liveDbSource, queryLines } from "./lib/liveDb.mjs";
 import { triageSqlFiles } from "./lib/sqlJournal.mjs";
 
-const psql = process.env.PSQL_BIN || "/opt/homebrew/opt/libpq/bin/psql";
-const dbUrl = process.env.BACKUP_DB_URL || "";
-
-if (!dbUrl || !existsSync(psql)) {
+if (!liveDbSource()) {
   console.log("SQL-журнал: бази під рукою немає — перевірку пропускаю.");
   process.exit(0);
 }
@@ -65,11 +63,7 @@ if (changed.length === 0) {
 
 let journal = "";
 try {
-  journal = execFileSync(
-    psql,
-    [dbUrl, "-X", "-A", "-t", "-c", "select name || '|' || sha256 from tosho.schema_migrations"],
-    { encoding: "utf8", timeout: 20_000 }
-  );
+  journal = queryLines("select name || '|' || sha256 from tosho.schema_migrations", { timeout: 20_000 });
 } catch (error) {
   const first = String(error.message).split("\n")[0];
   if (/schema_migrations/i.test(first)) {

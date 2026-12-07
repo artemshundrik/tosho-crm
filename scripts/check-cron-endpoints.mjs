@@ -24,35 +24,23 @@
  * Запуск: node scripts/check-cron-endpoints.mjs
  */
 
-import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+
+import { liveDbSource, queryLines } from "./lib/liveDb.mjs";
 
 const FUNCTIONS_DIR = new URL("../netlify/functions/", import.meta.url);
 
-const psql = process.env.PSQL_BIN || "/opt/homebrew/opt/libpq/bin/psql";
-const dbUrl = process.env.BACKUP_DB_URL || "";
-
-if (!dbUrl || !existsSync(psql)) {
+if (!liveDbSource()) {
   console.log("Крони: бази під рукою немає — перевірку адрес пропускаю.");
   process.exit(0);
 }
 
 let rows = "";
 try {
-  rows = execFileSync(
-    psql,
-    [
-      dbUrl,
-      "-X",
-      "-A",
-      "-t",
-      "-F",
-      "|",
-      "-c",
-      "select jobname, coalesce((regexp_match(command, 'functions/([A-Za-z0-9_-]+)'))[1], '') from cron.job where active",
-    ],
-    { encoding: "utf8", timeout: 15_000 }
+  rows = queryLines(
+    "select jobname, coalesce((regexp_match(command, 'functions/([A-Za-z0-9_-]+)'))[1], '') from cron.job where active",
+    { timeout: 15_000 }
   );
 } catch (error) {
   // База не відповіла — це не привід зупиняти пуш.

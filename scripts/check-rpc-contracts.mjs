@@ -22,21 +22,18 @@
  * Запуск: npm run check:rpc-contracts
  */
 
-import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { liveDbSource, queryLines } from "./lib/liveDb.mjs";
 import { extractRpcCalls, mismatches, FATAL } from "./lib/rpcContracts.mjs";
 
 const ROOTS = ["netlify/functions", "src"];
 const SOURCE_EXT = /\.(ts|tsx|mts|mjs)$/u;
 const REPO = fileURLToPath(new URL("../", import.meta.url));
 
-const psql = process.env.PSQL_BIN || "/opt/homebrew/opt/libpq/bin/psql";
-const dbUrl = process.env.BACKUP_DB_URL || "";
-
-if (!dbUrl || !existsSync(psql)) {
+if (!liveDbSource()) {
   console.log("Виклики RPC: бази під рукою немає — звірку пропускаю.");
   process.exit(0);
 }
@@ -57,10 +54,7 @@ where n.nspname in ('public', 'tosho')
 
 let rows = "";
 try {
-  rows = execFileSync(psql, [dbUrl, "-X", "-A", "-t", "-F", "|", "-c", SQL], {
-    encoding: "utf8",
-    timeout: 15_000,
-  });
+  rows = queryLines(SQL, { timeout: 15_000 });
 } catch (error) {
   console.log(`Виклики RPC: база не відповіла (${error.message.split("\n")[0]}) — звірку пропускаю.`);
   process.exit(0);
