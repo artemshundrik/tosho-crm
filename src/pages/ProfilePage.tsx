@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, useEffectEvent } from "react";
 import { toast } from "sonner";
 import {
   BellRing,
@@ -362,14 +362,14 @@ export function ProfilePage() {
     });
   };
 
-  useEffect(() => {
+  const loadProfileIfNoCache = useEffectEvent(() => {
     // Завантажуємо тільки якщо немає кешу
     if (!hasCache) {
       getProfile();
     }
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasCache]);
+  });
+  useEffect(() => loadProfileIfNoCache(), [hasCache]);
 
   const TELEGRAM_BOT_USERNAME = "ToShoCRM_bot";
 

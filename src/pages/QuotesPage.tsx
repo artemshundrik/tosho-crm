@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useEffectEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useAuth } from "@/auth/AuthProvider";
@@ -1714,11 +1714,11 @@ export function QuotesPage({ teamId }: QuotesPageProps) {
     setQuotesFetchLimit(viewMode === "kanban" ? QUOTES_KANBAN_INITIAL_PAGE_SIZE : QUOTES_TABLE_PAGE_SIZE);
   }, [customerFilter, managerFilter, search, effectiveStatus, teamId, viewMode]);
 
-  useEffect(() => {
+  const loadQuoteSetsForTeam = useEffectEvent(() => {
     if (!teamId) return;
     void loadQuoteSets();
-// eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [teamId]);
+  });
+  useEffect(() => loadQuoteSetsForTeam(), [teamId]);
 
   const handleRowStatusChange = async (quoteId: string, nextStatus: string) => {
     if (rows.find((row) => row.id === quoteId)?.status === nextStatus) return;

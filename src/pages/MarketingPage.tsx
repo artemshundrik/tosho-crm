@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useEffectEvent } from "react";
 import { Link } from "react-router-dom";
 import {
   Building2,
@@ -562,7 +562,7 @@ export default function MarketingPage() {
     [teamId, setMarketingCache]
   );
 
-  useEffect(() => {
+  const hydrateGallery = useEffectEvent(() => {
     // Hydrate instantly from the session cache (no skeleton) and only hit the
     // network when the cache is missing or stale — so bouncing between pages
     // doesn't re-download the gallery every time.
@@ -577,8 +577,8 @@ export default function MarketingPage() {
     } else {
       void loadGallery("initial");
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loadGallery]);
+  });
+  useEffect(() => hydrateGallery(), [loadGallery]);
 
   // No manual refresh button — new visuals arrive on their own. We refetch
   // silently only when the tab regains focus/visibility, throttled so switching

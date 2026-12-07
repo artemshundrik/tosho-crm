@@ -1,4 +1,4 @@
-import { startTransition, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { startTransition, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useEffectEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/lib/supabaseClient";
 import { createCustomerLogoResolver, type CustomerLogoDirectoryLike } from "@/lib/customerLogoIndex";
@@ -3700,7 +3700,7 @@ export default function DesignPage() {
     return target.isContentEditable;
   };
 
-  useEffect(() => {
+  const attachPasteListener = useEffectEvent(() => {
     if (!createDialogOpen) return;
 
     const handlePaste = (event: ClipboardEvent) => {
@@ -3713,12 +3713,10 @@ export default function DesignPage() {
 
     window.addEventListener("paste", handlePaste);
     return () => window.removeEventListener("paste", handlePaste);
-    // Навмисно лише [createDialogOpen]: обидва хендлери працюють ВИКЛЮЧНО з
-    // переданим clipboardData (аргумент), а запис іде через функціональний
-    // setCreateFiles(prev => …) — stale-closure неможливий. Додавання їх у
-    // deps лише перечіпляло б paste-listener щорендер без зміни поведінки.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [createDialogOpen]);
+    // Слухач перечіпляється лише від [createDialogOpen]: хендлери, які він
+    // кличе, перестворюються щорендер, і без effect event перечіпляли б його.
+  });
+  useEffect(() => attachPasteListener(), [createDialogOpen]);
 
   const removeCreateFile = (index: number) => {
     setCreateFiles((prev) => prev.filter((_, i) => i !== index));

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMinimumLoading } from "./useMinimumLoading";
 
@@ -159,6 +159,10 @@ export function usePageData<T>({
     return promise;
   };
 
+  // Ефекти нижче викликають завжди свіжу loadData, але не перезапускаються
+  // від того, що вона перестворюється на кожному рендері.
+  const loadDataFromEffect = useEffectEvent((background: boolean) => loadData(background));
+
   useEffect(() => {
     loadPromiseRef.current = null;
     setData(cached?.data ?? null);
@@ -168,18 +172,17 @@ export function usePageData<T>({
 
     if (!cached) {
       // Немає кешу - завантажуємо з skeleton
-      loadData(false);
+      loadDataFromEffect(false);
     } else if (isStale) {
       // Кеш застарів
       if (showSkeletonOnStale) {
         // Показуємо skeleton і завантажуємо
-        loadData(false);
+        loadDataFromEffect(false);
       } else if (backgroundRefetch && (typeof document === "undefined" || document.visibilityState !== "hidden")) {
         // Показуємо кеш, оновлюємо в фоні
-        loadData(true);
+        loadDataFromEffect(true);
       }
     }
-// eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cacheKey, cached, isStale, showSkeletonOnStale, backgroundRefetch]);
 
   // Background refetch
@@ -191,12 +194,11 @@ export function usePageData<T>({
       if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
       // Оновлюємо тільки якщо кеш застарів
       if (isStaleRef.current) {
-        loadData(true);
+        loadDataFromEffect(true);
       }
     }, refetchInterval);
 
     return () => clearInterval(interval);
-// eslint-disable-next-line react-hooks/exhaustive-deps
   }, [backgroundRefetch, refetchInterval, cached, cacheKey]);
 
   /**
@@ -213,7 +215,7 @@ export function usePageData<T>({
       if (document.visibilityState === "hidden") return;
       const entry = queryClient.getQueryData<PageCacheEntry<T>>(["page-cache", activeCacheKeyRef.current]);
       if (entry && Date.now() - entry.updatedAt <= cacheTTL) return;
-      void loadData(true);
+      void loadDataFromEffect(true);
     };
 
     document.addEventListener("visibilitychange", refreshIfStale);
@@ -222,8 +224,7 @@ export function usePageData<T>({
       document.removeEventListener("visibilitychange", refreshIfStale);
       window.removeEventListener("focus", refreshIfStale);
     };
-// eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [refetchOnFocus, cacheTTL, cacheKey]);
+  }, [refetchOnFocus, cacheTTL, cacheKey, queryClient]);
 
   /**
    * Ручне оновлення.

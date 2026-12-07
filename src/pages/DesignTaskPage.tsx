@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, useEffectEvent } from "react";
 import { DateTimePicker, deadlineUrgencyTone } from "@/components/ui/picker-input";
 import { PageLoading } from "@/components/app/page-loading";
 import { useNavigate, useParams } from "react-router-dom";
@@ -2670,7 +2670,7 @@ export default function DesignTaskPage() {
   // скидання в load() повторного запиту не було (REQ-295). Поки файлів немає,
   // інтерфейс показує «Підтягуємо…» без кнопки, тому ефект мусить дочекатись і
   // чужого запиту в дорозі (loading), а після помилки — зупинитись: там є кнопка.
-  useEffect(() => {
+  const autoLoadCustomerAttachments = useEffectEvent(() => {
     if (
       task &&
       isUuid(task.quoteId) &&
@@ -2681,8 +2681,8 @@ export default function DesignTaskPage() {
     ) {
       void loadCustomerAttachments();
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [task?.quoteId, syncedTaskId, customerAttachmentsLoaded, customerAttachmentsLoading, customerAttachmentsError]);
+  });
+  useEffect(() => autoLoadCustomerAttachments(), [task?.quoteId, syncedTaskId, customerAttachmentsLoaded, customerAttachmentsLoading, customerAttachmentsError]);
 
   /**
    * Раніше тут вантажилась історія для секції правої колонки. Секцію замінено
@@ -2696,19 +2696,19 @@ export default function DesignTaskPage() {
     await threadQueryClient.invalidateQueries({ queryKey: threadKeys.entries(threadKeyForQuote(quoteRef)) });
   }, [threadQueryClient, task?.quoteId]);
 
-  useEffect(() => {
+  const loadHistoryForTask = useEffectEvent(() => {
     if (!task?.id) return;
     void loadHistory();
-// eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [task?.id, effectiveTeamId]);
+  });
+  useEffect(() => loadHistoryForTask(), [task?.id, effectiveTeamId]);
 
-  useEffect(() => {
+  const loadTimerSummaryForTask = useEffectEvent(() => {
     if (!task?.id) return;
     void loadTimerSummary(task.id);
-// eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [task?.id, effectiveTeamId]);
+  });
+  useEffect(() => loadTimerSummaryForTask(), [task?.id, effectiveTeamId]);
 
-  useEffect(() => {
+  const attachTimerListeners = useEffectEvent(() => {
     if (!task?.id || !effectiveTeamId) return;
     const handleTimerUpdated = (event: Event) => {
       const detail = (event as CustomEvent<{ teamId?: string | null; taskId?: string | null }>).detail;
@@ -2722,8 +2722,8 @@ export default function DesignTaskPage() {
       window.removeEventListener(DESIGN_TASK_TIMER_UPDATED_EVENT, handleTimerUpdated);
       window.removeEventListener("focus", handleTimerUpdated);
     };
-// eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [task?.id, effectiveTeamId]);
+  });
+  useEffect(() => attachTimerListeners(), [task?.id, effectiveTeamId]);
 
   const taskIdForMentions = task?.id ?? null;
   const taskQuoteIdForMentions = task?.quoteId ?? null;
@@ -4041,7 +4041,7 @@ export default function DesignTaskPage() {
     }
   }, [task?.id]);
 
-  useEffect(() => {
+  const migrateDesignOutputs = useEffectEvent(() => {
     if (!task?.id || designTaskLockedByOther) return;
     if (migratedDesignOutputsTaskIdRef.current === task.id) return;
     if (designOutputFiles.length === 0) return;
@@ -4063,12 +4063,11 @@ export default function DesignTaskPage() {
       setDesignOutputFiles(corrected);
       void persistDesignOutputs(corrected, designOutputLinks);
     }
-    // persistDesignOutputs навмисно поза deps: це одноразова міграція з
-    // ref-guard'ом (migratedDesignOutputsTaskIdRef === task.id → return), і
-    // persist — імперативна ДІЯ всередині захищеної гілки, а не тригер. Її
-    // deps не мають перезапускати міграцію.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [task?.id, designOutputFiles, designOutputLinks, designTaskLockedByOther]);
+    // Одноразова міграція з ref-guard'ом (migratedDesignOutputsTaskIdRef):
+    // persistDesignOutputs — дія всередині гілки, а не тригер, тож живе в
+    // effect event і не перезапускає ефект.
+  });
+  useEffect(() => migrateDesignOutputs(), [task?.id, designOutputFiles, designOutputLinks, designTaskLockedByOther]);
 
   const handleUploadDesignOutputs = async (files: FileList | null) => {
     if (!files || files.length === 0 || !task || !effectiveTeamId || !userId || outputUploading) return;
@@ -7670,11 +7669,11 @@ export default function DesignTaskPage() {
     }
     setMentionActiveIndex((prev) => Math.max(0, Math.min(prev, filteredMentionSuggestions.length - 1)));
   }, [filteredMentionSuggestions.length]);
-  useEffect(() => {
+  const loadQuoteCandidatesForDialog = useEffectEvent(() => {
     if (!attachQuoteDialogOpen || !task || isUuid(task.quoteId)) return;
     void loadQuoteCandidates();
-// eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [attachQuoteDialogOpen, task?.id, task?.quoteId, task?.customerName]);
+  });
+  useEffect(() => loadQuoteCandidatesForDialog(), [attachQuoteDialogOpen, task?.id, task?.quoteId, task?.customerName]);
   useEffect(() => {
     setTitleDraft(task?.title ?? "");
   }, [task?.id, task?.title]);

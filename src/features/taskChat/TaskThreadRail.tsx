@@ -180,12 +180,12 @@ export function TaskThreadRail({
 
   // Позначаємо прочитаним через 3 с перегляду, а не в мить відкриття:
   // інакше «заглянув на секунду» гасить лічильник брехливо.
-  React.useEffect(() => {
+  const scheduleMarkRead = React.useEffectEvent(() => {
     if (!active || !userId || messages.length === 0) return;
     const timer = window.setTimeout(() => markRead.mutate(userId), READ_DELAY_MS);
     return () => window.clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, userId, messages.length, threadKey]);
+  });
+  React.useEffect(() => scheduleMarkRead(), [active, userId, messages.length, threadKey]);
 
   // Сповіщення учасникам справи шле сама мутація (useSendThreadMessage), а не
   // панель: колбек у `mutate(…)` не спрацьовує, якщо панель зникла раніше, ніж

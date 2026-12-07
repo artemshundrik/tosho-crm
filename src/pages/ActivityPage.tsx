@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useEffectEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/lib/supabaseClient";
 import { useAuth } from "@/auth/AuthProvider";
@@ -52,7 +52,7 @@ export default function ActivityPage() {
     }
   }, [hasCache, loading]);
 
-  useEffect(() => {
+  const loadActivity = useEffectEvent(() => {
     async function load() {
       if (!teamId) return;
       if (!hasCache) {
@@ -119,8 +119,8 @@ export default function ActivityPage() {
     if (teamId) {
       load();
     }
-// eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [teamId]);
+  });
+  useEffect(() => loadActivity(), [teamId]);
 
   useEffect(() => {
     async function markRead() {
