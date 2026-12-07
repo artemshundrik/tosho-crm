@@ -70,8 +70,8 @@ alter role tosho_claude_ro nologin noinherit connection limit 0;
 do $$
 begin
   execute 'alter role tosho_claude_ro bypassrls';
-exception when insufficient_privilege then
-  raise notice 'BYPASSRLS недоступний — читання через окремі політики';
+exception when others then
+  raise notice 'BYPASSRLS недоступний (%) — читання через окремі політики', sqlerrm;
 end $$;
 
 -- Щоб передати роль у власники функції (і на повторному прогоні замінити
