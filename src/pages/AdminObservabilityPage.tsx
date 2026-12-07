@@ -58,6 +58,7 @@ const TelegramTabPanel = lazy(() =>
 const RuntimeErrorsTabPanel = lazy(() =>
   import("@/components/admin-observability/ObservabilityPanels").then((module) => ({ default: module.RuntimeErrorsTabPanel }))
 );
+const WebVitalsTabPanel = lazy(() => import("@/features/observability/WebVitalsPanel").then((module) => ({ default: module.WebVitalsTabPanel })));
 const AiUsageTabPanel = lazy(() =>
   import("@/components/admin-observability/ObservabilityPanels").then((module) => ({ default: module.AiUsageTabPanel }))
 );
@@ -336,7 +337,7 @@ export default function AdminObservabilityPage() {
   const { userId, teamId, permissions } = useAuth();
   const [rows, setRows] = useState<ObservabilitySnapshotRow[]>([]);
   const [backupRuns, setBackupRuns] = useState<BackupRunRow[]>([]);
-  const [activeTab, setActiveTab] = useState<"overview" | "attachments" | "backups" | "telegram" | "errors" | "ai-usage">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "attachments" | "backups" | "telegram" | "errors" | "speed" | "ai-usage">("overview");
   const [operationsRange, setOperationsRange] = useState<ChartRange>("7d");
   const [operationsMetric, setOperationsMetric] = useState<OperationsMetricKey>("storageTodayMb");
   const [loading, setLoading] = useState(true);
@@ -981,7 +982,7 @@ export default function AdminObservabilityPage() {
             </div>
           </section>
         ) : (
-          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "overview" | "attachments" | "backups" | "telegram" | "errors" | "ai-usage")} className="w-full">
+          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "overview" | "attachments" | "backups" | "telegram" | "errors" | "speed" | "ai-usage")} className="w-full">
             {refreshError ? (
               <section className="mb-6 rounded-xl border border-warning-soft-border bg-warning-soft/80 p-4">
                 <div className="flex items-start gap-3">
@@ -1024,6 +1025,9 @@ export default function AdminObservabilityPage() {
                   className="border border-transparent px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors data-[state=active]:border-line-strong data-[state=active]:bg-background data-[state=active]:text-foreground"
                 >
                   Помилки
+                </TabsTrigger>
+                <TabsTrigger value="speed" className="border border-transparent px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors data-[state=active]:border-line-strong data-[state=active]:bg-background data-[state=active]:text-foreground">
+                  Швидкість
                 </TabsTrigger>
                 <TabsTrigger
                   value="ai-usage"
@@ -1263,6 +1267,7 @@ export default function AdminObservabilityPage() {
               */}
               <RuntimeErrorsTabPanel teamId={teamId} />
             </Suspense>
+            <Suspense fallback={null}>{activeTab === "speed" ? <WebVitalsTabPanel /> : null}</Suspense>
 
             <Suspense
               fallback={

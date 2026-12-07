@@ -521,6 +521,11 @@ Practical implication:
 - `runtime_errors`
   - runtime error sink written by frontend logging
 
+- `web_vitals`
+  - швидкість CRM у реальних працівників: LCP / INP / CLS / FCP / TTFB, поверхня з реєстру `pageSurfaces`, пристрій, мережа, селектор повільного елемента
+  - пише кожен учасник лише від себе (`src/lib/webVitals.ts`), читає лише адмін; зведення p75 — `tosho.web_vitals_summary(p_days)`; ретенція 90 днів (pg_cron `web-vitals-retention`)
+  - tracked schema in [scripts/web-vitals.sql](../scripts/web-vitals.sql)
+
 - `support_requests`
   - ToSho AI ticket/thread header rows
   - stores mode, status, priority, domain, route context, assignee, and AI confidence

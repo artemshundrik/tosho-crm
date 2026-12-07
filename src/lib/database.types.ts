@@ -6419,6 +6419,51 @@ export type Database = {
           },
         ]
       }
+      web_vitals: {
+        Row: {
+          connection: string | null
+          created_at: string
+          device: string | null
+          id: string
+          metric: string
+          navigation_type: string | null
+          rating: string | null
+          surface: string | null
+          target: string | null
+          team_id: string
+          user_id: string
+          value: number
+        }
+        Insert: {
+          connection?: string | null
+          created_at?: string
+          device?: string | null
+          id?: string
+          metric: string
+          navigation_type?: string | null
+          rating?: string | null
+          surface?: string | null
+          target?: string | null
+          team_id: string
+          user_id?: string
+          value: number
+        }
+        Update: {
+          connection?: string | null
+          created_at?: string
+          device?: string | null
+          id?: string
+          metric?: string
+          navigation_type?: string | null
+          rating?: string | null
+          surface?: string | null
+          target?: string | null
+          team_id?: string
+          user_id?: string
+          value?: number
+        }
+        Relationships: []
+      }
       work_sessions: {
         Row: {
           blocks: Json
@@ -7080,6 +7125,17 @@ export type Database = {
       undo_order_payment: {
         Args: { p_payment_id: string }
         Returns: Json
+      }
+      web_vitals_summary: {
+        Args: { p_days?: number }
+        Returns: {
+          device: string
+          metric: string
+          p75: number
+          poor_share: number
+          samples: number
+          surface: string
+        }[]
       }
     }
     Enums: {
