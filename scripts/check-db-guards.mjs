@@ -36,8 +36,7 @@
  * Запуск: node scripts/check-db-guards.mjs
  */
 
-import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { liveDbSource, queryLines } from "./lib/liveDb.mjs";
 
 import {
   ANON_GRANTS,
@@ -47,10 +46,7 @@ import {
   VIEWS_WITHOUT_INVOKER,
 } from "./db-guards-baseline.mjs";
 
-const psql = process.env.PSQL_BIN || "/opt/homebrew/opt/libpq/bin/psql";
-const dbUrl = process.env.BACKUP_DB_URL || "";
-
-if (!dbUrl || !existsSync(psql)) {
+if (!liveDbSource()) {
   console.log("Захист БД: бази під рукою немає — перевірку пропускаю.");
   process.exit(0);
 }
@@ -74,10 +70,16 @@ const CHECKS = [
     title: "гранти anon",
     baseline: ANON_GRANTS,
     hint: "revoke all on <об'єкт> from anon; — якщо анонімний доступ справді потрібен, поясніть це в коміті й допишіть у базовий рівень.",
-    sql: `select distinct table_schema || '.' || table_name
-            from information_schema.role_table_grants
-           where grantee = 'anon'
-             and table_schema in ('tosho', 'public')
+    // pg_class.relacl, а не information_schema.role_table_grants: та в'юха
+    // показує лише гранти, до яких причетна поточна роль, і під REST-роллю
+    // tosho_claude_ro (scripts/lib/liveDb.mjs) була б порожньою — тиха «зелень».
+    sql: `select distinct n.nspname || '.' || c.relname
+            from pg_class c
+            join pg_namespace n on n.oid = c.relnamespace
+           cross join lateral aclexplode(c.relacl) a
+           where a.grantee = (select oid from pg_roles where rolname = 'anon')
+             and n.nspname in ('tosho', 'public')
+             and c.relkind in ('r', 'v', 'f', 'p')
            order by 1`,
   },
   {
@@ -130,10 +132,7 @@ const CHECKS = [
 
 
 const ask = (sql) =>
-  execFileSync(psql, [dbUrl, "-X", "-A", "-t", "-c", sql], {
-    encoding: "utf8",
-    timeout: 20_000,
-  })
+  queryLines(sql, { timeout: 20_000 })
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);

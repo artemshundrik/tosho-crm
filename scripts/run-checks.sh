@@ -27,8 +27,9 @@
 # там є, але сліпнуть на всіх чотирьох гігантах). Тепер за ним стежить
 # GitHub Actions на кожен пуш і кожен PR. Руками: `npm run check:compiler-debt`.
 #
-# Перевірки, що дивляться в живу базу, без .env.backup мовчки пропускаються —
-# так само, як у хуку.
+# Перевірки, що дивляться в живу базу, ідуть через psql (.env.backup), а без
+# нього — через REST лише на читання, якщо є CLAUDE_RO_TOKEN (хмарні сесії
+# Claude, scripts/lib/liveDb.mjs). Немає ні того, ні іншого — мовчки пропускаються.
 
 set -u
 
@@ -77,10 +78,10 @@ FULL_CHECKS='
 знімок стеку|node scripts/check-stack-snapshot.mjs
 eval-сценарії|node scripts/check-eval-cases.mjs
 версія Node|node scripts/check-node-version.mjs
-адреси кронів|set -a; . ./.env.backup 2>/dev/null; set +a; node scripts/check-cron-endpoints.mjs
-виклики RPC|set -a; . ./.env.backup 2>/dev/null; set +a; node scripts/check-rpc-contracts.mjs
-захист БД|set -a; . ./.env.backup 2>/dev/null; set +a; node scripts/check-db-guards.mjs
-SQL-журнал|set -a; . ./.env.backup 2>/dev/null; set +a; node scripts/check-sql-journal.mjs
+адреси кронів|set -a; [ -f .env.backup ] && . ./.env.backup; set +a; node scripts/check-cron-endpoints.mjs
+виклики RPC|set -a; [ -f .env.backup ] && . ./.env.backup; set +a; node scripts/check-rpc-contracts.mjs
+захист БД|set -a; [ -f .env.backup ] && . ./.env.backup; set +a; node scripts/check-db-guards.mjs
+SQL-журнал|set -a; [ -f .env.backup ] && . ./.env.backup; set +a; node scripts/check-sql-journal.mjs
 '
 
 if [ "$MODE" = "fast" ]; then
