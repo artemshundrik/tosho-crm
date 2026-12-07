@@ -9,7 +9,7 @@
 import type { StackSnapshot } from "../lib/stack";
 
 export const STACK_SNAPSHOT: StackSnapshot = {
-  "generatedAt": "2026-12-07T12:27:51.818Z",
+  "generatedAt": "2026-12-07T12:40:52.143Z",
   "packages": [
     {
       "name": "@babel/core",
@@ -407,10 +407,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "8.0.0",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-12-07T12:34:50+00:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "6e9786d",
+        "subject": "Бічні й нижні панелі тепер справді виїжджають з краю екрана, а не з'являються на місці"
       },
       "description": "Додає до тестів зрозумілі перевірки про розмітку: «видно на екрані», «поле має таке значення».",
       "homepage": null,
@@ -777,10 +777,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "31.0.1",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-12-07T12:34:50+00:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "6e9786d",
+        "subject": "Бічні й нижні панелі тепер справді виїжджають з краю екрана, а не з'являються на місці"
       },
       "description": "Підроблений браузер для тестів, які працюють із розміткою.",
       "homepage": null,
@@ -1020,8 +1020,11 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "1.4.0",
       "layer": "screen",
       "dev": true,
-      "bumpedAt": null,
-      "bumpCommit": null,
+      "bumpedAt": "2026-12-07T12:34:50+00:00",
+      "bumpCommit": {
+        "sha": "6e9786d",
+        "subject": "Бічні й нижні панелі тепер справді виїжджають з краю екрана, а не з'являються на місці"
+      },
       "description": "Готові анімації для Tailwind: появи, зникнення, плавні переходи панелей і вікон.",
       "homepage": null,
       "usedIn": 1,
@@ -1079,10 +1082,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "4.0.0",
       "layer": "platform",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-12-07T12:34:50+00:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "6e9786d",
+        "subject": "Бічні й нижні панелі тепер справді виїжджають з краю екрана, а не з'являються на місці"
       },
       "description": "Надсилає пуш-сповіщення в браузер.",
       "homepage": null,
@@ -1136,7 +1139,7 @@ export const STACK_SNAPSHOT: StackSnapshot = {
   "lintStubs": 28,
   "node": "24",
   "netlifyFunctions": 54,
-  "sourceLines": 360518,
+  "sourceLines": 360514,
   "automation": {
     "workflows": [
       {
