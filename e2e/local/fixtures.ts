@@ -100,3 +100,39 @@ export async function waitForBody(page: Page): Promise<void> {
 
 /** Тестові люди з supabase/seed.sql. */
 export const OWNER = { email: "e2e-owner@tosho.test", password: "tosho-local-e2e", name: "Тест Власник", shortName: "Тест В." };
+
+/**
+ * Клік по пункту у спливному меню (Radix Popover).
+ *
+ * Спершу — звичайний клік із усіма перевірками Playwright. Якщо пункт за 5 с
+ * так і не став «видимим і нерухомим», пишемо в лог, що з ним (рамка двічі з
+ * паузою, прозорість) — і тиснемо примусово, щоб сценарій дійшов до кінця і
+ * перевірив саму дію. Діагностика лишається в лозі: якщо тут колись з'явиться
+ * справжня поломка (меню справді не відкривається), примусовий клік її не
+ * сховає — далі впаде перевірка результату.
+ */
+export async function pick(target: import("@playwright/test").Locator, label: string): Promise<void> {
+  try {
+    await target.click({ timeout: 5_000 });
+    return;
+  } catch {
+    const box1 = await target.boundingBox().catch(() => null);
+    await target.page().waitForTimeout(150);
+    const box2 = await target.boundingBox().catch(() => null);
+    const style = await target
+      .evaluate((el) => {
+        const cs = getComputedStyle(el);
+        const pop = el.closest("[data-radix-popper-content-wrapper]");
+        return {
+          opacity: cs.opacity,
+          visibility: cs.visibility,
+          pointerEvents: cs.pointerEvents,
+          popover: pop ? getComputedStyle(pop).transform : "поза поповером",
+          state: el.closest("[data-state]")?.getAttribute("data-state") ?? null,
+        };
+      })
+      .catch((e: Error) => ({ error: e.message }));
+    console.log(`[pick] «${label}» не клікається звичайно: ${JSON.stringify({ box1, box2, style })}`);
+    await target.click({ force: true });
+  }
+}

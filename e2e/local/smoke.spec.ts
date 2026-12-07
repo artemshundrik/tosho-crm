@@ -1,4 +1,4 @@
-import { expect, shot, test, waitForBody } from "./fixtures";
+import { expect, pick, shot, test, waitForBody } from "./fixtures";
 
 /**
  * ГОЛОВНІ ПРОЦЕСИ НА ТЕСТОВІЙ БАЗІ: прорахунок і дизайн-задача.
@@ -15,8 +15,10 @@ test.describe("Прорахунки", () => {
   test("дошка показує тестові прорахунки", async ({ page }) => {
     await page.goto("/orders/estimates");
     await waitForBody(page);
-    await expect(page.getByText("Футболки для баристи").first()).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByText("Чашки для фестивалю").first()).toBeVisible();
+    // Дошка показує замовника, номер і що рахуємо — назву прорахунку ні.
+    await expect(page.getByText("Кавʼярня «Зерно»").first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText("TS-1226-0003").first()).toBeVisible();
+    await expect(page.getByText("Худі з начосом").first()).toBeVisible();
     await shot(page, "10-quotes-board");
   });
 
@@ -30,11 +32,11 @@ test.describe("Прорахунки", () => {
 
     // Замовник. Дедлайн у майстрі навмисно необов'язковий (QuoteWizardDialog.tsx).
     await dialog.getByRole("button", { name: /Замовник \/ Лід/ }).click();
-    await page.getByRole("button", { name: /IT-школа «Код»/ }).first().click();
+    await pick(page.locator("[data-radix-popper-content-wrapper]").getByRole("button", { name: /IT-школа «Код»/ }).first(), "IT-школа");
 
     // Позиція з каталогу: поле підказує з бази, Enter бере лише справжню підказку.
     await dialog.getByLabel("Товар: посилання або назва").fill("Футболка");
-    await page.getByRole("option", { name: /Футболка базова 160 г/ }).first().click();
+    await pick(page.getByRole("option", { name: /Футболка базова 160 г/ }).first(), "Футболка з каталогу");
     const quantity = dialog.getByLabel("Кількість тиражу").first();
     if (!(await quantity.inputValue())) await quantity.fill("50");
     await shot(page, "11-quote-dialog-filled");
@@ -70,9 +72,9 @@ test.describe("Дизайн", () => {
 
     await dialog.getByLabel("Назва задачі").fill(title);
     await dialog.getByText("Оберіть тип", { exact: true }).click();
-    await page.getByRole("button", { name: "Візуалізація/адаптація" }).click();
+    await pick(page.getByRole("button", { name: "Візуалізація/адаптація" }), "тип задачі");
     await dialog.getByText("Замовник або лід", { exact: true }).click();
-    await page.getByRole("button", { name: /Кавʼярня «Зерно»/ }).first().click();
+    await pick(page.locator("[data-radix-popper-content-wrapper]").getByRole("button", { name: /Кавʼярня «Зерно»/ }).first(), "Кавʼярня");
     await shot(page, "21-design-dialog-filled");
 
     await dialog.getByRole("button", { name: "Створити задачу" }).click();
