@@ -31,7 +31,7 @@ test.describe("Прорахунки", () => {
     await expect(dialog.getByText("Для кого й що рахуємо.")).toBeVisible();
 
     // Замовник. Дедлайн у майстрі навмисно необов'язковий (QuoteWizardDialog.tsx).
-    await dialog.getByRole("button", { name: /Замовник \/ Лід/ }).click();
+    await pick(dialog.getByRole("button", { name: /Замовник \/ Лід/ }), "кнопка замовника");
     await pick(page.locator("[data-radix-popper-content-wrapper]").getByRole("button", { name: /IT-школа «Код»/ }).first(), "IT-школа");
 
     // Позиція з каталогу: поле підказує з бази, Enter бере лише справжню підказку.
@@ -71,9 +71,9 @@ test.describe("Дизайн", () => {
     await expect(dialog.getByText("Нова дизайн-задача · без прорахунку")).toBeVisible();
 
     await dialog.getByLabel("Назва задачі").fill(title);
-    await dialog.getByText("Оберіть тип", { exact: true }).click();
+    await pick(dialog.getByText("Оберіть тип", { exact: true }), "кнопка типу");
     await pick(page.getByRole("button", { name: "Візуалізація/адаптація" }), "тип задачі");
-    await dialog.getByText("Замовник або лід", { exact: true }).click();
+    await pick(dialog.getByText("Замовник або лід", { exact: true }), "кнопка клієнта");
     await pick(page.locator("[data-radix-popper-content-wrapper]").getByRole("button", { name: /Кавʼярня «Зерно»/ }).first(), "Кавʼярня");
     await shot(page, "21-design-dialog-filled");
 

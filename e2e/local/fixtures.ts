@@ -116,11 +116,27 @@ export async function pick(target: import("@playwright/test").Locator, label: st
     await target.click({ timeout: 5_000 });
     return;
   } catch {
-    const box1 = await target.boundingBox().catch(() => null);
-    await target.page().waitForTimeout(150);
-    const box2 = await target.boundingBox().catch(() => null);
+    const page = target.page();
+    const count = await target.count();
+    const running = await page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => a.playState === "running")
+        .slice(0, 8)
+        .map((a) => {
+          const el = (a.effect as KeyframeEffect | null)?.target as Element | null;
+          const name = (a as CSSAnimation).animationName ?? (a as CSSTransition).transitionProperty ?? "?";
+          return `${name} @ ${el?.tagName ?? "?"}.${String(el?.className ?? "").slice(0, 80)}`;
+        })
+    );
+    console.log(`[pick] «${label}»: знайдено ${count}; анімації, що крутяться: ${JSON.stringify(running)}`);
+    if (count === 0) throw new Error(`«${label}» немає на сторінці`);
+    const box1 = await target.boundingBox({ timeout: 2_000 }).catch(() => null);
+    await page.waitForTimeout(150);
+    const box2 = await target.boundingBox({ timeout: 2_000 }).catch(() => null);
     const style = await target
-      .evaluate((el) => {
+      .evaluate(
+        (el) => {
         const cs = getComputedStyle(el);
         const pop = el.closest("[data-radix-popper-content-wrapper]");
         return {
@@ -130,7 +146,10 @@ export async function pick(target: import("@playwright/test").Locator, label: st
           popover: pop ? getComputedStyle(pop).transform : "поза поповером",
           state: el.closest("[data-state]")?.getAttribute("data-state") ?? null,
         };
-      })
+        },
+        undefined,
+        { timeout: 2_000 }
+      )
       .catch((e: Error) => ({ error: e.message }));
     console.log(`[pick] «${label}» не клікається звичайно: ${JSON.stringify({ box1, box2, style })}`);
     await target.click({ force: true });
