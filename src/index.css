@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 @config "../tailwind.config.js";
 
 /* ТИПОГРАФІКА ЗА МОВОЮ ATTIO (docs/VISUAL_REFRESH_DESIGN.md, розділ 4).
