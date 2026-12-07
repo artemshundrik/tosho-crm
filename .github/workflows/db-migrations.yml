@@ -1,0 +1,88 @@
+name: Схема бази після злиття
+
+# НАВІЩО. Артем не запускає команд у терміналі (рішення 07.12.2026): злив PR —
+# і все має працювати. Тому SQL із scripts/*.sql, що приїхав у main, застосовує
+# цей джоб — тим самим scripts/db-apply.mjs, що й руками: одна транзакція,
+# запис у журнал tosho.schema_migrations, NOTIFY PGRST.
+#
+# ЩО ПРОПУСКАЄТЬСЯ. Файли з рядком `-- manual` або `-- rollback` (та сама
+# позначка, що й у перевірці «SQL-журнал», scripts/lib/sqlJournal.mjs).
+# Уже застосований вміст db-apply сам пропускає за sha, тож повторний прогін
+# нешкідливий.
+#
+# СЕКРЕТ. `SUPPLIER_FEED_DB_URL` — той самий рядок підключення до бази, що вже
+# заведений для фідів постачальників (supplier-feeds.yml). Нового не треба.
+
+on:
+  push:
+    branches: [main]
+    paths: ["scripts/*.sql"]
+  workflow_dispatch:
+    inputs:
+      file:
+        description: "Шлях до SQL, напр. scripts/quote-seller-legal-entity.sql"
+        required: true
+
+# Дві міграції одночасно в одну базу — ні.
+concurrency:
+  group: db-migrations
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Встановити psql
+        run: |
+          command -v psql >/dev/null || (sudo apt-get update -q && sudo apt-get install -y -q postgresql-client)
+          psql --version
+
+      - name: Застосувати змінений SQL
+        env:
+          BACKUP_DB_URL: ${{ secrets.SUPPLIER_FEED_DB_URL }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          MANUAL_FILE: ${{ github.event.inputs.file }}
+          USER: github-actions
+        run: |
+          set -euo pipefail
+          if [ -z "$BACKUP_DB_URL" ]; then
+            echo "::error::Немає секрету SUPPLIER_FEED_DB_URL — SQL не застосовано."
+            exit 1
+          fi
+          export PSQL_BIN="$(command -v psql)"
+
+          if [ -n "${MANUAL_FILE:-}" ]; then
+            files="$MANUAL_FILE"
+          else
+            # Перший пуш гілки або force-push: порівнюємо з попереднім комітом.
+            if [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+              BEFORE="$AFTER~1"
+            fi
+            files=$(git diff --name-only --diff-filter=AM "$BEFORE" "$AFTER" -- 'scripts/*.sql' | sort)
+          fi
+
+          if [ -z "$files" ]; then
+            echo "Нового SQL немає."
+            exit 0
+          fi
+
+          for f in $files; do
+            if grep -qiE '^[[:space:]]*--[[:space:]]*(manual|rollback)\b' "$f"; then
+              echo "Пропускаю $f: позначено manual/rollback."
+              continue
+            fi
+            node scripts/db-apply.mjs "$f"
+          done
