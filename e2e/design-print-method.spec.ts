@@ -66,11 +66,6 @@ test("вікно нової дизайн-задачі: усі рядки кла�
   );
   await testInfo.attach("01-vikno-zapovnene", { body: await page.screenshot(), contentType: "image/png" });
 
-  // TEMP-DUMP: тимчасово, щоб забрати знімки з логу (артефакти недоступні).
-  for (const [name, shot] of [["vikno", await box.screenshot()]] as const) console.log(`SHOT ${name} ${shot.toString("base64")}`);
-  await methodSelect.click();
-  console.log(`SHOT spysok ${(await page.screenshot()).toString("base64")}`);
-  await page.keyboard.press("Escape");
   await closeDialog(page, "cancel");
   await expectDialogClosed(page);
 });
