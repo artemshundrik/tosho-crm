@@ -6,9 +6,12 @@ import { supabase } from "@/lib/supabaseClient";
 
 import { logQuoteActivity } from "./queries";
 import {
+  assertOfferReady,
   renderCommercialDocumentHtml,
   type CommercialDocument,
 } from "@/features/quotes/commercial-document/document";
+import { resolveOfferSeller } from "@/features/quotes/quoteSeller";
+import type { QuoteSellerState } from "./useQuoteSeller";
 import {
   downloadCommercialPdf,
   downloadCommercialWorkbook,
@@ -66,8 +69,10 @@ export function useQuoteOfferSend(params: {
   teamId: string;
   quote: QuoteOfferSource | null;
   managerName?: string | null;
+  /** Юр. особа-продавець — без неї документ не віддається (власник, 07.12.2026). */
+  seller?: QuoteSellerState;
 }) {
-  const { teamId, quote, managerName } = params;
+  const { teamId, quote, managerName, seller } = params;
 
   const [open, setOpen] = useState(false);
   const [building, setBuilding] = useState(false);
@@ -133,6 +138,23 @@ export function useQuoteOfferSend(params: {
   }, [quote, teamId]);
 
   /**
+   * Продавець — з живого стану картки, а не з бази на момент збирання: вибір у
+   * вікні має одразу стати рядком у прев'ю й відімкнути кнопку.
+   */
+  const liveSeller = useMemo(() => {
+    if (!seller || !quote) return null;
+    return resolveOfferSeller({
+      quotes: [{ id: quote.id, number: quote.number }],
+      sellerIds: seller.available ? new Map([[quote.id, seller.sellerId]]) : null,
+      options: seller.options,
+    });
+  }, [quote, seller]);
+  const sellerPatch = useMemo(
+    () => (liveSeller ? { seller: liveSeller.seller ?? undefined, sellerIssue: liveSeller.issue } : {}),
+    [liveSeller]
+  );
+
+  /**
    * Налаштування форми накладаються НА ГОТОВИЙ документ, а не викликають
    * перезбирання: зняти галочку з візуалізацій і чекати ще вісім секунд —
    * покарання за цікавість.
@@ -148,8 +170,9 @@ export function useQuoteOfferSend(params: {
       sections: includeVisualizations
         ? doc.sections
         : doc.sections.map((section) => ({ ...section, visualizations: [] })),
+      ...sellerPatch,
     } satisfies CommercialDocument;
-  }, [doc, includeVisualizations, managerEmail, managerName, managerPhone, validUntil]);
+  }, [doc, includeVisualizations, managerEmail, managerName, managerPhone, sellerPatch, validUntil]);
 
   const previewHtml = useMemo(
     () => (decorated ? renderCommercialDocumentHtml(decorated) : ""),
@@ -199,6 +222,7 @@ export function useQuoteOfferSend(params: {
       toast.success("PDF збережено");
       return;
     }
+    assertOfferReady(target);
     printCommercialHtml(renderCommercialDocumentHtml(target));
   }, []);
 
@@ -244,15 +268,31 @@ export function useQuoteOfferSend(params: {
 
   const submit = useCallback(() => {
     if (!decorated) return;
-    void emit(decorated, format).then(() => {
-      if (markSent) return rememberSent(format);
-    });
+    if (decorated.sellerIssue) {
+      toast.error(decorated.sellerIssue);
+      return;
+    }
+    void emit(decorated, format)
+      .then(() => {
+        if (markSent) return rememberSent(format);
+      })
+      .catch((cause: unknown) => {
+        toast.error("Не вдалося зберегти документ", {
+          description: cause instanceof Error ? cause.message : undefined,
+        });
+      });
     setOpen(false);
   }, [decorated, emit, format, markSent, rememberSent]);
 
   /** Швидка дія зі стрілочки: без вікна, але зі станом у тості. */
   const runQuick = useCallback(
     async (kind: OfferFormat) => {
+      // Без продавця швидкий шлях веде у вікно: там поле, яке треба заповнити.
+      if (liveSeller?.issue) {
+        toast.error(liveSeller.issue);
+        openDialog();
+        return;
+      }
       const progress = toast.loading("Збираємо документ…");
       try {
         const next = await build();
@@ -268,6 +308,7 @@ export function useQuoteOfferSend(params: {
             manager: managerName
               ? { name: managerName, phone: managerPhone ?? undefined, email: managerEmail ?? undefined }
               : undefined,
+            ...sellerPatch,
           },
           kind
         );
@@ -278,7 +319,7 @@ export function useQuoteOfferSend(params: {
         });
       }
     },
-    [build, emit, managerEmail, managerName, managerPhone, validUntil]
+    [build, emit, liveSeller, managerEmail, managerName, managerPhone, openDialog, sellerPatch, validUntil]
   );
 
   return {
@@ -302,5 +343,6 @@ export function useQuoteOfferSend(params: {
     visualizationCount,
     submit,
     runQuick,
+    sellerIssue: decorated?.sellerIssue ?? liveSeller?.issue ?? null,
   };
 }

@@ -15,6 +15,7 @@ import { loadOrderDispatchesByOrderId, type OrderDocumentDispatch } from "./orde
 import { externalContractLabel, isCustomerContractActive, type CustomerContract } from "./customerContracts";
 import { listCustomerContracts } from "./customerContractsQueries";
 import { legalEntityInsertColumns, resolveOrderLegalEntity } from "./orderLegalEntityQueries";
+import { fetchQuoteSellerId } from "@/features/quotes/quoteSeller";
 import {
   DEFAULT_ORDER_EXECUTOR,
   defaultClosingDocument,
@@ -1976,8 +1977,14 @@ export async function createOrderFromApprovedQuote(params: {
     readiness_column: "ready",
     has_approved_visualization: draft.readiness.hasApprovedVisualization,
     has_approved_layout: draft.readiness.hasApprovedLayout,
+    // Продавець із КП — той, від кого замовник бачив ціну; немає — як раніше,
+    // з останнього замовлення замовника.
     ...legalEntityInsertColumns(
-      await resolveOrderLegalEntity({ teamId: params.teamId, customerId: draft.readiness.customerId })
+      await resolveOrderLegalEntity({
+        teamId: params.teamId,
+        customerId: draft.readiness.customerId,
+        explicitId: await fetchQuoteSellerId(params.quoteId),
+      })
     ),
     created_at: nowIso,
     updated_at: nowIso,

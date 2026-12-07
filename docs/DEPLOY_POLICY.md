@@ -278,7 +278,9 @@ npx netlify api listSiteDeploys --data '{"site_id":"7f7dfcfc-ffcc-4702-a0e6-3a8e
       (TanStack Virtual). Червоний лінт тепер означає, що зламали ви, а не «так було завжди»
 - [ ] Зміни переглянуті локально на `npm run dev`
 - [ ] Пачка логічно завершена — не «половина фічі»
-- [ ] Якщо є SQL у `scripts/*.sql` — застосований через `npm run db:apply scripts/файл.sql`
+- [ ] Якщо є SQL у `scripts/*.sql` — після злиття в main його застосовує сам
+      `.github/workflows/db-migrations.yml` (з 07.12.2026; Артем терміналом не користується).
+      Руками — лише для пушу повз PR: `npm run db:apply scripts/файл.sql`
       (записує в журнал `tosho.schema_migrations` і смикає PostgREST). Пуш із незастосованим
       SQL блокує перевірка «SQL-журнал» у pre-push — REQ-104
 - [ ] Якщо чіпали RLS / Netlify-функції / auth / secrets — прогнано `/security-review`

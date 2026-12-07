@@ -74,6 +74,7 @@ const styles = StyleSheet.create({
   docNo: { fontSize: 10, fontWeight: "bold", marginTop: 4 },
   validLabel: { marginTop: 8 },
   validValue: { fontSize: 10, fontWeight: "bold", marginTop: 2 },
+  sellerDetails: { fontSize: 7.5, color: MUTE, marginTop: 1 },
   // lineHeight на заголовку обов'язковий: успадкований 1.45 лишав рядок нижче,
   // ніж його рахує розкладка, і підзаголовок налазив на назву.
   h1: { fontSize: 17, fontWeight: "bold", letterSpacing: 0.2, lineHeight: 1.2, marginTop: 15, textTransform: "uppercase" },
@@ -263,6 +264,13 @@ export function OfferDocument({
           <View style={styles.headRight}>
             <Text style={styles.eyebrow}>{OFFER_DOC_LABEL}</Text>
             <Text style={styles.docNo}>{numberLine}</Text>
+            {doc.seller ? (
+              <>
+                <Text style={[styles.eyebrow, styles.validLabel]}>Продавець</Text>
+                <Text style={styles.validValue}>{doc.seller.name}</Text>
+                {doc.seller.details ? <Text style={styles.sellerDetails}>{doc.seller.details}</Text> : null}
+              </>
+            ) : null}
             {doc.validUntil ? (
               <>
                 <Text style={[styles.eyebrow, styles.validLabel]}>Пропозиція дійсна до</Text>

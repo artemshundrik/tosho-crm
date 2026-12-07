@@ -4484,6 +4484,7 @@ export type Database = {
           print_type: string | null
           quote_type: string | null
           sent_at: string | null
+          seller_legal_entity_id: string | null
           status: Database["tosho"]["Enums"]["quote_status"]
           subtotal: number
           tax: number
@@ -4520,6 +4521,7 @@ export type Database = {
           print_type?: string | null
           quote_type?: string | null
           sent_at?: string | null
+          seller_legal_entity_id?: string | null
           status?: Database["tosho"]["Enums"]["quote_status"]
           subtotal?: number
           tax?: number
@@ -4556,6 +4558,7 @@ export type Database = {
           print_type?: string | null
           quote_type?: string | null
           sent_at?: string | null
+          seller_legal_entity_id?: string | null
           status?: Database["tosho"]["Enums"]["quote_status"]
           subtotal?: number
           tax?: number

@@ -35,6 +35,8 @@ import {
   type QuoteRun,
 } from "@/lib/toshoApi";
 import { normalizeUnitLabel } from "@/lib/units";
+import { listOrderLegalEntities } from "@/features/orders/orderLegalEntityQueries";
+import { fetchQuoteSellerIds, resolveOfferSeller } from "@/features/quotes/quoteSeller";
 
 import {
   cleanCustomerName,
@@ -164,6 +166,14 @@ export async function buildCommercialDocument(
   if (blockedDealType !== undefined) {
     throw new Error(markupGateMessage(blockedDealType));
   }
+
+  // Продавець — на всі виходи разом (власник, 07.12.2026). Збій довідника не
+  // зупиняє збирання: без нього resolveOfferSeller просто не вимагає вибору.
+  const [sellerIds, sellerOptions] = await Promise.all([
+    fetchQuoteSellerIds(quoteIds).catch(() => null),
+    listOrderLegalEntities(teamId).catch(() => []),
+  ]);
+  const { seller, issue: sellerIssue } = resolveOfferSeller({ quotes, sellerIds, options: sellerOptions });
 
   const { data: visualizationRows, error: visualizationsError } = await supabase
     .schema("tosho")
@@ -493,5 +503,7 @@ export async function buildCommercialDocument(
     currency: "грн",
     sections,
     totalRange,
+    seller: seller ?? undefined,
+    sellerIssue,
   };
 }

@@ -35,7 +35,7 @@ test.describe("Дизайн", () => {
     await waitForPageBody(page, page.locator(columns));
 
     await page.getByRole("button", { name: "Нова дизайн-задача" }).click();
-    await expect(page.getByText("Нова дизайн-задача (без прорахунку)")).toBeVisible();
+    await expect(page.getByText("Нова дизайн-задача · без прорахунку")).toBeVisible();
 
     const anyText = dialog(page).first().locator("input[type='text'], textarea").first();
     if (await anyText.isVisible().catch(() => false)) {

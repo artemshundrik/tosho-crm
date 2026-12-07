@@ -263,7 +263,7 @@ import {
   type QuoteComment,
   type CatalogModelRowRaw,
 } from "@/features/quotes/quote-details/queries";
-import { QuoteDeadlinePropMenu, QuoteTypePropMenu } from "@/features/quotes/quote-details/QuoteHeaderPropMenus";
+import { QuoteDeadlinePropMenu, QuoteSellerPropMenu, QuoteTypePropMenu, useQuoteSeller } from "@/features/quotes/quote-details/QuoteHeaderPropMenus";
 import type { QuoteDeadlineTone } from "@/features/quotes/components/QuoteDeadlineBadge";
 import { AppSectionLoader } from "@/components/app/AppSectionLoader";
 import { usePartyCardForName } from "@/components/customers/usePartyLeadId";
@@ -513,6 +513,7 @@ export function QuoteDetailsPage({ teamId, quoteId }: QuoteDetailsPageProps) {
   const initialCache = useMemo(() => readQuoteDetailsCache(teamId, quoteId), [teamId, quoteId]);
 
   const [quote, setQuote] = useState<QuoteSummaryRow | null>(() => initialCache?.quote ?? null);
+  const seller = useQuoteSeller(teamId, quoteId);
   /**
    * Тип угоди — один на весь прорахунок, і від нього залежать ДВА числа:
    * що підставляється в новий тираж і де стоїть дно (REQ-182).
@@ -3910,6 +3911,7 @@ export function QuoteDetailsPage({ teamId, quoteId }: QuoteDetailsPageProps) {
               quote={quote}
               managerName={quote?.assigned_to ? memberById.get(quote.assigned_to) ?? null : null}
               primary={currentStatus !== "approved"}
+              seller={seller}
             />
             {/* Затверджений прорахунок — наступний крок замовлення, і саме він чорний. */}
             {currentStatus === "approved" ? (
@@ -4005,6 +4007,7 @@ export function QuoteDetailsPage({ teamId, quoteId }: QuoteDetailsPageProps) {
               <QuoteDealTypeBadge value={dealType} disabled={!canEditQuoteContent || savingDealType} onChange={handleDealTypeChange} />
             ) : null}
             {/* Дедлайн один раз — тут, а не ще й приписом на вкладці. */}
+            <QuoteSellerPropMenu seller={seller} disabled={!canEditQuoteContent} />
             <QuoteDeadlinePropMenu badge={deadlineTabBadge} disabled={!canEditQuoteContent || deadlineSaving} onPick={(date) => void handleSaveDeadline({ date })} onMore={() => setActiveQuoteTab("deadlines")} />
             {quoteSetMembership?.kp_names.map((name) => <EntityProp key={`kp-${name}`} label="КП">{name}</EntityProp>)}
             {quoteSetMembership?.set_names.map((name) => <EntityProp key={`set-${name}`} label="Набір">{name}</EntityProp>)}
