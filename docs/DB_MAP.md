@@ -571,6 +571,15 @@ The fact lives on the column itself: its `COMMENT` carries the marker
 makes those columns optional on insert while keeping them non-null on read. The
 generator refuses the marker if the table has no `BEFORE INSERT` trigger at all.
 
+**Свіжість словника стереже `npm run check` (крок «типи бази»,
+[scripts/db-types-sync.mjs](/Users/artem/Projects/tosho-crm/scripts/db-types-sync.mjs)).**
+Він читає каталог живої бази тим самим шляхом, що й інші перевірки (psql або
+REST `claude_read`, тож працює й з хмарної сесії), і падає, якщо в базі є
+таблиця чи колонка, якої немає у `database.types.ts`. `npm run db:types`
+дописує відсутнє у форматі postgres-meta і прибирає таблиці, яких у базі вже
+немає; повну регенерацію як і раніше робить `gen-db-types.mjs`. Маркер
+`[fills-by-trigger]` він теж поважає.
+
 - `catalog_methods.directory_id` — bound by `catalog_methods_bind_directory`,
   which finds or creates the `tosho.method_directory` row by normalized name
   ([scripts/catalog-methods-trigger-comment.sql](/Users/artem/Projects/tosho-crm/scripts/catalog-methods-trigger-comment.sql))
