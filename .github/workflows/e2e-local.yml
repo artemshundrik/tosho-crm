@@ -1,0 +1,66 @@
+# Наскрізні перевірки на ТЕСТОВІЙ базі — на кожен PR.
+#
+# ЧИМ ВІДРІЗНЯЄТЬСЯ ВІД e2e.yml. Той ходить у продівський Supabase і тільки
+# читає, тому запускається вночі й руками. Цей піднімає локальний Supabase у
+# Docker раннера (структура бойової бази з бекапу, вигадані дані з
+# supabase/seed.sql) і проходить головні процеси до кінця: вхід, новий
+# прорахунок, нове ТЗ. Бойової бази він не бачить: ні секретів, ні адреси
+# проду тут немає взагалі.
+#
+# ЩО ДИВИТИСЬ, КОЛИ ЧЕРВОНЕ. Артефакт `e2e-local`: звіт Playwright зі слідами
+# й відео впалого сценарію і знімки екранів e2e-screens/ з тих, що пройшли.
+
+name: Перевірки на тестовій базі
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-local-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  e2e-local:
+    name: CRM у браузері на тестовій базі
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # Версія МАЄ збігатися з NODE_VERSION у netlify.toml і з ci.yml.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Залежності
+        run: npm ci
+
+      - name: Браузер
+        run: npx playwright install --with-deps chromium
+
+      - name: Прогін
+        run: npm run e2e:local
+
+      - name: Звіт і знімки
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-local
+          path: |
+            playwright-report-local/
+            e2e-screens/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Зупинити стек
+        if: ${{ always() }}
+        run: supabase stop --no-backup || true

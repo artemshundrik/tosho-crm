@@ -39,6 +39,8 @@
     "e2e:layout": "playwright test --project=checks e2e/layout-states.spec.ts",
     "e2e:controls": "playwright test --project=checks e2e/control-roles.spec.ts",
     "e2e:report": "playwright show-report",
+    "e2e:local": "sh scripts/e2e-local.sh",
+    "e2e:local:serve": "sh scripts/e2e-local.sh --serve",
     "typecheck:e2e": "tsc --noEmit -p tsconfig.e2e.json",
     "preview": "vite preview",
     "migrate:avatars": "node scripts/migrate-avatar-storage.mjs",

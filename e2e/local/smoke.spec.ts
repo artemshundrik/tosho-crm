@@ -1,0 +1,78 @@
+import { expect, shot, test, waitForBody } from "./fixtures";
+
+/**
+ * ГОЛОВНІ ПРОЦЕСИ НА ТЕСТОВІЙ БАЗІ: прорахунок і дизайн-задача.
+ *
+ * На відміну від e2e/quotes.spec.ts (прод, лише читання) тут сценарії
+ * доводять дію до кінця: натиснули «Створити» — і перевіряємо, що запис
+ * з'явився там, де людина його шукатиме. Дані — supabase/seed.sql; кожен
+ * прогін `npm run e2e:local` починається з чистої копії.
+ */
+
+const QUOTE_NUMBER = /\bTS-\d{4}-\d{4}\b/;
+
+test.describe("Прорахунки", () => {
+  test("дошка показує тестові прорахунки", async ({ page }) => {
+    await page.goto("/orders/estimates");
+    await waitForBody(page);
+    await expect(page.getByText("Футболки для баристи").first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText("Чашки для фестивалю").first()).toBeVisible();
+    await shot(page, "10-quotes-board");
+  });
+
+  test("новий прорахунок створюється і відкривається", async ({ page }) => {
+    await page.goto("/orders/estimates");
+    await waitForBody(page);
+
+    await page.getByRole("button", { name: "Новий прорахунок" }).click();
+    const dialog = page.getByRole("dialog").first();
+    await expect(dialog).toBeVisible();
+
+    await dialog.getByRole("button", { name: /Замовник \/ Лід/ }).click();
+    await page.getByRole("button", { name: /IT-школа «Код»/ }).first().click();
+
+    await dialog.getByRole("button", { name: /Дедлайн \*/ }).click();
+    await page.getByRole("button", { name: "+3 дні" }).click();
+    await shot(page, "11-quote-dialog-filled");
+
+    await dialog.getByRole("button", { name: "Створити", exact: true }).click();
+
+    await page.waitForURL(/\/orders\/estimates\/[0-9a-f-]{36}$/, { timeout: 30_000 });
+    await waitForBody(page);
+    await expect(page.getByText("IT-школа «Код»").first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(QUOTE_NUMBER).first()).toBeVisible();
+    await shot(page, "12-quote-created");
+  });
+});
+
+test.describe("Дизайн", () => {
+  test("дошка показує тестові дизайн-задачі", async ({ page }) => {
+    await page.goto("/design");
+    await waitForBody(page);
+    await expect(page.getByText("Банер для фестивалю").first()).toBeVisible({ timeout: 30_000 });
+    await shot(page, "20-design-board");
+  });
+
+  test("нова дизайн-задача (ТЗ) створюється і з'являється на дошці", async ({ page }) => {
+    const title = `Макет для перевірки ${Date.now().toString().slice(-6)}`;
+
+    await page.goto("/design");
+    await waitForBody(page);
+
+    await page.getByRole("button", { name: "Нова дизайн-задача" }).click();
+    const dialog = page.getByRole("dialog").first();
+    await expect(dialog.getByText("Нова дизайн-задача (без прорахунку)")).toBeVisible();
+
+    await dialog.getByLabel("Назва задачі").fill(title);
+    await dialog.getByRole("button", { name: /Замовник \/ Лід/ }).click();
+    await page.getByRole("button", { name: /Кавʼярня «Зерно»/ }).first().click();
+    await shot(page, "21-design-dialog-filled");
+
+    await dialog.getByRole("button", { name: "Створити задачу" }).click();
+
+    await expect(page.getByText("Дизайн-задачу створено").first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("dialog")).toHaveCount(0, { timeout: 15_000 });
+    await expect(page.getByText(title).first()).toBeVisible({ timeout: 30_000 });
+    await shot(page, "22-design-created");
+  });
+});

@@ -32,6 +32,10 @@ const PREVIEW = `npx vite preview --port ${PORT} --strictPort`;
 
 export default defineConfig({
   testDir: "./e2e",
+  // e2e/local — сценарії, що ПИШУТЬ; вони живуть лише на локальній тестовій
+  // базі (playwright.local.config.ts) і сюди, до продівського Supabase, не
+  // мають потрапити ніколи.
+  testIgnore: /[\\/]local[\\/]/,
   // Сесію готує globalSetup; під час `--project=login` він себе вимикає.
   globalSetup: "./e2e/globalSetup.ts",
   fullyParallel: false,

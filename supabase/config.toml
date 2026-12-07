@@ -1,0 +1,56 @@
+# Локальний Supabase для наскрізних перевірок (`npm run e2e:local`).
+#
+# Це НЕ конфіг бойового проєкту і ним ніколи не стане: CLI тут не прив'язаний
+# (`supabase link` не робили), тож `supabase db push` нікуди не поїде. Стек
+# живе в Docker на машині, що його підняла, і зникає з `supabase stop`.
+#
+# Схема — supabase/migrations/00000000000000_prod_schema.sql (структура з
+# бекапу, без даних; scripts/e2e-schema-from-backup.mjs). Дані — supabase/seed.sql.
+
+project_id = "tosho-crm-local"
+
+[api]
+enabled = true
+port = 54321
+# Застосунок читає і `public`, і `tosho` (supabase.schema("tosho")).
+schemas = ["public", "graphql_public", "tosho"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[realtime]
+enabled = true
+
+[studio]
+enabled = false
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+[auth]
+enabled = true
+site_url = "http://localhost:4174"
+additional_redirect_urls = ["http://localhost:4174"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+# Входять лише заведені в seed.sql тестові люди.
+enable_signup = false
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false

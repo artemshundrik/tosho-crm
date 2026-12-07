@@ -1,0 +1,175 @@
+-- ТЕСТОВІ ДАНІ для локальної копії ToSho CRM. Усе вигадане.
+--
+-- Supabase CLI ганяє цей файл після міграцій при `supabase start` і
+-- `supabase db reset`. Бойової бази він не бачить і бачити не може: локальний
+-- стек — це окремий Postgres у Docker на цій машині.
+--
+-- Ідентифікатори сталі, щоб на них могли спиратись сценарії Playwright.
+-- Пароль у всіх трьох — `tosho-local-e2e`: база живе лише на машині, що її
+-- підняла, тож секретом він не є.
+--
+--   e2e-owner@tosho.test     Тест Власник     власник воркспейсу (бачить усе)
+--   e2e-manager@tosho.test   Марта Менеджерка менеджерка з продажу
+--   e2e-designer@tosho.test  Дмитро Дизайнер  дизайнер
+--
+-- Команда і воркспейс мають ОДИН id. У проді вони різні сутності, але
+-- застосунок, не знайшовши team_members, підставляє workspace_id замість
+-- team_id (AuthProvider.tsx) — однаковий id прибирає цілий клас «а чому
+-- порожньо» з тестових прогонів.
+
+begin;
+
+-- ── Люди ────────────────────────────────────────────────────────────────────
+
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, email_change, email_change_token_new, recovery_token
+)
+select
+  '00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated', u.email,
+  extensions.crypt('tosho-local-e2e', extensions.gen_salt('bf')), now(),
+  '{"provider":"email","providers":["email"]}'::jsonb,
+  jsonb_build_object('full_name', u.full_name), now(), now(),
+  '', '', '', ''
+from (values
+  ('e2e00000-0000-4000-b000-000000000001'::uuid, 'e2e-owner@tosho.test', 'Тест Власник'),
+  ('e2e00000-0000-4000-b000-000000000002'::uuid, 'e2e-manager@tosho.test', 'Марта Менеджерка'),
+  ('e2e00000-0000-4000-b000-000000000003'::uuid, 'e2e-designer@tosho.test', 'Дмитро Дизайнер')
+) as u(id, email, full_name);
+
+insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+select u.id::text, u.id,
+  jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true),
+  'email', now(), now(), now()
+from auth.users u
+where u.email like 'e2e-%@tosho.test';
+
+-- ── Команда і воркспейс ─────────────────────────────────────────────────────
+
+insert into public.teams (id, club_id, name, season)
+values ('e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-a000-000000000001', 'ToSho Тест', '2026');
+
+insert into tosho.workspaces (id, name, created_by)
+values ('e2e00000-0000-4000-a000-000000000001', 'ToSho Тест', 'e2e00000-0000-4000-b000-000000000001');
+
+insert into public.team_members (team_id, user_id, role, access_role, job_role)
+values
+  ('e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-b000-000000000001', 'super_admin', 'owner', null),
+  ('e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-b000-000000000002', 'manager', null, 'sales_manager'),
+  ('e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-b000-000000000003', 'viewer', null, 'designer');
+
+insert into tosho.memberships (workspace_id, user_id, role, job_role, created_by)
+values
+  ('e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-b000-000000000001', 'owner', null, 'e2e00000-0000-4000-b000-000000000001'),
+  ('e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-b000-000000000002', 'member', 'sales_manager', 'e2e00000-0000-4000-b000-000000000001'),
+  ('e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-b000-000000000003', 'member', 'designer', 'e2e00000-0000-4000-b000-000000000001')
+-- Власника тригер на workspaces уже вписав сам — лише вирівнюємо поля.
+on conflict (workspace_id, user_id) do update set role = excluded.role, job_role = excluded.job_role;
+
+insert into tosho.user_profiles (user_id, email, full_name)
+select id, email, raw_user_meta_data->>'full_name' from auth.users where email like 'e2e-%@tosho.test'
+-- Порожні профілі вже створив тригер на memberships — дописуємо імена.
+on conflict (user_id) do update set email = excluded.email, full_name = excluded.full_name;
+
+insert into tosho.team_member_profiles (workspace_id, user_id, first_name, last_name, full_name, employment_status, start_date)
+values
+  ('e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-b000-000000000001', 'Тест', 'Власник', 'Тест Власник', 'active', '2025-01-01'),
+  ('e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-b000-000000000002', 'Марта', 'Менеджерка', 'Марта Менеджерка', 'active', '2025-03-01'),
+  ('e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-b000-000000000003', 'Дмитро', 'Дизайнер', 'Дмитро Дизайнер', 'active', '2025-05-01');
+
+-- ── Замовники й ліди ────────────────────────────────────────────────────────
+
+insert into tosho.customers (id, team_id, customer_type, name, legal_name, contact_name, phone, email, manager, manager_user_id, source)
+values
+  ('e2e00000-0000-4000-c000-000000000001', 'e2e00000-0000-4000-a000-000000000001', 'company', 'Кавʼярня «Зерно»', 'ТОВ «Зерно і Ко»', 'Олена Кава', '+380501112233', 'olena@zerno.test', 'Марта Менеджерка', 'e2e00000-0000-4000-b000-000000000002', 'Сайт'),
+  ('e2e00000-0000-4000-c000-000000000002', 'e2e00000-0000-4000-a000-000000000001', 'company', 'IT-школа «Код»', 'ТОВ «Код Освіта»', 'Ігор Програміст', '+380672223344', 'igor@kod.test', 'Марта Менеджерка', 'e2e00000-0000-4000-b000-000000000002', 'Рекомендація'),
+  ('e2e00000-0000-4000-c000-000000000003', 'e2e00000-0000-4000-a000-000000000001', 'individual', 'Фестиваль «Літо»', null, 'Ганна Подія', '+380633334455', 'hanna@lito.test', 'Тест Власник', 'e2e00000-0000-4000-b000-000000000001', 'Instagram');
+
+insert into tosho.leads (id, team_id, company_name, first_name, last_name, email, phone_numbers, source, manager, manager_user_id)
+values
+  ('e2e00000-0000-4000-c000-000000000101', 'e2e00000-0000-4000-a000-000000000001', 'Спортклуб «Старт»', 'Віктор', 'Тренер', 'viktor@start.test', array['+380934445566'], 'Сайт', 'Марта Менеджерка', 'e2e00000-0000-4000-b000-000000000002');
+
+-- ── Методи нанесення і каталог ──────────────────────────────────────────────
+
+insert into tosho.method_directory (id, team_id, name)
+values
+  ('e2e00000-0000-4000-d000-000000000001', 'e2e00000-0000-4000-a000-000000000001', 'Шовкодрук'),
+  ('e2e00000-0000-4000-d000-000000000002', 'e2e00000-0000-4000-a000-000000000001', 'DTF'),
+  ('e2e00000-0000-4000-d000-000000000003', 'e2e00000-0000-4000-a000-000000000001', 'Вишивка'),
+  ('e2e00000-0000-4000-d000-000000000004', 'e2e00000-0000-4000-a000-000000000001', 'Тамподрук'),
+  ('e2e00000-0000-4000-d000-000000000005', 'e2e00000-0000-4000-a000-000000000001', 'УФ-друк');
+
+insert into tosho.catalog_types (id, team_id, name, sort_order, quote_type)
+values
+  ('e2e00000-0000-4000-e000-000000000001', 'e2e00000-0000-4000-a000-000000000001', 'Одяг', 1, 'merch'),
+  ('e2e00000-0000-4000-e000-000000000002', 'e2e00000-0000-4000-a000-000000000001', 'Посуд', 2, 'merch');
+
+insert into tosho.catalog_kinds (id, team_id, type_id, name, sort_order)
+values
+  ('e2e00000-0000-4000-e100-000000000001', 'e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-e000-000000000001', 'Футболки', 1),
+  ('e2e00000-0000-4000-e100-000000000002', 'e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-e000-000000000001', 'Худі', 2),
+  ('e2e00000-0000-4000-e100-000000000003', 'e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-e000-000000000002', 'Чашки', 1);
+
+insert into tosho.catalog_models (id, team_id, kind_id, name, price)
+values
+  ('e2e00000-0000-4000-e200-000000000001', 'e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-e100-000000000001', 'Футболка базова 160 г', 180),
+  ('e2e00000-0000-4000-e200-000000000002', 'e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-e100-000000000002', 'Худі з начосом', 650),
+  ('e2e00000-0000-4000-e200-000000000003', 'e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-e100-000000000003', 'Чашка керамічна 330 мл', 95);
+
+insert into tosho.catalog_methods (id, team_id, kind_id, name, price, directory_id)
+values
+  ('e2e00000-0000-4000-e300-000000000001', 'e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-e100-000000000001', 'Шовкодрук', 40, 'e2e00000-0000-4000-d000-000000000001'),
+  ('e2e00000-0000-4000-e300-000000000002', 'e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-e100-000000000001', 'DTF', 60, 'e2e00000-0000-4000-d000-000000000002'),
+  ('e2e00000-0000-4000-e300-000000000003', 'e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-e100-000000000002', 'Вишивка', 120, 'e2e00000-0000-4000-d000-000000000003'),
+  ('e2e00000-0000-4000-e300-000000000004', 'e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-e100-000000000003', 'УФ-друк', 35, 'e2e00000-0000-4000-d000-000000000005');
+
+insert into tosho.catalog_model_methods (model_id, method_id)
+values
+  ('e2e00000-0000-4000-e200-000000000001', 'e2e00000-0000-4000-e300-000000000001'),
+  ('e2e00000-0000-4000-e200-000000000001', 'e2e00000-0000-4000-e300-000000000002'),
+  ('e2e00000-0000-4000-e200-000000000002', 'e2e00000-0000-4000-e300-000000000003'),
+  ('e2e00000-0000-4000-e200-000000000003', 'e2e00000-0000-4000-e300-000000000004');
+
+-- ── Прорахунки ──────────────────────────────────────────────────────────────
+
+-- Тригери перерахунку сум питають is_team_member(auth.uid()), тож далі
+-- пишемо «від імені» менеджерки — як це робив би застосунок.
+select set_config('request.jwt.claims', '{"sub":"e2e00000-0000-4000-b000-000000000002","role":"authenticated"}', true);
+select set_config('request.jwt.claim.sub', 'e2e00000-0000-4000-b000-000000000002', true);
+
+insert into tosho.quotes (id, team_id, customer_id, customer_name, number, status, title, quote_type, created_by, assigned_to, deadline_at)
+values
+  ('e2e00000-0000-4000-f000-000000000001', 'e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-c000-000000000001', 'Кавʼярня «Зерно»', 'TS-1226-0001', 'estimating', 'Футболки для баристи', 'merch', 'e2e00000-0000-4000-b000-000000000002', 'e2e00000-0000-4000-b000-000000000002', now() + interval '3 days'),
+  ('e2e00000-0000-4000-f000-000000000002', 'e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-c000-000000000002', 'IT-школа «Код»', 'TS-1226-0002', 'estimated', 'Худі для випускників', 'merch', 'e2e00000-0000-4000-b000-000000000002', 'e2e00000-0000-4000-b000-000000000002', now() + interval '5 days'),
+  ('e2e00000-0000-4000-f000-000000000003', 'e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-c000-000000000003', 'Фестиваль «Літо»', 'TS-1226-0003', 'awaiting_approval', 'Чашки для фестивалю', 'merch', 'e2e00000-0000-4000-b000-000000000001', 'e2e00000-0000-4000-b000-000000000001', now() + interval '7 days');
+
+insert into tosho.quote_counters (team_id, counter)
+values ('e2e00000-0000-4000-a000-000000000001', 3)
+on conflict (team_id) do update set counter = excluded.counter;
+
+insert into tosho.quote_items (team_id, quote_id, position, name, qty, unit, unit_price, catalog_type_id, catalog_kind_id, catalog_model_id)
+values
+  ('e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-f000-000000000001', 1, 'Футболка базова 160 г', 50, 'шт', 220, 'e2e00000-0000-4000-e000-000000000001', 'e2e00000-0000-4000-e100-000000000001', 'e2e00000-0000-4000-e200-000000000001'),
+  ('e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-f000-000000000002', 1, 'Худі з начосом', 30, 'шт', 770, 'e2e00000-0000-4000-e000-000000000001', 'e2e00000-0000-4000-e100-000000000002', 'e2e00000-0000-4000-e200-000000000002'),
+  ('e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-f000-000000000003', 1, 'Чашка керамічна 330 мл', 200, 'шт', 130, 'e2e00000-0000-4000-e000-000000000002', 'e2e00000-0000-4000-e100-000000000003', 'e2e00000-0000-4000-e200-000000000003');
+
+-- ── Дизайн-задачі (живуть у activity_log з action = 'design_task') ─────────
+
+insert into public.activity_log (team_id, user_id, actor_name, action, entity_type, entity_id, title, metadata)
+values
+  ('e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-b000-000000000002', 'Марта Менеджерка', 'design_task', 'design_task',
+   'e2e00000-0000-4000-f000-000000000001', 'Макет логотипу на футболку',
+   jsonb_build_object(
+     'source', 'design_task_created_manual', 'status', 'new',
+     'quote_id', 'e2e00000-0000-4000-f000-000000000001', 'customer_name', 'Кавʼярня «Зерно»',
+     'design_task_type', 'layout', 'design_task_number', 'TS-1226-0001-D1',
+     'assignee_user_id', 'e2e00000-0000-4000-b000-000000000003', 'assignee_label', 'Дмитро Дизайнер')),
+  ('e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-b000-000000000001', 'Тест Власник', 'design_task', 'design_task',
+   'standalone-e2e00000-0000-4000-f100-000000000002', 'Банер для фестивалю',
+   jsonb_build_object(
+     'source', 'design_task_created_manual', 'task_kind', 'standalone', 'status', 'in_progress',
+     'customer_name', 'Фестиваль «Літо»', 'design_task_type', 'creative', 'design_task_number', 'DZ-1226-0002',
+     'assignee_user_id', 'e2e00000-0000-4000-b000-000000000003', 'assignee_label', 'Дмитро Дизайнер'));
+
+commit;
