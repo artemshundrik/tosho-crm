@@ -601,6 +601,14 @@ generator refuses the marker if the table has no `BEFORE INSERT` trigger at all.
     A new payroll/secret table with an unusual name → add it to `v_deny`
     ([scripts/claude-readonly-access.sql](/Users/artem/Projects/tosho-crm/scripts/claude-readonly-access.sql))
 
+- `tosho.claude_add_legal_entity(p_team_id uuid, p jsonb)` → `uuid`
+  - the ONLY write Claude has: insert one `finance_legal_entities` row (whitelisted
+    keys; no update/delete, no `vchasno_company_key`), so ФОП requisites never land
+    in the public repo. Same token gate as `claude_read`; duplicate name in the
+    team → 23505; logs to `audit_log` (`actor_name = 'Claude'`, name only).
+    Caller: `npm run db:add-legal-entity` (JSON on stdin)
+    ([scripts/claude-write-legal-entity.sql](/Users/artem/Projects/tosho-crm/scripts/claude-write-legal-entity.sql))
+
 - `tosho.get_stack_platform()`
   - Postgres version, `tosho` table/function counts, active cron count, database
     and storage size for the Dev → Стек footnote; SECURITY DEFINER because the
