@@ -41,7 +41,7 @@ done
 if command -v supabase >/dev/null 2>&1; then
   SUPABASE="supabase"
 else
-  SUPABASE="npx --yes supabase@latest"
+  SUPABASE="npx --yes supabase@3.5.0"
 fi
 
 if ! docker info >/dev/null 2>&1; then

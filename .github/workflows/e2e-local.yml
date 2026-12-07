@@ -37,9 +37,12 @@ jobs:
           node-version: '24'
           cache: npm
 
+      # Версія закріплена: `latest` питає GitHub API і падає на його ліміті
+      # запитів, ще до першої перевірки. Оновлювати свідомо, разом із
+      # `npx supabase@…` у scripts/e2e-local.sh.
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.5.0
 
       - name: Залежності
         run: npm ci
