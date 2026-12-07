@@ -9,11 +9,21 @@ export { fetchInboxOpenCount };
  * (нове, прочитане, закрите тригером), а число — це справи, тож будь-яка зміна
  * списку перераховує його заново. Пачкою: автозакриття гасить кілька рядків
  * одним записом, а прочитане з тосту доходить у базу трохи пізніше за стан.
+ *
+ * `countedRef` — список, для якого число вже пораховане тим самим запитом, що
+ * його приніс (первинне завантаження). Поки його нема або список той самий —
+ * не перераховуємо: інакше кожне відкриття CRM тягнуло 500 сповіщень двічі.
  */
-export function useInboxCountRefresh(userId: string | null | undefined, notifications: unknown, onCount: (count: number) => void) {
+export function useInboxCountRefresh(
+  userId: string | null | undefined,
+  notifications: unknown,
+  onCount: (count: number) => void,
+  countedRef?: { readonly current: unknown },
+) {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (!userId) return;
+    if (countedRef && (countedRef.current === undefined || countedRef.current === notifications)) return;
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
       void fetchInboxOpenCount(userId).then((count) => {
@@ -23,5 +33,5 @@ export function useInboxCountRefresh(userId: string | null | undefined, notifica
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [notifications, onCount, userId]);
+  }, [countedRef, notifications, onCount, userId]);
 }

@@ -580,7 +580,26 @@ export function PageLoading({
  */
 export function PageToolbarSkeleton({ kind }: { kind: Exclude<PageToolbarKind, "none"> }) {
   return (
-    <div aria-hidden="true" className="space-y-3">
+    <>
+      {/*
+       * На телефоні тулбар — один рядок «пошук + фільтри + дія» (картка 146),
+       * а десктопний каркас складався там у стовпчик заввишки ~250 px. Коли
+       * приходив справжній тулбар (60 px), уся сторінка підстрибувала вгору:
+       * CLS 0.2 на «Замовленнях», «Черзі», «Дизайні», «Беклозі» (заміряно 07.12).
+       */}
+      <div aria-hidden="true" className="flex items-center gap-2 md:hidden">
+        <Skeleton className="h-(--control-h) min-w-0 flex-1 rounded-lg opacity-70" />
+        <Skeleton className="size-(--control-h) shrink-0 rounded-lg opacity-60" />
+        <Skeleton className="size-(--control-h) shrink-0 rounded-lg opacity-80" />
+      </div>
+      <PageToolbarSkeletonDesktop kind={kind} />
+    </>
+  );
+}
+
+function PageToolbarSkeletonDesktop({ kind }: { kind: Exclude<PageToolbarKind, "none"> }) {
+  return (
+    <div aria-hidden="true" className="space-y-3 max-md:hidden">
       <div className="flex min-h-11 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0 space-y-2">
           <Skeleton className="h-5 w-40 rounded-full" />

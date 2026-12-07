@@ -523,7 +523,7 @@ export function QuotesPage({ teamId }: QuotesPageProps) {
   const [rowsSearchTerm, setRowsSearchTerm] = useState<string | null>(null);
   const [status, setStatusFilter] = useState(() => restoredFilters?.status ?? "active");
   // Фільтр «Менеджер»: що стоїть одразу й що пам'ятається — у хуку.
-  const [managerFilter, setManagerFilter] = useManagerFilter({ page: "quotes", teamId, userId, jobRole, isDesigner: permissions.isDesigner });
+  const [managerFilter, setManagerFilter, managerFilterSettled] = useManagerFilter({ page: "quotes", teamId, userId, jobRole, isDesigner: permissions.isDesigner });
   const [customerFilter, setCustomerFilter] = useState<CustomerFilterValue | null>(() => restoredFilters?.customerFilter ?? null);
   const [burning, setBurning] = useState(false);
   const scopeFilterKey = `${managerFilter}|${customerFilterKey(customerFilter)}`;
@@ -1682,12 +1682,15 @@ export function QuotesPage({ teamId }: QuotesPageProps) {
 
   useEffect(() => {
     if (!teamId) return;
+    // Поки не з'ясовано, «себе» чи «всі», не вантажимо: інакше перший запит
+    // ішов за всіма прорахунками і тут же повторювався для «себе».
+    if (!managerFilterSettled) return;
     const delay = search.trim() ? 350 : 0;
     const id = window.setTimeout(() => {
       void loadQuotes();
     }, delay);
     return () => window.clearTimeout(id);
-  }, [teamId, search, quotesFetchLimit, loadQuotes]);
+  }, [teamId, search, quotesFetchLimit, loadQuotes, managerFilterSettled]);
 
   useEffect(() => {
     if (!teamId) return;

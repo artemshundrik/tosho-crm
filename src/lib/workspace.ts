@@ -83,9 +83,13 @@ async function lookupWorkspaceId(userId?: string | null): Promise<string | null>
   const membershipSchemas = ["tosho", "public"] as const;
 
   for (const rpcName of WORKSPACE_RPC_CANDIDATES) {
-    const workspaceId = await tryRpcWorkspaceId(rpcName);
+    // RPC відповідає за поточну сесію і userId не бачить, тож виклики з userId
+    // і без нього (різні ключі вище) склеюємо тут: на прорахунках ішло два
+    // однакові my_workspace_id поспіль.
+    const workspaceId = await singleFlight(`ws-rpc:${rpcName}`, () => tryRpcWorkspaceId(rpcName));
     if (workspaceId) {
       if (userId) workspaceIdCache.set(userId, workspaceId);
+      workspaceIdCache.set(SELF_KEY, workspaceId);
       return workspaceId;
     }
   }

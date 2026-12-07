@@ -14,6 +14,7 @@ import type { Session } from "@supabase/supabase-js";
 
 import { supabase } from "./lib/supabaseClient";
 import { logRuntimeError } from "@/lib/runtimeErrorLogger";
+import { startWebVitals } from "@/lib/webVitals";
 import { isNetworkFailureMessage } from "@/lib/runtimeErrorSignature";
 import { describeRecentNetworkFailure } from "@/lib/networkFailureTrail";
 import { resolveWorkspaceId } from "@/lib/workspace";
@@ -1435,6 +1436,7 @@ export default function App() {
 
     window.addEventListener("unhandledrejection", handleUnhandledRejection);
     window.addEventListener("error", handleWindowError);
+    startWebVitals(resolveRuntimeLogTeamId);
     return () => {
       window.removeEventListener("unhandledrejection", handleUnhandledRejection);
       window.removeEventListener("error", handleWindowError);

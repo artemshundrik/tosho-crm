@@ -1,0 +1,102 @@
+# Навчальне відновлення бекапу — раз на місяць.
+#
+# НАВІЩО. Бекапи щодня їдуть у Dropbox, але файл на місці ще не означає, що з
+# нього підніметься база. Цей джоб бере найсвіжіший архів, розгортає його в
+# ПОРОЖНЮ тимчасову базу всередині GitHub і перевіряє, що там справді є
+# прорахунки, замовлення, замовники й свіжий журнал дій. Результат — у Telegram
+# тим самим людям, що й тривоги сторожа (watchdog.yml).
+#
+# БЕЗПЕКА. Бойової бази джоб не бачить: секрету з її адресою тут немає взагалі.
+# Тимчасова база — сервіс-контейнер, що зникає разом із джобом; скрипт
+# відновлення ще й відмовляється писати куди-небудь, крім localhost. Dropbox
+# лише читається.
+#
+# СЕКРЕТИ. DROPBOX_APP_KEY, DROPBOX_APP_SECRET, DROPBOX_REFRESH_TOKEN — ті самі
+# значення, що в .env.backup на машині з бекапами (Settings → Secrets and
+# variables → Actions). Без них джоб так і скаже в Telegram, а не впаде мовчки.
+# TELEGRAM_BOT_TOKEN і WATCHDOG_CHAT_IDS уже є від сторожа.
+#
+# Версія образу — та сама, що в локальної тестової бази (supabase/config.toml,
+# major_version = 17): на ній відновлення перевірено з нулем помилок.
+name: restore-drill
+
+on:
+  schedule:
+    # 3-го числа о 05:15 UTC (07:15 за Києвом): після нічного бекапу й не в
+    # перший день місяця, коли біжать місячні закриття.
+    - cron: "15 5 3 * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: restore-drill
+  cancel-in-progress: false
+
+jobs:
+  drill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      drilldb:
+        image: supabase/postgres:17.12.0.006
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -h 127.0.0.1"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      TARGET_DB_URL: postgresql://supabase_admin:postgres@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Інструменти Postgres 17
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -q
+          sudo apt-get install -y -q postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+
+      - name: Дістати найсвіжіший архів із Dropbox
+        id: fetch
+        env:
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+          DROPBOX_BACKUP_ROOT: ${{ secrets.DROPBOX_BACKUP_ROOT }}
+        run: |
+          set +e
+          archive=$(node scripts/restore-drill-fetch.mjs "$RUNNER_TEMP/drill")
+          code=$?
+          set -e
+          if [ "$code" = "2" ]; then
+            echo '{"ok":false,"reason":"у GitHub не додані секрети Dropbox (DROPBOX_APP_KEY, DROPBOX_APP_SECRET, DROPBOX_REFRESH_TOKEN)"}' > report.json
+            exit 1
+          fi
+          if [ "$code" != "0" ]; then
+            echo '{"ok":false,"reason":"не вдалося завантажити архів із Dropbox — подробиці в журналі запуску"}' > report.json
+            exit 1
+          fi
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
+
+      - name: Відновити в тимчасову базу й перевірити
+        run: bash scripts/restore-drill-verify.sh "${{ steps.fetch.outputs.archive }}" report.json
+
+      - name: Звіт у Telegram
+        if: always()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          WATCHDOG_CHAT_IDS: ${{ secrets.WATCHDOG_CHAT_IDS }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/restore-drill-report.mjs report.json
