@@ -31,7 +31,8 @@ test("вікно нової дизайн-задачі: усі рядки кла�
   // Тип задачі: поповер відкривається, вибір лягає в рядок.
   await box.getByRole("button", { name: "Оберіть тип" }).click();
   await page.getByRole("button", { name: "Візуалізація/адаптація" }).click();
-  await expect(box.getByRole("button", { name: "Візуалізація/адаптація" })).toBeVisible();
+  // Поповер закривається з анімацією: чекаємо, поки лишиться сам рядок.
+  await expect(box.getByRole("button", { name: "Візуалізація/адаптація" })).toHaveCount(1);
 
   // Для візуалізацій є «Товар з каталогу»: Додати показує пікер, Прибрати ховає.
   await box.getByRole("button", { name: "Додати", exact: true }).click();
