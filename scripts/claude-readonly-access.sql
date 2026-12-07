@@ -34,7 +34,8 @@
 --   • секрети: cron_config (ключ крона), токени Telegram, пуш-підписки,
 --     посилання-шаринги, налаштування НП та Instagram;
 --   • будь-яка таблиця, чия назва схожа на зарплату чи секрет (див. regex), і
---     колонки, схожі на токен/пароль/ключ (решта колонок таблиці видима).
+--     колонки, схожі на токен/пароль/ключ, зокрема ключ Вчасно в юрособах
+--     (решта колонок таблиці видима).
 -- Видно: tosho і public (замовлення, прорахунки, клієнти, каталог, оплати
 -- замовлень, журнал міграцій), а також розклад крона (cron.job).
 -- Схеми auth, storage, vault, net — НЕ видно.
@@ -113,7 +114,7 @@ declare
   -- назва таблиці, схожа на зарплату чи секрет
   v_deny_name constant text := '(payroll|salar|wage|payout|_pay_|bonus|token|secret|credential|password|api_key)';
   -- колонка, схожа на секрет (input_tokens і т. п. не чіпає: «token» лише як слово)
-  v_secret_col constant text := '(^|_)(token|secret|password|passwd|api_?key|private_key|access_key|refresh_token|auth_key|p256dh|webhook_url)(_|$)';
+  v_secret_col constant text := '(^|_)(token|secret|password|passwd|api_?key|private_key|access_key|company_key|refresh_token|auth_key|p256dh|webhook_url)(_|$)';
   v_has_bypass boolean;
   r record;
   v_cols text;
