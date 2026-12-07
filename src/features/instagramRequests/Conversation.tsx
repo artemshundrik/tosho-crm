@@ -76,8 +76,14 @@ export function Conversation({ request, messages, actor, assignee, nameOf, banne
   const contacted = useRequestAction();
   const ownerLine = mine ? "Займаєтесь ви" : assignee ? `Займається ${assignee.label}` : "Ніхто не займається";
 
-  React.useEffect(() => {
+  // Інша заявка — чисте поле. Текст скидається в рендері (патерн «попереднє
+  // значення в стані»), а новий ключ повідомлення — у ефекті, бо це реф.
+  const [seenRequestId, setSeenRequestId] = React.useState(request.id);
+  if (seenRequestId !== request.id) {
+    setSeenRequestId(request.id);
     setText("");
+  }
+  React.useEffect(() => {
     clientMessageIdRef.current = crypto.randomUUID();
   }, [request.id]);
 

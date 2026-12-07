@@ -1443,17 +1443,20 @@ export default function DesignTaskPage() {
     typeof task?.metadata?.customer_type === "string" && task.metadata.customer_type.trim().toLowerCase() === "lead"
       ? "lead"
       : "customer";
+  const taskCustomerId = task?.customerId ?? null;
+  const taskCustomerName = task?.customerName ?? null;
+  const taskCustomerLogoUrl = task?.customerLogoUrl ?? null;
   const taskPartyHover = useMemo(
     () =>
-      task?.customerId
+      taskCustomerId
         ? {
             kind: taskPartyKind,
-            id: task.customerId,
-            name: task.customerName ?? "",
-            logoUrl: task.customerLogoUrl ?? null,
+            id: taskCustomerId,
+            name: taskCustomerName ?? "",
+            logoUrl: taskCustomerLogoUrl,
           }
         : null,
-    [task?.customerId, task?.customerLogoUrl, task?.customerName, taskPartyKind]
+    [taskCustomerId, taskCustomerLogoUrl, taskCustomerName, taskPartyKind]
   );
   const openTaskParty = useCallback(() => {
     openPartyCard?.({

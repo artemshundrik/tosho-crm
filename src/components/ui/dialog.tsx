@@ -145,7 +145,7 @@ const DialogContent = React.forwardRef<
          * Знизу вгору — і згори вниз. Жест той самий, що в аркушів.
          *
          * ПАРА, А НЕ ОДНА ПОЛОВИНА. Спершу тут стояв лише вхід
-         * (`slide-in-from-bottom-10`), а вихід лишався базовим — `zoom-out-95`
+         * (`slide-in-from-bottom-[2.5rem]`; у tw-animate-css голе «-10» означає 10 %, а не 2,5rem), а вихід лишався базовим — `zoom-out-95`
          * із згасанням. Виходило, що вікно виїжджає знизу, а зникає,
          * здуваючись на місці: рух туди й назад читався як два різні предмети.
          * Аркуш (`sheet.tsx`, варіант `bottom`) завжди тримав обидві половини
@@ -155,8 +155,8 @@ const DialogContent = React.forwardRef<
          * приклеєна до нижнього краю на всю ширину, зменшувати її нема куди —
          * зум лише розмиває чистий вертикальний рух.
          */
-        "max-md:data-[state=open]:slide-in-from-bottom-10 max-md:data-[state=open]:zoom-in-100",
-        "max-md:data-[state=closed]:slide-out-to-bottom-10 max-md:data-[state=closed]:zoom-out-100",
+        "max-md:data-[state=open]:slide-in-from-bottom-[2.5rem] max-md:data-[state=open]:zoom-in-100",
+        "max-md:data-[state=closed]:slide-out-to-bottom-[2.5rem] max-md:data-[state=closed]:zoom-out-100",
         className
       )}
       translate="no"

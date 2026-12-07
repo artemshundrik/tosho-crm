@@ -206,8 +206,17 @@ export function HoverTip({
           contentClassName
         )}
       >
-        {typeof label === "function" ? label(close) : label}
+        {typeof label === "function" ? <TipLabel render={label} close={close} /> : label}
       </PopoverContent>
     </Popover>
   );
+}
+
+/**
+ * Підпис-функція викликається окремим компонентом, а не прямо в рендері
+ * HoverTip: `close` торкається рефів, і виклик `label(close)` посеред рендеру
+ * компілятор читає як доступ до рефа під час рендеру.
+ */
+function TipLabel({ render, close }: { render: (close: () => void) => React.ReactNode; close: () => void }) {
+  return <>{render(close)}</>;
 }

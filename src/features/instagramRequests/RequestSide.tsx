@@ -265,10 +265,17 @@ function PartyLink({ request, teamId }: { request: RequestRow; teamId: string })
   const [options, setOptions] = React.useState<CustomerLeadOption[]>([]);
   const [loading, setLoading] = React.useState(false);
 
+  // Новий пошук — одразу «шукаю», ще в рендері, без проходу через ефект.
+  const searchKey = open ? search : null;
+  const [seenSearchKey, setSeenSearchKey] = React.useState<string | null>(null);
+  if (seenSearchKey !== searchKey) {
+    setSeenSearchKey(searchKey);
+    if (searchKey !== null) setLoading(true);
+  }
+
   React.useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    setLoading(true);
     const timer = window.setTimeout(() => {
       void Promise.all([listCustomersBySearch(teamId, search), listLeadsBySearch(teamId, search)])
         .then(([customers, leads]) => {

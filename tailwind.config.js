@@ -290,5 +290,8 @@ export default {
         },
       },
     },
-    plugins: [require("tailwindcss-animate")],
+    // Анімації входу/виходу (animate-in, fade-in-0, zoom-in-95, slide-in-from-*)
+    // тепер дає tw-animate-css — імпорт у src/index.css. Старий плагін
+    // tailwindcss-animate був для Tailwind 3 і тримався лише через @config.
+    plugins: [],
   }

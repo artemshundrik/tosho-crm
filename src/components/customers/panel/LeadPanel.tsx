@@ -141,11 +141,21 @@ export function LeadPanel(props: {
     };
   }, []);
 
+  // Інший лід чи «Повторити» — знову «завантажую». Скидається в рендері
+  // (патерн «попереднє значення в стані»), а не першим рядком ефекту.
+  const loadKey = `${attempt}:${leadId}:${teamId ?? ""}:${userId ?? ""}`;
+  const [startedKey, setStartedKey] = useState(loadKey);
+  if (startedKey !== loadKey) {
+    setStartedKey(loadKey);
+    if (teamId) {
+      setState("loading");
+      setRecordsLoading(true);
+    }
+  }
+
   useEffect(() => {
     if (!teamId) return;
     let cancelled = false;
-    setState("loading");
-    setRecordsLoading(true);
     void (async () => {
       try {
         const lead = await loadLeadRow(teamId, leadId);
@@ -185,8 +195,9 @@ export function LeadPanel(props: {
 
   const quick = useLeadQuickSave({ leadId, teamId, userId, row, form, update, members, onSaved: props.onSaved });
   const { save, stateOf, retry } = quick;
-  const [reminderAt, setReminderAt] = useState<string | null>(null);
-  useEffect(() => setReminderAt(row?.reminder_at ?? null), [row]);
+  // Локальна правка нагадування живе, доки не приїхав новий рядок з бази.
+  const [reminderOverride, setReminderOverride] = useState<{ row: LeadRow | null; value: string | null } | null>(null);
+  const reminderAt = reminderOverride?.row === row ? reminderOverride.value : (row?.reminder_at ?? null);
 
   // Поля з форми переведення. Кладуться поверх картки В МОМЕНТ ЗАПИСУ, не
   // натискання: нотатка чи нагадування, дописані за ці 6 с, теж переходять.
@@ -285,9 +296,9 @@ export function LeadPanel(props: {
 
   // Чого бракувало на відкритті — те й просимо; набір не стрибає під курсором.
   const [asked, setAsked] = useState<ReadonlySet<PartyReadinessKey> | null>(null);
-  useEffect(() => {
-    if (readiness && !asked) setAsked(new Set(readiness.missing));
-  }, [asked, readiness]);
+  // Фіксується один раз, щойно картка доїхала, — прямо в рендері, без
+  // зайвого проходу через ефект.
+  if (readiness && !asked) setAsked(new Set(readiness.missing));
   const askedFields = useMemo(
     () => new Set([...(asked ?? [])].map((key) => READINESS_FIELD[key]).filter((field): field is RequisiteField => Boolean(field))),
     [asked],
@@ -330,7 +341,7 @@ export function LeadPanel(props: {
   };
 
   const setReminder = (at: string | null, comment?: string) => {
-    setReminderAt(at);
+    setReminderOverride({ row, value: at });
     update({
       reminderDate: getLocalReminderDateInputValue(at),
       reminderTime: getLocalReminderTimeInputValue(at),

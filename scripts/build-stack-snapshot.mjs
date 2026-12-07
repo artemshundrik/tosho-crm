@@ -67,7 +67,6 @@ const LAYERS = {
     "@radix-ui/react-select",
     "@radix-ui/react-separator",
     "@radix-ui/react-slot",
-    "@radix-ui/react-switch",
     "@radix-ui/react-tabs",
     "@tanstack/react-virtual",
     "@number-flow/react",
@@ -81,13 +80,12 @@ const LAYERS = {
     "tailwindcss",
     "@tailwindcss/vite",
     "tailwind-merge",
-    "tailwindcss-animate",
+    "tw-animate-css",
     "class-variance-authority",
     "clsx",
     "cmdk",
     "sonner",
     "recharts",
-    "framer-motion",
     "@phosphor-icons/react",
     "react-day-picker",
     "react-easy-crop",
@@ -96,7 +94,7 @@ const LAYERS = {
     "heic-to",
   ],
   /** Через що ходять дані: база, кеш запитів, дати, санітизація вводу. */
-  data: ["@supabase/supabase-js", "@tanstack/react-query", "date-fns", "dompurify", "@types/dompurify"],
+  data: ["@supabase/supabase-js", "@tanstack/react-query", "date-fns", "dompurify"],
   /** Чим збираємо й перевіряємо: компілятор, лінт, тести, бандлер. */
   build: [
     "vite",
@@ -156,7 +154,7 @@ const EXPLAINED = {
   tailwindcss: "Спосіб писати стилі короткими класами прямо в розмітці. Уся зовнішність CRM тримається на ньому.",
   "@tailwindcss/vite": "Підключає Tailwind до складальника: збирає CSS під час збірки.",
   "tailwind-merge": "Розв'язує суперечки між класами Tailwind, коли їх складають із кількох джерел.",
-  "tailwindcss-animate": "Готові анімації для Tailwind: появи, зникнення, плавні переходи панелей.",
+  "tw-animate-css": "Готові анімації для Tailwind: появи, зникнення, плавні переходи панелей і вікон.",
   "class-variance-authority": "Описує варіанти вигляду компонента (розмір, тон) без каші з умов у класах.",
   clsx: "Крихітний помічник: склеює класи, пропускаючи порожні й вимкнені.",
   cmdk: "Рушій палітри команд — того вікна, що відкривається на Cmd+K.",
@@ -342,9 +340,9 @@ function metaFor(name) {
 /**
  * Конфіги в корені теж рахуються за використання.
  *
- * `tailwindcss-animate` підключений рівно одним рядком у tailwind.config.js — і
- * без цього списку сторінка оголосила б його мертвим. Плагіни складальників
- * саме так і живуть: жодного імпорту в коді, одна згадка в конфігу.
+ * Плагіни складальників живуть саме так: жодного імпорту в коді, одна
+ * згадка в конфігу (до грудня 2026 так жив `tailwindcss-animate` у
+ * tailwind.config.js) — і без цього списку сторінка оголосила б їх мертвими.
  */
 const ROOT_CONFIGS = [
   "vite.config.ts",
