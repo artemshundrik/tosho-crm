@@ -46,11 +46,12 @@ export function useManagerFilter({
   );
   // Ref, а не стан: позначка-стан перезапускала ефект, і його прибирання
   // скасовувало пробу, що ще летіла, — «себе» не ставало ніколи (02.11).
-  const defaultAppliedRef = useRef(restored !== undefined || (managerByRole && Boolean(selfId)));
+  const appliedOnMount = restored !== undefined || (managerByRole && Boolean(selfId));
+  const defaultAppliedRef = useRef(appliedOnMount);
   // Чи вже відомо, з чим відкривати список. Поки проба «чи є свої» в дорозі,
   // стоїть тимчасове «всі», і список, що вантажився одразу, тягнув усі
   // прорахунки — а за мить ті самі запити вдруге вже для «себе».
-  const [settled, setSettled] = useState(() => defaultAppliedRef.current || isDesigner);
+  const [settled, setSettled] = useState(() => appliedOnMount || isDesigner);
 
   useEffect(() => {
     if (defaultAppliedRef.current) return;
