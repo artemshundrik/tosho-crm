@@ -1,4 +1,4 @@
-# Наскрізні перевірки на ТЕСТОВІЙ базі — на кожен PR.
+# Наскрізні перевірки на ТЕСТОВІЙ базі — на кожен PR (змінені екрани) і щоночі (усі).
 #
 # ЧИМ ВІДРІЗНЯЄТЬСЯ ВІД e2e.yml. Той ходить у продівський Supabase і тільки
 # читає, тому запускається вночі й руками. Цей піднімає локальний Supabase у
@@ -34,7 +34,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # Глибина 2: на PR HEAD — злиття PR у базу, і HEAD^1 потрібен, щоб
+      # scripts/e2e-changed-screens.mjs побачив, які файли PR змінив.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       # Версія МАЄ збігатися з NODE_VERSION у netlify.toml і з ci.yml.
       - uses: actions/setup-node@v4
@@ -55,8 +59,17 @@ jobs:
       - name: Браузер
         run: npx playwright install --with-deps chromium
 
+      # На PR — вхід, головні процеси й екрани, яких торкнувся дифф (хвилина-
+      # дві). Щоночі й руками — усі екрани.
       - name: Прогін
-        run: npm run e2e:local
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            npm run e2e:local:changed
+          else
+            npm run e2e:local
+          fi
 
       - name: Звіт і знімки
         if: ${{ !cancelled() }}

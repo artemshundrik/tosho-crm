@@ -13,7 +13,9 @@
 | Дані | `supabase/seed.sql` | Вигадані: 3 люди, замовники, лід, методи нанесення, каталог, 3 прорахунки, 2 ТЗ |
 | Запуск | `scripts/e2e-local.sh` | `supabase start` → `db reset` → збірка з локальною адресою → Playwright |
 | Сценарії | `e2e/local/*.ts`, `playwright.local.config.ts` | Пишуть у базу по-справжньому; знімки — у `e2e-screens/` |
-| CI | `.github/workflows/e2e-local.yml` | Те саме на кожен PR і щоночі на main; звіт і знімки — артефакт `e2e-local` |
+| Обхід екранів | `e2e/local/screens.ts`, `screens.spec.ts` | Кожен екран CRM відкривається без винятків, зламаних запитів і «Сталася помилка інтерфейсу» |
+| Вибір екранів | `scripts/e2e-changed-screens.mjs` | Які екрани чіпає дифф: змінений файл у дереві імпортів сторінки |
+| CI | `.github/workflows/e2e-local.yml` | На PR — вхід, головні процеси (`@smoke`) і змінені екрани; щоночі на main — усе. Звіт і знімки — артефакт `e2e-local` |
 
 Тестові входи (пароль у всіх `tosho-local-e2e`): `e2e-owner@tosho.test` (власник),
 `e2e-manager@tosho.test` (менеджерка), `e2e-designer@tosho.test` (дизайнер).
@@ -24,6 +26,8 @@
 npm run e2e:local                    # усе з нуля: стек, свіжі дані, усі сценарії
 npm run e2e:local -- --keep-db       # без скидання бази
 npm run e2e:local -- -g "прорахунок" # лише частина сценаріїв
+npm run e2e:local:changed            # як на PR: головні процеси + екрани, яких торкнулись зміни
+node scripts/e2e-changed-screens.mjs # лише показати, які екрани підуть
 npm run e2e:local:serve              # просто CRM на тестовій базі: http://localhost:4174
 supabase stop                        # прибрати стек
 ```
@@ -61,3 +65,9 @@ node scripts/e2e-schema-from-backup.mjs backups/database/<найсвіжіший
 `./fixtures`. Сторож у фікстурі сам валить сценарій на винятку в браузері, 5xx від
 бази і 400 від REST (запит розійшовся зі схемою). Потрібні дані — додай у
 `supabase/seed.sql` зі сталими id.
+
+Тег `@smoke` — сценарій іде на кожному PR; без тегу — лише вночі. Новий маршрут
+у `src/App.tsx` — новий рядок у `e2e/local/screens.ts` (адреса і файл сторінки),
+інакше екран не перевіряється взагалі. Зміни в каркасі (`src/App.tsx`,
+`src/layout/`, `src/components/app/`, `supabase/`, сторож) вмикають на PR усі
+екрани — список у `GLOBAL` скрипта вибору.

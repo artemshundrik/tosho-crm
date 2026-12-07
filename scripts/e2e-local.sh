@@ -6,6 +6,8 @@
 #   npm run e2e:local -- --keep-db    не скидати базу (швидше при налагодженні)
 #   npm run e2e:local -- --serve      лише підняти CRM на тестовій базі й чекати
 #   npm run e2e:local -- -g "ТЗ"      будь-які аргументи Playwright ідуть далі
+#   npm run e2e:local:changed         вхід, головні процеси й лише ті екрани,
+#                                     яких торкнулись зміни (так ганяє CI на PR)
 #
 # ЩО ВІДБУВАЄТЬСЯ:
 #   1. `supabase start` — локальний Supabase у Docker (Postgres, Auth, REST,
@@ -29,11 +31,13 @@ cd "$(dirname "$0")/.."
 
 KEEP_DB=0
 SERVE=0
+CHANGED=0
 PW_ARGS=""
 for arg in "$@"; do
   case "$arg" in
     --keep-db) KEEP_DB=1 ;;
     --serve) SERVE=1 ;;
+    --changed) CHANGED=1 ;;
     *) PW_ARGS="$PW_ARGS \"$(printf '%s' "$arg" | sed 's/"/\\"/g')\"" ;;
   esac
 done
@@ -81,4 +85,8 @@ if [ "$SERVE" -eq 1 ]; then
 fi
 
 eval "set -- $PW_ARGS"
+if [ "$CHANGED" -eq 1 ]; then
+  # Які екрани чіпає дифф — scripts/e2e-changed-screens.mjs; пояснення в stderr.
+  set -- -g "$(node scripts/e2e-changed-screens.mjs)" "$@"
+fi
 exec npx playwright test -c playwright.local.config.ts "$@"
