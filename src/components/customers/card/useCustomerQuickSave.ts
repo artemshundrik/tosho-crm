@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { removeManagedCustomerLogoByUrl } from "@/lib/customerLogo";
 import type { CustomerFormState } from "../partyFormTypes";
@@ -31,10 +31,16 @@ export function useCustomerQuickSave(params: {
 }) {
   const { customerId, teamId, userId, card, members } = params;
   const { row, update } = card;
+  // Свіжі значення для колбеків збереження. Кладуться ефектом, а не в тілі
+  // рендеру: читають їх лише обробники, коли ефект уже відпрацював.
   const formRef = useRef(card.form);
-  formRef.current = card.form;
   const onSavedRef = useRef(params.onSaved);
-  onSavedRef.current = params.onSaved;
+  const membersRef = useRef(members);
+  useLayoutEffect(() => {
+    formRef.current = card.form;
+    onSavedRef.current = params.onSaved;
+    membersRef.current = members;
+  });
 
   // Що було в базі до правки: від цього залежить сповіщення й прибирання лого.
   const savedRef = useRef({ managerUserId: null as string | null, managerLabel: "", logoUrl: null as string | null });
@@ -45,8 +51,6 @@ export function useCustomerQuickSave(params: {
       logoUrl: row?.logo_url ?? null,
     };
   }, [row]);
-  const membersRef = useRef(members);
-  membersRef.current = members;
 
   const write = useCallback(
     async (patch: CustomerFieldPatch) => {
@@ -73,10 +77,13 @@ export function useCustomerQuickSave(params: {
   const quick = usePartyFieldSave(write);
   const { save } = quick;
 
-  const [paymentSet, setPaymentSet] = useState(true);
-  useEffect(() => setPaymentSet(Boolean(row?.payment_type)), [row]);
-  const [reminderAt, setReminderAt] = useState<string | null>(null);
-  useEffect(() => setReminderAt(row?.reminder_at ?? null), [row]);
+  // Локальна правка живе, доки не приїхав новий рядок з бази: тоді знову
+  // правда за базою. Прив'язка до `row` замість ефекту-скидання — без зайвого
+  // проходу рендеру.
+  const [paymentOverride, setPaymentOverride] = useState<{ row: Card["row"]; value: boolean } | null>(null);
+  const paymentSet = paymentOverride?.row === row ? paymentOverride.value : Boolean(row?.payment_type);
+  const [reminderOverride, setReminderOverride] = useState<{ row: Card["row"]; value: string | null } | null>(null);
+  const reminderAt = reminderOverride?.row === row ? reminderOverride.value : (row?.reminder_at ?? null);
   const [logoBusy, setLogoBusy] = useState(false);
   const [logoError, setLogoError] = useState<string | null>(null);
 
@@ -139,7 +146,7 @@ export function useCustomerQuickSave(params: {
   };
 
   const setPayment = (value: "cash" | "invoice") => {
-    setPaymentSet(true);
+    setPaymentOverride({ row, value: true });
     update({ paymentType: value });
     save("payment_type", { payment_type: value });
   };
@@ -159,7 +166,7 @@ export function useCustomerQuickSave(params: {
   };
 
   const setReminder = (at: string | null, comment?: string) => {
-    setReminderAt(at);
+    setReminderOverride({ row, value: at });
     const patch: CustomerFieldPatch = { reminder_at: at };
     if (comment !== undefined || at === null) patch.reminder_comment = at === null ? null : comment ?? null;
     if (comment !== undefined) update({ reminderComment: comment });

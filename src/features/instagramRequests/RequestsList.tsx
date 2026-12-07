@@ -48,14 +48,14 @@ export function RequestsList({ requests, selectedId, userId, isOwnerOrCeo, manag
   // Посилання зі сповіщення веде на конкретну заявку: вона має бути видна в списку.
   const selected = selectedId ? requests.find((request) => request.id === selectedId) : undefined;
   const selectedTab = selected ? REQUEST_TABS.find((item) => matchesTab(selected, item.key))?.key : undefined;
-  const lastSelectedRef = React.useRef<string | null>(null);
-  React.useEffect(() => {
-    if (!selected || lastSelectedRef.current === selected.id) return;
-    lastSelectedRef.current = selected.id;
+  // Перемикається один раз на кожну нову обрану заявку — прямо в рендері.
+  const [lastSelectedId, setLastSelectedId] = React.useState<string | null>(null);
+  if (selected && lastSelectedId !== selected.id) {
+    setLastSelectedId(selected.id);
     if (selectedTab) setTab(selectedTab);
     if (selected.assigned_user_id !== userId) setScope("all");
     setChannel((current) => (matchesChannel(selected, current) ? current : "all"));
-  }, [selected, selectedTab, userId]);
+  }
 
   const inTab = requests.filter((request) => matchesTab(request, tab) && matchesChannel(request, channel));
   const mine = inTab.filter((request) => request.assigned_user_id === userId);

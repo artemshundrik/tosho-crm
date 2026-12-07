@@ -152,12 +152,12 @@ export default function OrdersProductionPage() {
   // «Себе» за замовчуванням, як у прорахунках: хто має свої замовлення, той бачить
   // їх одразу. Раз на сесію сторінки — відновлений вибір (зокрема «всі») важливіший.
   const [managerDefaultApplied, setManagerDefaultApplied] = useState(() => restored !== null);
-  useEffect(() => {
-    if (managerDefaultApplied || loading || !userId) return;
+  // Ставиться прямо в рендері, щойно дані доїхали: без зайвого проходу через ефект.
+  if (!managerDefaultApplied && !loading && userId) {
     setManagerDefaultApplied(true);
     const own = orders.find((record) => record.managerUserId === userId)?.managerLabel.trim();
     if (own && managerFilter === ALL) setManagerFilter(own);
-  }, [managerDefaultApplied, loading, userId, orders, managerFilter]);
+  }
   const queue = useMemo(() => {
     const pending = records.filter((record) => record.source !== "stored");
     const ready = pending.filter((record) => record.readinessColumn === "ready").length;

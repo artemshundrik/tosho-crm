@@ -234,11 +234,11 @@ export default function DocumentsPage() {
   // Власник і СЕО бачать усіх — за замовчуванням ставимо «себе», якщо є свої
   // документи. Раз на сесію сторінки: відновлений вибір (зокрема «всі») важливіший.
   const [managerDefaultApplied, setManagerDefaultApplied] = useState(() => restored !== null);
-  useEffect(() => {
-    if (managerDefaultApplied || loading || !userId || !seesAll) return;
+  // Ставиться прямо в рендері, щойно дані доїхали: без зайвого проходу через ефект.
+  if (!managerDefaultApplied && !loading && userId && seesAll) {
     setManagerDefaultApplied(true);
     if (manager === ALL && documents.some((doc) => doc.managerUserId === userId)) setManager(userId);
-  }, [managerDefaultApplied, loading, userId, seesAll, documents, manager]);
+  }
 
   const baseFilters = useMemo(
     () => ({

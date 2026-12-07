@@ -36,7 +36,7 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -84,6 +84,13 @@ const кілобайт = (file) => Math.round(statSync(file).size / 1024);
  * помітно це було б аж після пушу.
  */
 function тести() {
+  // У CI крок «Тести» вже пише json-звіт: беремо число звідти, а не ганяємо
+  // весь набір удруге. Другий прогін коштував ~5 хв із 10 у кожному PR.
+  const готовий = process.env.VITEST_JSON_REPORT;
+  if (готовий && existsSync(готовий)) {
+    const json = JSON.parse(readFileSync(готовий, "utf8"));
+    return { files: json.testResults?.length ?? json.numTotalTestSuites, tests: json.numTotalTests };
+  }
   const файл = join(tmpdir(), `docs-drift-tests-${process.pid}.json`);
   try {
     execFileSync("npx", ["vitest", "run", "--reporter=json", "--silent", "--outputFile", файл], {
