@@ -95,9 +95,6 @@ export const STALE_AFTER_HOURS: Record<SupplierSchedule, number | null> = {
   manual: null,
 };
 
-export const SUPPLIER_FEEDS_RUNS_URL =
-  "https://github.com/artemshundrik/tosho-crm/actions/workflows/supplier-feeds.yml";
-
 export const SUPPLIER_INTAKE_LABEL: Record<SupplierIntakeKind, string> = {
   feed: "фід",
   crawl: "обхід сторінок",

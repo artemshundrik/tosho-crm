@@ -149,21 +149,9 @@ export const TOOLBAR_FILTER = cx(
  * фільтри поруч, хоча обидва — кнопки.
  */
 export const TOOLBAR_ACTION_BUTTON = cx("h-(--control-h) rounded-lg px-3");
-
-export const CONTROL_ICON_BTN = cx(
-  "inline-flex h-6 w-6 items-center justify-center rounded-md",
-  "text-muted-foreground hover:text-foreground",
-  "hover:bg-muted",
-  // Нейтральний фокус, як у решти контролів (без синього рінга).
-  "focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/20"
-);
-
-export const SEARCH_WRAP = cx("relative flex-1 max-w-[520px] min-w-[240px]");
 export const SEARCH_LEFT_ICON = cx(
   "pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
 );
-export const SEARCH_INPUT = cx(TOOLBAR_CONTROL, "pl-9 pr-9");
-export const SEARCH_CLEAR_BTN_POS = cx("absolute right-2 top-1/2 -translate-y-1/2");
 
 export const SEGMENTED_GROUP = cx(
   "inline-flex p-0.5 h-(--control-h) items-center rounded-lg border border-line bg-tint"

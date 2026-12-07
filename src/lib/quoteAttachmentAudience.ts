@@ -18,11 +18,6 @@ export const QUOTE_ATTACHMENT_AUDIENCES = ["project", "design"] as const;
 
 export type QuoteAttachmentAudience = (typeof QUOTE_ATTACHMENT_AUDIENCES)[number];
 
-export const QUOTE_ATTACHMENT_AUDIENCE_LABELS: Record<QuoteAttachmentAudience, string> = {
-  project: "Файли прорахунку",
-  design: "Для дизайнера",
-};
-
 /**
  * Дефолт для читання, а не для запису. Рядки, створені до міграції, лишились
  * зі значенням `design`, бо дизайнер бачив їх усі, — тож невідоме значення

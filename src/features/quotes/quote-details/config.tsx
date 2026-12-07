@@ -7,7 +7,6 @@ import {
   Send,
   XCircle,
 } from "@/components/icons/appIcons";
-import { renderInlineRichText } from "@/components/ui/rich-text-links";
 import { quoteStatusBadgeClass } from "@/lib/statusTones";
 // Гроші на картці прорахунку: функція живе в чистому модулі, бо її читає й сервер (REQ-328).
 export { formatCurrency } from "@/features/quotes/currencyLabel";
@@ -17,8 +16,6 @@ export const ITEM_VISUAL_BUCKET =
 
 export const MAX_QUOTE_ATTACHMENTS = 20;
 export const MAX_ATTACHMENT_SIZE_BYTES = 50 * 1024 * 1024;
-export const ATTACHMENTS_ACCEPT =
-  ".pdf,.ai,.svg,.eps,.cdr,.png,.jpg,.jpeg,.psd,.tiff,.zip,.rar,.doc,.docx,.xls,.xlsx";
 export const MENTION_REGEX = /(^|[\s(])@([^\s@,;:!?()[\]{}<>]+)/gu;
 
 export const normalizeMentionKey = (value?: string | null) => (value ?? "").trim().toLowerCase();
@@ -49,10 +46,6 @@ export const extractMentionKeys = (text: string) => {
     if (key) keys.add(key);
   }
   return Array.from(keys);
-};
-
-export const renderTextWithMentions = (text: string) => {
-  return renderInlineRichText(text, { highlightMentions: true });
 };
 
 export const shouldUseCommentsFallback = (message?: string | null) => {
@@ -198,8 +191,6 @@ export const getErrorMessage = (error: unknown, fallback: string) => {
   return message || fallback;
 };
 
-export const STATUS_FLOW: string[] = ["estimating", "estimated", "awaiting_approval", "approved"];
-
 export const STATUS_NEXT_ACTION: Record<
   string,
   {
@@ -251,10 +242,6 @@ export function formatStatusLabel(value: string | null | undefined) {
   return (value && statusLabels[value]) || value || "Не вказано";
 }
 
-export function formatQuoteType(value: string | null | undefined) {
-  return (value && QUOTE_TYPE_LABELS[value]) || value || "Не вказано";
-}
-
 export function getInitials(value?: string | null) {
   if (!value) return "?";
   const parts = value.trim().split(/\s+/).filter(Boolean);
@@ -262,13 +249,6 @@ export function getInitials(value?: string | null) {
   const first = parts[0][0] ?? "";
   const last = parts.length > 1 ? parts[parts.length - 1][0] ?? "" : "";
   return (first + last).toUpperCase() || "?";
-}
-
-export function minutesAgo(value: string | null | undefined) {
-  if (!value) return null;
-  const diff = Date.now() - new Date(value).getTime();
-  if (Number.isNaN(diff)) return null;
-  return Math.max(0, Math.floor(diff / 60000));
 }
 
 export function createLocalId() {

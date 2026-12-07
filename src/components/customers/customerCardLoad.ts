@@ -1,6 +1,6 @@
 import { supabase } from "@/lib/supabaseClient";
 import type { CustomerContact, CustomerFormState } from "./partyFormTypes";
-import { createEmptyCustomerLegalEntity, parseCustomerLegalEntities } from "@/lib/customerLegalEntities";
+import { parseCustomerLegalEntities } from "@/lib/customerLegalEntities";
 import { normalizeCustomerLogoUrl } from "@/lib/customerLogo";
 import { getLocalReminderDateInputValue, getLocalReminderTimeInputValue } from "@/lib/reminderDateTime";
 import { parseCustomerDeliveryPoints } from "@/lib/customerDeliveryPoints";
@@ -100,31 +100,6 @@ const EMPTY_CONTACT: CustomerContact = {
   birthday: "",
   telegram: "",
 };
-
-export const buildEmptyForm = (): CustomerFormState => ({
-  name: "",
-  paymentType: "invoice",
-  source: "",
-  manager: "",
-  managerId: "",
-  website: "",
-  logoUrl: "",
-  logoFile: null,
-  logoUploadMode: "url",
-  legalEntities: [createEmptyCustomerLegalEntity()],
-  contacts: [{ ...EMPTY_CONTACT }],
-  deliveryPoints: [],
-  reminderDate: "",
-  reminderTime: "",
-  reminderComment: "",
-  eventName: "",
-  eventDate: "",
-  eventComment: "",
-  notes: "",
-  accountantName: "",
-  accountantEmail: "",
-  accountantEdrpou: "",
-});
 
 export const parseContactsFromRow = (row: CustomerRecord): CustomerContact[] => {
   const raw = Array.isArray(row.contacts) ? row.contacts : [];

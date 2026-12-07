@@ -1188,43 +1188,6 @@ export async function updateExpenseEntry(
 }
 
 /**
- * Створити ПОДІЮ: кілька позицій однією датою й назвою, одним запитом.
- * Повертає створені записи (з реальними id) — щоб одразу лягли в стан.
- */
-export async function createExpenseEventEntries(
-  teamId: string,
-  input: {
-    expenseId: string;
-    entryDate: string;
-    eventLabel: string;
-    enteredBy?: string | null;
-    items: Array<{ amount: number; vendor?: string | null; note?: string | null }>;
-  }
-): Promise<ExpenseEntry[]> {
-  const rows = input.items
-    .filter((item) => item.amount > 0)
-    .map((item) => ({
-      team_id: teamId,
-      expense_id: input.expenseId,
-      period: periodOf(input.entryDate),
-      entry_date: input.entryDate,
-      amount: item.amount,
-      vendor: item.vendor?.trim() || null,
-      event_label: input.eventLabel.trim() || null,
-      note: item.note?.trim() || null,
-      entered_by: input.enteredBy || null,
-    }));
-  if (rows.length === 0) return [];
-  const { data, error } = await supabase
-    .schema("tosho")
-    .from("finance_expense_monthly_amounts")
-    .insert(rows)
-    .select("id,expense_id,entry_date,amount,vendor,event_label,note");
-  if (error) throw error;
-  return ((data as unknown as ExpenseEntryRow[]) ?? []).map(mapExpenseEntry);
-}
-
-/**
  * Дописати постачальника у список «звідки» цієї витрати (ідемпотентно).
  * Викликається, коли в пікері створили нового — щоб наступного разу він був у списку.
  */

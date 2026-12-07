@@ -81,6 +81,7 @@ eval-сценарії|node scripts/check-eval-cases.mjs
 адреси кронів|set -a; [ -f .env.backup ] && . ./.env.backup; set +a; node scripts/check-cron-endpoints.mjs
 виклики RPC|set -a; [ -f .env.backup ] && . ./.env.backup; set +a; node scripts/check-rpc-contracts.mjs
 захист БД|set -a; [ -f .env.backup ] && . ./.env.backup; set +a; node scripts/check-db-guards.mjs
+типи бази|set -a; [ -f .env.backup ] && . ./.env.backup; set +a; node scripts/db-types-sync.mjs
 SQL-журнал|set -a; [ -f .env.backup ] && . ./.env.backup; set +a; node scripts/check-sql-journal.mjs
 '
 

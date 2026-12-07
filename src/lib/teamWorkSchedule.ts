@@ -71,9 +71,6 @@ export type TeamWorkSchedule = {
   effectiveTo: string | null;
 };
 
-/** Порядок днів для редактора й підписів — робочий тиждень попереду. */
-export const WEEKDAY_ORDER: IsoWeekday[] = [1, 2, 3, 4, 5, 6, 7];
-
 export const WEEKDAY_SHORT_LABELS: Record<IsoWeekday, string> = {
   1: "Пн",
   2: "Вт",
@@ -207,12 +204,4 @@ export function expandSchedulesToAbsences(input: {
 /** Чи це синтетичний запис із графіка, а не рядок журналу. */
 export function isScheduleAbsence(absence: { id: string }): boolean {
   return absence.id.startsWith("schedule:");
-}
-
-/** Короткий підпис графіка для картки людини: «Вт, Пт — з дому». */
-export function formatScheduleSummary(days: ScheduleDays): string {
-  const remote = WEEKDAY_ORDER.filter((day) => days[day] === "remote");
-  if (remote.length === 0) return "Щодня в офісі";
-  if (remote.length === WEEKDAY_ORDER.filter((day) => days[day]).length) return "Щодня з дому";
-  return `${remote.map((day) => WEEKDAY_SHORT_LABELS[day]).join(", ")} — з дому`;
 }

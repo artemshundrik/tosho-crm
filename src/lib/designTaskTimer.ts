@@ -241,30 +241,6 @@ export async function getDesignTaskTimerBreakdown(
   };
 }
 
-export async function getDesignTasksTimerSummaryMap(teamId: string, taskIds: string[]) {
-  if (taskIds.length === 0) return new Map<string, DesignTaskTimerSummary>();
-  const { data, error } = await supabase
-    .from("design_task_timer_sessions")
-    .select("id,team_id,design_task_id,user_id,started_at,paused_at,created_at")
-    .eq("team_id", teamId)
-    .in("design_task_id", taskIds)
-    .order("started_at", { ascending: true });
-  if (error) throw error;
-
-  const grouped = new Map<string, DesignTaskTimerSessionRow[]>();
-  ((data as DesignTaskTimerSessionRow[] | null) ?? []).forEach((row) => {
-    const list = grouped.get(row.design_task_id) ?? [];
-    list.push(row);
-    grouped.set(row.design_task_id, list);
-  });
-
-  const summaryMap = new Map<string, DesignTaskTimerSummary>();
-  taskIds.forEach((taskId) => {
-    summaryMap.set(taskId, summarizeSessions(grouped.get(taskId) ?? []));
-  });
-  return summaryMap;
-}
-
 export async function getDesignerTimerTaskOverview(params: {
   teamId: string;
   userId: string;

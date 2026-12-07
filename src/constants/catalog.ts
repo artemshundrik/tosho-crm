@@ -22,11 +22,6 @@ export const CURRENCY_SYMBOL = "₴";
 export const DEFAULT_PRICE = 0;
 
 /**
- * Default minimum quantity for price tiers
- */
-export const DEFAULT_MIN_QUANTITY = 1;
-
-/**
  * Quote type labels for UI display
  */
 export const QUOTE_TYPE_LABELS = {
@@ -42,13 +37,6 @@ export const VALIDATION_MESSAGES = {
   NAME_REQUIRED: "Відсутня назва моделі",
   NO_METHODS: "Не вибрано жодного методу",
   INVALID_PRICE_TIERS: "Ціни тиражів повинні зменшуватись",
-} as const;
-
-/**
- * Local storage keys
- */
-export const STORAGE_KEYS = {
-  TEAM_ID: "tosho.teamId",
 } as const;
 
 /**

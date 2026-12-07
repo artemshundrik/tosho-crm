@@ -9,17 +9,17 @@
 import type { StackSnapshot } from "../lib/stack";
 
 export const STACK_SNAPSHOT: StackSnapshot = {
-  "generatedAt": "2026-12-07T12:40:52.143Z",
+  "generatedAt": "2026-12-07T18:18:03.502Z",
   "packages": [
     {
       "name": "@babel/core",
       "version": "8.1.5",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Двигун обох розборів вище.",
       "homepage": "https://babel.dev/docs/en/next/babel-core",
@@ -32,10 +32,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "8.1.5",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Дає тій одній перевірці читати TypeScript. Стоїть замість typescript-eslint, який тримав нас на шостій версії TypeScript.",
       "homepage": "https://babel.dev/",
@@ -47,10 +47,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "8.1.5",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Читає наш власний код як дерево, а не як текст. Потрібен перевірці, що звіряє кожен виклик до бази з тим, що в базі справді є: регулярки на цьому спотикались об згадку виклику в коментарі.",
       "homepage": "https://babel.dev/docs/en/next/babel-parser",
@@ -62,10 +62,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "8.1.5",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Розбір JSX для парсера вище. Без нього перевірка бачить одну знахідку з п'ятнадцяти.",
       "homepage": "https://babel.dev/docs/en/next/babel-preset-react",
@@ -77,10 +77,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "8.1.5",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Розбір TypeScript для парсера вище.",
       "homepage": "https://babel.dev/docs/en/next/babel-preset-typescript",
@@ -92,10 +92,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "5.3.1",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Шрифт Inter, покладений у наш бандл, щоб не тягнути його з чужого сервера.",
       "homepage": "https://fontsource.org/fonts/inter",
@@ -103,29 +103,14 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "iconUrl": "https://www.google.com/s2/favicons?domain=fontsource.org&sz=128"
     },
     {
-      "name": "@fontsource-variable/onest",
-      "version": "5.3.2",
-      "layer": "screen",
-      "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
-      "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
-      },
-      "description": "Шрифт сторінки файлів для замовника.",
-      "homepage": "https://fontsource.org/fonts/onest",
-      "usedIn": 0,
-      "iconUrl": "https://www.google.com/s2/favicons?domain=fontsource.org&sz=128"
-    },
-    {
       "name": "@number-flow/react",
       "version": "0.6.2",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Крутить великі підсумки розряд за розрядом, коли сума міняється: «Витрати», картки «Огляду», сума прорахунку, лічильники «Релізів».",
       "homepage": "https://number-flow.barvian.me",
@@ -137,10 +122,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "2.1.10",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Набір іконок Phosphor. Майже кожна іконка в CRM — звідси (через components/icons/appIcons).",
       "homepage": "https://phosphoricons.com",
@@ -152,10 +137,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "1.65.2",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Ганяє зібраний застосунок у справжньому браузері й клацає по ньому, як людина: відкриває дошки, закриває вікна, шукає. Ловить те, чого не бачить жоден тест коду, — наприклад блимання сторінки при закритті вікна.",
       "homepage": "https://playwright.dev",
@@ -167,10 +152,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "1.2.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Вікна підтвердження — «Точно видалити?».",
       "homepage": "https://radix-ui.com/primitives",
@@ -182,10 +167,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "1.3.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Аватарка з відкотом на монограму, коли фото не завантажилось.",
       "homepage": "https://radix-ui.com/primitives",
@@ -197,10 +182,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "1.4.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Галочки у формах і списках.",
       "homepage": "https://radix-ui.com/primitives",
@@ -212,10 +197,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "1.3.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Модальні вікна: діалог замовника, форма прорахунку, палітра команд.",
       "homepage": "https://radix-ui.com/primitives",
@@ -227,10 +212,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "2.2.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Випадні меню: три крапки на картках і в рядках таблиць.",
       "homepage": "https://radix-ui.com/primitives",
@@ -242,10 +227,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "2.1.19",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Підписи до полів, привʼязані до самого поля.",
       "homepage": "https://radix-ui.com/primitives",
@@ -257,10 +242,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "1.3.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Спливні картки біля елемента — як пояснення пакета на цій сторінці.",
       "homepage": "https://radix-ui.com/primitives",
@@ -272,10 +257,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "2.4.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Випадні списки вибору у формах.",
       "homepage": "https://radix-ui.com/primitives",
@@ -287,10 +272,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "1.2.2",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Лінії-роздільники між блоками.",
       "homepage": "https://radix-ui.com/primitives",
@@ -302,10 +287,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "1.5.2",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Дозволяє кнопці прикинутись посиланням, не дублюючи стилі.",
       "homepage": "https://radix-ui.com/primitives",
@@ -317,10 +302,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "1.2.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Вкладки — як «За шарами» / «За терміновістю» вгорі.",
       "homepage": "https://radix-ui.com/primitives",
@@ -332,10 +317,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "4.9.2",
       "layer": "platform",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Збирає PDF-документи — рахунки, специфікації, договори.",
       "homepage": null,
@@ -347,14 +332,14 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "2.120.0",
       "layer": "data",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Через нього CRM говорить із базою: читає прорахунки, зберігає замовників, перевіряє права.",
       "homepage": null,
-      "usedIn": 123,
+      "usedIn": 125,
       "iconUrl": "https://github.com/supabase.png?size=64"
     },
     {
@@ -362,10 +347,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "4.3.5",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Підключає Tailwind до складальника: збирає CSS під час збірки.",
       "homepage": "https://tailwindcss.com",
@@ -377,10 +362,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "5.108.6",
       "layer": "data",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Памʼятає, що вже завантажено, і не питає базу двічі. Через нього ходять майже всі запити.",
       "homepage": "https://tanstack.com/query",
@@ -392,10 +377,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "3.14.32",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Малює лише видимі рядки довгих списків. Без нього дошка з сотнями карток гальмувала б.",
       "homepage": "https://tanstack.com/virtual",
@@ -407,10 +392,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "8.0.0",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-12-07T12:34:50+00:00",
+      "bumpedAt": "2026-12-07T14:51:32+02:00",
       "bumpCommit": {
-        "sha": "6e9786d",
-        "subject": "Бічні й нижні панелі тепер справді виїжджають з краю екрана, а не з'являються на місці"
+        "sha": "2bbf05e",
+        "subject": "Панелі виїжджають з краю, пуші на web-push 4, Excel більше не залежить від чужого CDN (#14)"
       },
       "description": "Додає до тестів зрозумілі перевірки про розмітку: «видно на екрані», «поле має таке значення».",
       "homepage": null,
@@ -422,10 +407,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "16.3.3",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Дає тестам справді намалювати компонент, а не лише порахувати його логіку: без цього не перевіриш, чи закрилось вікно й чи не спитало зайвого.",
       "homepage": null,
@@ -437,10 +422,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "14.6.14",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Клікає й друкує в тестах так, як це робить людина, — з наведенням, фокусом і клавіатурою, а не одним синтетичним кліком.",
       "homepage": null,
@@ -452,10 +437,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "3.35.2",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Посилання в редакторі ТЗ.",
       "homepage": "https://tiptap.dev",
@@ -467,10 +452,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "3.35.2",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Підкреслення в редакторі ТЗ.",
       "homepage": "https://tiptap.dev",
@@ -482,10 +467,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "3.35.2",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Рушій ProseMirror, на якому побудований редактор ТЗ. У коді не викликається — його вимагають самі розширення tiptap.",
       "homepage": "https://tiptap.dev",
@@ -498,10 +483,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "3.35.2",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Редактор технічного завдання: жирний, списки, посилання.",
       "homepage": "https://tiptap.dev",
@@ -513,10 +498,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "3.35.2",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Базовий набір можливостей редактора ТЗ.",
       "homepage": "https://tiptap.dev",
@@ -528,10 +513,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "24.19.4",
       "layer": "platform",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Опис типів Node для коду, що працює на сервері.",
       "homepage": null,
@@ -548,10 +533,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "1.3.10",
       "layer": "platform",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Опис типів бібліотеки контурів шрифту.",
       "homepage": null,
@@ -563,10 +548,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "19.3.3",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Опис типів React для перевірки типів.",
       "homepage": null,
@@ -579,10 +564,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "19.3.0",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Опис типів react-dom.",
       "homepage": null,
@@ -595,10 +580,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "3.6.4",
       "layer": "platform",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Опис типів бібліотеки пуш-сповіщень.",
       "homepage": null,
@@ -610,10 +595,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "6.3.1",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Навчає складальник розуміти React.",
       "homepage": null,
@@ -625,10 +610,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "1.0.0",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "React Compiler: сам розставляє оптимізації, які раніше писали руками.",
       "homepage": null,
@@ -641,14 +626,14 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "0.7.1",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Описує варіанти вигляду компонента (розмір, тон) без каші з умов у класах.",
       "homepage": null,
-      "usedIn": 6,
+      "usedIn": 5,
       "iconUrl": "https://github.com/joe-bell.png?size=64"
     },
     {
@@ -656,10 +641,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "2.1.1",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Крихітний помічник: склеює класи, пропускаючи порожні й вимкнені.",
       "homepage": null,
@@ -671,10 +656,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "1.1.1",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Рушій палітри команд — того вікна, що відкривається на Cmd+K.",
       "homepage": null,
@@ -686,10 +671,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "4.4.0",
       "layer": "data",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Робота з датами: дедлайни, періоди, «3 дні тому».",
       "homepage": null,
@@ -701,10 +686,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "3.5.1",
       "layer": "data",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Чистить HTML від чужого коду перед показом — захист від підстановки скриптів.",
       "homepage": null,
@@ -716,10 +701,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "10.16.0",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Лишився заради однієї перевірки — боргу перед React Compiler. Ті п'ять правил oxlint поки не тягне, тож вони ганяються окремо в CI.",
       "homepage": "https://eslint.org",
@@ -732,10 +717,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "7.1.1",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Правила про React-хуки — саме він знайшов порожній Пульс. Заради нього ESLint і лишили.",
       "homepage": "https://react.dev/",
@@ -747,10 +732,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "0.8.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T17:05:05+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "ed290c7",
-        "subject": "Договір, підписаний поза CRM, тепер можна внести у Word, ODT, RTF, з фото айфона (HEIC) чи скану TIFF, а не лише PDF і фото"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Розпаковує DOCX і ODT у браузері: з договору у Word дістаємо текст, щоб CRM розпізнала номер і дату.",
       "homepage": "https://101arrowz.github.io/fflate",
@@ -762,10 +747,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "1.6.6",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T17:05:05+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "ed290c7",
-        "subject": "Договір, підписаний поза CRM, тепер можна внести у Word, ODT, RTF, з фото айфона (HEIC) чи скану TIFF, а не лише PDF і фото"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Перетворює фото з айфона (HEIC) на JPG, коли браузер сам не вміє; вантажиться лише в мить вибору такого файлу.",
       "homepage": null,
@@ -777,10 +762,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "31.0.1",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-12-07T12:34:50+00:00",
+      "bumpedAt": "2026-12-07T14:51:32+02:00",
       "bumpCommit": {
-        "sha": "6e9786d",
-        "subject": "Бічні й нижні панелі тепер справді виїжджають з краю екрана, а не з'являються на місці"
+        "sha": "2bbf05e",
+        "subject": "Панелі виїжджають з краю, пуші на web-push 4, Excel більше не залежить від чужого CDN (#14)"
       },
       "description": "Підроблений браузер для тестів, які працюють із розміткою.",
       "homepage": null,
@@ -790,13 +775,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "netlify-cli",
-      "version": "27.23.0",
+      "version": "27.23.1",
       "layer": "platform",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Інструмент Netlify: піднімає функції локально, щоб перевіряти їх до викочування.",
       "homepage": null,
@@ -808,10 +793,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "1.3.4",
       "layer": "platform",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Перетворює текст на контури, щоб кирилиця на картках Telegram малювалась без системних шрифтів.",
       "homepage": null,
@@ -823,10 +808,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "1.97.0",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Лінт: шукає підозрілі місця в коді за правилами. Написаний на Rust — увесь проєкт за 2 с замість 98,6 в ESLint.",
       "homepage": "https://oxc.rs/docs/guide/usage/linter",
@@ -838,10 +823,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "6.5.438",
       "layer": "platform",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Малює прев'ю PDF-вкладень прямо в браузері.",
       "homepage": "https://mozilla.github.io/pdf.js/",
@@ -853,14 +838,14 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "19.3.1",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Основа всього інтерфейсу: перетворює дані на те, що видно на екрані, і сам вирішує, що перемалювати.",
       "homepage": "https://react.dev/",
-      "usedIn": 450,
+      "usedIn": 449,
       "peerRequired": true,
       "iconUrl": "https://www.google.com/s2/favicons?domain=react.dev&sz=128"
     },
@@ -869,10 +854,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "10.0.2",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Календар вибору дати — той, що випадає в полях дедлайнів.",
       "homepage": "https://daypicker.dev",
@@ -884,10 +869,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "19.3.1",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Частина React, яка власне малює в браузері.",
       "homepage": "https://react.dev/",
@@ -900,10 +885,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "6.2.5",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Обрізання картинки при завантаженні аватарки чи лого.",
       "homepage": "https://ValentinH.github.io/react-easy-crop/",
@@ -915,10 +900,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "7.18.7",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Адреси сторінок: що показати на /orders/estimates і як переходити між розділами без перезавантаження.",
       "homepage": null,
@@ -930,10 +915,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "3.11.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Графіки: стовпчики й площі на сторінках аналітики.",
       "homepage": null,
@@ -945,10 +930,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "7.3.0",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Малює карту бандла: що саме займає місце. Вмикається тільки вручну.",
       "homepage": null,
@@ -960,10 +945,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "0.35.6",
       "layer": "platform",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Обробка зображень на сервері: стискає й переганяє у webp картинки каталогу.",
       "homepage": "https://sharp.pixelplumbing.com",
@@ -975,14 +960,14 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "2.0.8",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Спливні повідомлення в кутку: «Збережено», «Не вийшло».",
       "homepage": "https://sonner.emilkowal.ski/",
-      "usedIn": 113,
+      "usedIn": 115,
       "iconUrl": "https://www.google.com/s2/favicons?domain=sonner.emilkowal.ski&sz=128"
     },
     {
@@ -990,10 +975,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "3.7.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Розв'язує суперечки між класами Tailwind, коли їх складають із кількох джерел.",
       "homepage": null,
@@ -1005,10 +990,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "4.3.5",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Спосіб писати стилі короткими класами прямо в розмітці. Уся зовнішність CRM тримається на ньому.",
       "homepage": "https://tailwindcss.com",
@@ -1020,10 +1005,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "1.4.0",
       "layer": "screen",
       "dev": true,
-      "bumpedAt": "2026-12-07T12:34:50+00:00",
+      "bumpedAt": "2026-12-07T14:51:32+02:00",
       "bumpCommit": {
-        "sha": "6e9786d",
-        "subject": "Бічні й нижні панелі тепер справді виїжджають з краю екрана, а не з'являються на місці"
+        "sha": "2bbf05e",
+        "subject": "Панелі виїжджають з краю, пуші на web-push 4, Excel більше не залежить від чужого CDN (#14)"
       },
       "description": "Готові анімації для Tailwind: появи, зникнення, плавні переходи панелей і вікон.",
       "homepage": null,
@@ -1035,10 +1020,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "7.0.2",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Перевіряє типи: ловить помилки до запуску, а не в проді. Версія 7 — перевірка за 2,6 с замість 16.",
       "homepage": "https://www.typescriptlang.org/",
@@ -1050,10 +1035,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "8.4.1",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Складальник: перетворює сотні файлів коду на кілька, які розуміє браузер. Він же тримає локальний сервер для перевірок.",
       "homepage": "https://vite.dev",
@@ -1066,14 +1051,14 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "5.1.2",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Тести. Ті самі, що ганяються перед кожним пушем.",
       "homepage": "https://vitest.dev",
-      "usedIn": 325,
+      "usedIn": 327,
       "peerRequired": true,
       "iconUrl": "https://www.google.com/s2/favicons?domain=vitest.dev&sz=128"
     },
@@ -1082,10 +1067,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "4.0.0",
       "layer": "platform",
       "dev": false,
-      "bumpedAt": "2026-12-07T12:34:50+00:00",
+      "bumpedAt": "2026-12-07T14:51:32+02:00",
       "bumpCommit": {
-        "sha": "6e9786d",
-        "subject": "Бічні й нижні панелі тепер справді виїжджають з краю екрана, а не з'являються на місці"
+        "sha": "2bbf05e",
+        "subject": "Панелі виїжджають з краю, пуші на web-push 4, Excel більше не залежить від чужого CDN (#14)"
       },
       "description": "Надсилає пуш-сповіщення в браузер.",
       "homepage": null,
@@ -1097,10 +1082,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "0.20.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-12-07T14:51:32+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "2bbf05e",
+        "subject": "Панелі виїжджають з краю, пуші на web-push 4, Excel більше не залежить від чужого CDN (#14)"
       },
       "description": "Читає ексельки клієнтів прямо в браузері: з них імпортуються позиції прорахунку. Береться з офіційного CDN SheetJS, а не з npm, — у npm лишилась версія 2022 року з дірками розбору, а розбираємо ми саме чужі файли.",
       "homepage": "https://sheetjs.com/",
@@ -1112,14 +1097,14 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "4.6.7",
       "layer": "platform",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
       },
       "description": "Перевіряє, що дані, які прийшли ззовні, справді такі, як ми чекаємо: серверні функції звіряють із нею тіло запиту.",
       "homepage": "https://zod.dev",
-      "usedIn": 32,
+      "usedIn": 33,
       "iconUrl": "https://www.google.com/s2/favicons?domain=zod.dev&sz=128"
     }
   ],
@@ -1134,12 +1119,12 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     }
   ],
   "guards": [],
-  "tests": 3870,
-  "testFiles": 323,
+  "tests": 3890,
+  "testFiles": 325,
   "lintStubs": 28,
   "node": "24",
-  "netlifyFunctions": 54,
-  "sourceLines": 360514,
+  "netlifyFunctions": 55,
+  "sourceLines": 361924,
   "automation": {
     "workflows": [
       {
@@ -1153,6 +1138,12 @@ export const STACK_SNAPSHOT: StackSnapshot = {
         "name": "Схема бази після злиття",
         "cron": null,
         "trigger": "на пуш"
+      },
+      {
+        "file": "e2e-local.yml",
+        "name": "Перевірки на тестовій базі",
+        "cron": "40 3 * * *",
+        "trigger": "на PR, за розкладом 40 3 * * *"
       },
       {
         "file": "e2e.yml",

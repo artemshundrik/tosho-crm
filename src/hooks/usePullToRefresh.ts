@@ -184,5 +184,3 @@ export function usePullToRefresh({ onRefresh, enabled = true }: Options) {
     refreshing: state === "refreshing",
   };
 }
-
-export const PULL_TO_REFRESH_THRESHOLD = THRESHOLD;

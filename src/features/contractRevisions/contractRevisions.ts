@@ -7,11 +7,7 @@
 // RLS is permissive at the team level; this module enforces transitions in code.
 
 import { supabase } from "@/lib/supabaseClient";
-import {
-  CORE_CONTRACT_SECTION_IDS,
-  isContractSectionArray,
-  type ContractSection,
-} from "./contractSections";
+import { isContractSectionArray, type ContractSection } from "./contractSections";
 
 export type ContractRevisionStatus = "draft" | "pending_ceo" | "approved" | "rejected" | "sent";
 export type ContractRevisionCeoDecision = "approved" | "rejected";
@@ -82,9 +78,6 @@ const mapRow = (row: ContractRevisionRow): ContractRevision => ({
   snapshotStoragePath: row.snapshot_storage_path,
 });
 
-export const isCoreContractSectionId = (id: string): boolean =>
-  (CORE_CONTRACT_SECTION_IDS as ReadonlyArray<string>).includes(id);
-
 export const loadContractRevisions = async (
   teamId: string,
   orderId: string
@@ -96,18 +89,6 @@ export const loadContractRevisions = async (
     .eq("team_id", teamId)
     .eq("order_id", orderId)
     .order("revision_number", { ascending: false });
-  if (error) throw error;
-  return ((data as ContractRevisionRow[] | null) ?? []).map(mapRow);
-};
-
-export const loadPendingCeoRevisions = async (teamId: string): Promise<ContractRevision[]> => {
-  const { data, error } = await supabase
-    .schema("tosho")
-    .from("contract_revisions")
-    .select("*")
-    .eq("team_id", teamId)
-    .eq("status", "pending_ceo")
-    .order("submitted_for_ceo_at", { ascending: true });
   if (error) throw error;
   return ((data as ContractRevisionRow[] | null) ?? []).map(mapRow);
 };

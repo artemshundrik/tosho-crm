@@ -265,11 +265,3 @@ export const ORDER_STATUS_SECTIONS = [
     ],
   },
 ] as const;
-
-export const ORDER_TONE_CLASSES = {
-  neutral: "border-line bg-tint-subtle text-muted-foreground",
-  info: "tone-info",
-  success: "tone-success",
-  warning: "tone-warning",
-  danger: "tone-danger",
-} as const;

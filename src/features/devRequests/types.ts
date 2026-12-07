@@ -225,12 +225,6 @@ export const BOARD_COLUMNS: Array<{
  * Порядок тут = порядок кнопок перемикача після «Дошки».
  */
 export const OFF_BOARD_STATUSES = offBoardStatuses("devRequests") as readonly RequestStatus[];
-/**
- * Тип лишається явним переліком: масив вище приходить із реєстру як рядки, і
- * звузити його назад до літералів без дублювання значень не вийде. Те, що ці
- * два джерела не розійшлись, стереже тест у kanbanBoards.test.ts.
- */
-export type OffBoardStatus = "someday" | "wont_do";
 
 /**
  * ВІДКРИТА ЧЕРГА — те, що справді попереду.

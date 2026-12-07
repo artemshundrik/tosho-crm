@@ -182,9 +182,6 @@ const hasMeaningfulLegalEntity = (value: CustomerLegalEntity) =>
       value.vatRate !== "none"
   );
 
-export const ensureCustomerLegalEntities = (value: CustomerLegalEntity[]) =>
-  value.length > 0 ? value : [createEmptyCustomerLegalEntity()];
-
 export const parseCustomerLegalEntities = (row?: CustomerLegalEntitySource | null): CustomerLegalEntity[] => {
   const rawList = Array.isArray(row?.legal_entities) ? row.legal_entities : [];
   const parsedList = rawList

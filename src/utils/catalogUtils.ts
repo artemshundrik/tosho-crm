@@ -98,24 +98,6 @@ export function validateModel(model: CatalogModel): ValidationResult {
 }
 
 /**
- * Calculates the discount percentage for tiered pricing
- * @param model - The catalog model
- * @returns Discount percentage (0 if not applicable)
- */
-export function calculateDiscount(model: CatalogModel): number {
-  if (!model.priceTiers || model.priceTiers.length < 2) {
-    return 0;
-  }
-
-  const firstPrice = model.priceTiers[0].price;
-  const lastPrice = model.priceTiers[model.priceTiers.length - 1].price;
-
-  if (firstPrice === 0) return 0;
-
-  return Math.round((1 - lastPrice / firstPrice) * 100);
-}
-
-/**
  * Exports catalog data to CSV format
  * @param catalog - The full catalog to export
  */

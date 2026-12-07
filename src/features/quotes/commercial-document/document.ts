@@ -207,11 +207,6 @@ export const formatMoneyRange = (range: MoneyRange) =>
   Math.abs(range.max - range.min) < 0.005
     ? formatMoney(range.min)
     : `від ${formatMoney(range.min)} до ${formatMoney(range.max)}`;
-export const formatMoneyRangePlain = (range: MoneyRange) =>
-  Math.abs(range.max - range.min) < 0.005
-    ? formatMoneyPlain(range.min)
-    : `від ${formatMoneyPlain(range.min)} до ${formatMoneyPlain(range.max)}`;
-export const isMoneyRangeSpread = (range: MoneyRange) => Math.abs(range.max - range.min) >= 0.005;
 export const formatDateTime = (value?: string | null) => {
   if (!value) return "—";
   const date = new Date(value);

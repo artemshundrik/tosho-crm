@@ -50,8 +50,6 @@ export type QuoteRunMarkupState =
   | { kind: "rejected"; approval: QuoteMarkupApproval }
   | { kind: "approved"; approval: QuoteMarkupApproval };
 
-export type QuoteRunMarkupStateKind = QuoteRunMarkupState["kind"];
-
 /**
  * Похибка порівняння відсотків і сум.
  *

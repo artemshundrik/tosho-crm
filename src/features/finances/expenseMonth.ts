@@ -125,11 +125,6 @@ export function expenseMonthCost(
   return { uah: 0, kind: "empty", estimateUah, entriesCount: 0 };
 }
 
-/** Сума місяця по списку витрат: порожні місяці дають нуль, а не орієнтир. */
-export function sumMonthCosts(costs: MonthCost[]): number {
-  return costs.reduce((total, cost) => total + (cost.uah ?? 0), 0);
-}
-
 /** Витрата, розкладена по місяцях: один рядок = скільки вона коштувала в місяці. */
 export type MonthlyExpenseRow = { expense: FinanceExpense; monthKey: string; uah: number };
 

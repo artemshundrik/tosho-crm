@@ -230,34 +230,6 @@ export function useMarkThreadRead(threadKey: string | null) {
   });
 }
 
-/** Закріпити ТЗ угорі стрічки; попереднє закріплення знімаємо. */
-export function usePinThreadMessage(threadKey: string | null) {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: async (input: { entryId: string; pinned: boolean }) => {
-      if (!threadKey) return;
-      if (input.pinned) {
-        const { error: clearError } = await supabase
-          .schema("tosho")
-          .from("quote_comments")
-          .update({ is_pinned: false })
-          .eq("thread_key", threadKey)
-          .eq("is_pinned", true);
-        if (clearError) throw clearError;
-      }
-      const { error } = await supabase
-        .schema("tosho")
-        .from("quote_comments")
-        .update({ is_pinned: input.pinned })
-        .eq("id", input.entryId);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      if (threadKey) void client.invalidateQueries({ queryKey: threadKeys.entries(threadKey) });
-    },
-  });
-}
-
 export type ThreadReaction = { messageId: string; userId: string; emoji: string };
 
 export const reactionKeys = {

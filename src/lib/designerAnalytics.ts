@@ -685,11 +685,6 @@ export const avgSecondsPerTask = (agg: DesignerMonthAgg): number | null => {
   return Math.round(agg.trackedSeconds / agg.timerTaskCount);
 };
 
-export const estimateHitPercent = (agg: DesignerMonthAgg): number | null => {
-  if (agg.estimateEligible <= 0) return null;
-  return Math.round((agg.estimateHit / agg.estimateEligible) * 100);
-};
-
 export const revisionsPerTask = (agg: DesignerMonthAgg): number | null => {
   if (agg.timerTaskCount <= 0) return null;
   return agg.revisionsTotal / agg.timerTaskCount;

@@ -101,17 +101,6 @@ export function getEmploymentDurationDays(startDate?: string | null, now = new D
   return diffDays(start, now);
 }
 
-export function addMonthsToDateOnly(value: string, months: number) {
-  const parsed = parseDateOnly(value);
-  if (!parsed) return "";
-  const result = new Date(parsed);
-  result.setMonth(result.getMonth() + months);
-  const year = result.getFullYear();
-  const month = String(result.getMonth() + 1).padStart(2, "0");
-  const day = String(result.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
 export type BirthdayInsight = {
   dateLabel: string;
   daysUntil: number;
@@ -276,17 +265,6 @@ export function employmentStatusTone(status: EmploymentStatus): Tone {
   if (status === "inactive") return "neutral";
   if (status === "probation") return "warning";
   return "success";
-}
-
-export function isProbationReviewDue(
-  employmentStatus?: string | null,
-  probationEndDate?: string | null,
-  now = new Date()
-) {
-  if (normalizeEmploymentStatus(employmentStatus, probationEndDate) !== "probation") return false;
-  const end = parseDateOnly(probationEndDate);
-  if (!end) return false;
-  return startOfLocalDay(end).getTime() <= startOfLocalDay(now).getTime();
 }
 
 export function getProbationSummary(

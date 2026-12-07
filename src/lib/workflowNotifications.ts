@@ -1021,55 +1021,6 @@ async function resolveAbsenceApproverUserIds(workspaceId: string): Promise<strin
     .filter((value): value is string => !!value);
 }
 
-/** Нова заявка чекає на рішення — летить owner і CEO, окрім самого заявника. */
-export async function notifyAbsenceRequestSubmitted(params: {
-  workspaceId: string;
-  requesterUserId: string;
-  requesterName: string;
-  kindLabel: string;
-  rangeLabel: string;
-  businessDays: number;
-  comment?: string | null;
-}) {
-  const recipients = new Set(await resolveAbsenceApproverUserIds(params.workspaceId));
-  recipients.delete(params.requesterUserId);
-  if (recipients.size === 0) return;
-
-  await notifyUsers({
-    userIds: Array.from(recipients),
-    title: `Заявка: ${params.kindLabel.toLowerCase()} — ${params.requesterName}`,
-    body: `${params.rangeLabel} · ${params.businessDays} роб. дн.${params.comment ? ` — «${params.comment}»` : ""}`,
-    href: "/team",
-    type: "info",
-    category: "team_absences",
-  });
-}
-
-/**
- * Лікарняний погодження не потребує, але команда має знати одразу —
- * інакше про відсутність людини дізнаються з порожнього стільця.
- */
-export async function notifyAbsenceRecorded(params: {
-  workspaceId: string;
-  userId: string;
-  userName: string;
-  kindLabel: string;
-  rangeLabel: string;
-}) {
-  const recipients = new Set(await resolveAbsenceApproverUserIds(params.workspaceId));
-  recipients.delete(params.userId);
-  if (recipients.size === 0) return;
-
-  await notifyUsers({
-    userIds: Array.from(recipients),
-    title: `${params.kindLabel}: ${params.userName}`,
-    body: `${params.rangeLabel} — зафіксовано без погодження.`,
-    href: "/team",
-    type: "warning",
-    category: "team_absences",
-  });
-}
-
 /** Заявку відкликано самим заявником — щоб approver не тримав її в голові. */
 export async function notifyAbsenceRequestCancelled(params: {
   workspaceId: string;

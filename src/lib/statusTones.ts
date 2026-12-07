@@ -85,31 +85,6 @@ export const toneDotClass: Record<Tone, string> = {
   teal: "tone-dot-teal",
 };
 
-/** Квадратик під іконку: нейтральне тло + кольорові межа й іконка. */
-export const toneIconBoxClass: Record<Tone, string> = {
-  neutral: "tone-icon-box-neutral",
-  info: "tone-icon-box-info",
-  accent: "tone-icon-box-accent",
-  success: "tone-icon-box-success",
-  warning: "tone-icon-box-warning",
-  danger: "tone-icon-box-danger",
-  festive: "tone-icon-box-festive",
-  teal: "tone-icon-box-teal",
-};
-
-/** Лівий кант 3px — колір «на ручці» для широких рядів. */
-export const toneFlagClass: Record<Tone, string> = {
-  festive: "",
-  neutral: "",
-  info: "flag-info",
-  accent: "",
-  success: "flag-success",
-  warning: "flag-warning",
-  danger: "flag-danger",
-  // Канта немає: бірюзовий живе на мітках, а не на широких рядах.
-  teal: "",
-};
-
 /**
  * Прорахунки. Ключі — і канонічні статуси, і легасі-аліаси з БД
  * (draft/in_progress/sent/rejected/completed), які досі приходять у даних.
@@ -158,9 +133,6 @@ const resolve = (map: Record<string, Tone>, status: string | null | undefined): 
   return map[key] ?? "neutral";
 };
 
-export const quoteStatusTone = (status: string | null | undefined): Tone =>
-  resolve(QUOTE_STATUS_TONE, status);
-
 export const designStatusTone = (status: string | null | undefined): Tone =>
   resolve(DESIGN_STATUS_TONE, status);
 
@@ -177,7 +149,6 @@ const buildClassMap = (
 export const quoteStatusBadgeClass = buildClassMap(QUOTE_STATUS_TONE, toneBadgeClass);
 export const quoteStatusTextClass = buildClassMap(QUOTE_STATUS_TONE, toneTextClass);
 export const quoteStatusDotClass = buildClassMap(QUOTE_STATUS_TONE, toneDotClass);
-export const designStatusBadgeClass = buildClassMap(DESIGN_STATUS_TONE, toneBadgeClass);
 export const designStatusDotClass = buildClassMap(DESIGN_STATUS_TONE, toneDotClass);
 
 /**
