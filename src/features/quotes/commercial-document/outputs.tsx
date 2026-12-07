@@ -14,6 +14,7 @@
 import { BRAND_FONT_FAMILY } from "@/lib/brandFonts";
 
 import {
+  assertOfferReady,
   buildCommercialSheetRows,
   COMMERCIAL_SHEET_COLUMNS,
   getCommercialDocFilename,
@@ -87,6 +88,7 @@ export const printCommercialHtml = (html: string) => {
  * ховається під сусідньою клітинкою, а документ відкривається зіпсованим.
  */
 export const downloadCommercialWorkbook = async (doc: CommercialDocument) => {
+  assertOfferReady(doc);
   const XLSX = await import("xlsx");
   const rows = buildCommercialSheetRows(doc);
   const sheet = XLSX.utils.aoa_to_sheet(rows.map((row) => row.map((cell) => cell ?? "")));
@@ -198,6 +200,7 @@ const resolvePdfImages = async (doc: CommercialDocument) => {
  * потрібен він рівно в момент натискання.
  */
 export const downloadCommercialPdf = async (doc: CommercialDocument) => {
+  assertOfferReady(doc);
   const [{ pdf }, { OfferDocument }, { ensurePdfFonts, OFFER_PDF_FONT_FAMILY, OFFER_PDF_FALLBACK_FONT_FAMILY }] =
     await Promise.all([import("@react-pdf/renderer"), import("./pdf/OfferDocument"), import("@/lib/pdfFonts")]);
   ensurePdfFonts();

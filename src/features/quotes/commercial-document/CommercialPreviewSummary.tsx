@@ -31,6 +31,18 @@ export function CommercialPreviewSummary({ doc }: { doc: CommercialDocument }) {
 
   return (
     <div className="space-y-1 border-t border-line-subtle pt-3">
+      {/* Продавець і чому КП не віддається — ДО кнопок PDF/Excel/друк, щоб
+          відмова не була сюрпризом (власник, 07.12.2026). */}
+      {doc.sellerIssue ? (
+        <p className="mb-2 rounded-lg border border-danger-soft-border bg-danger-soft px-3 py-2 text-xs text-danger-foreground">
+          {doc.sellerIssue}
+        </p>
+      ) : doc.seller ? (
+        <p className="pb-2 text-xs text-muted-foreground">
+          Продавець: <span className="font-medium text-foreground">{doc.seller.name}</span>
+          {doc.seller.details ? ` · ${doc.seller.details}` : ""}
+        </p>
+      ) : null}
       {hasRunChoice ? (
         <p className="pb-2 text-2xs text-muted-foreground">{RUN_CHOICE_NOTE}</p>
       ) : null}
