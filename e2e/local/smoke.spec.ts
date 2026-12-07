@@ -37,9 +37,11 @@ test.describe("Прорахунки", () => {
     await openMenu(dialog.getByRole("button", { name: /Замовник \/ Лід/ }), school);
     await pick(school, "IT-школа");
 
-    // Позиція з каталогу: поле підказує з бази, Enter бере лише справжню підказку.
-    await dialog.getByLabel("Товар: посилання або назва").fill("Футболка");
-    await pick(page.getByRole("option", { name: /Футболка базова 160 г/ }).first(), "Футболка з каталогу");
+    // Позиція «як нова»: каталог у списку підказок згорнутий за постачальниками,
+    // а пулу постачальників у тестовій базі немає. Нова позиція — те, що
+    // менеджер робить, коли товару в базі немає, і шлях до «Створити» той самий.
+    await dialog.getByLabel("Товар: посилання або назва").fill("Футболка з логотипом");
+    await pick(page.getByRole("option", { name: /як нову позицію/ }).first(), "нова позиція");
     const quantity = dialog.getByLabel("Кількість тиражу").first();
     if (!(await quantity.inputValue())) await quantity.fill("50");
     await shot(page, "11-quote-dialog-filled");
@@ -50,7 +52,7 @@ test.describe("Прорахунки", () => {
     await waitForBody(page);
     await expect(page.getByText("IT-школа «Код»").first()).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText(QUOTE_NUMBER).first()).toBeVisible();
-    await expect(page.getByText("Футболка базова 160 г").first()).toBeVisible();
+    await expect(page.getByText("Футболка з логотипом").first()).toBeVisible();
     await shot(page, "12-quote-created");
   });
 });
