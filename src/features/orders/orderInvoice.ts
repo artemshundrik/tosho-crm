@@ -1,5 +1,4 @@
 import type { DerivedOrderRecord } from "./orderRecords";
-import { isCashlessPaymentMethod } from "./paymentRules";
 
 /**
  * Рахунок через бухгалтерію (REQ-322#p10, СЕО 14.10.2026).
@@ -57,10 +56,6 @@ export const parseMoneyInput = (value: string): number | null => {
   const parsed = Number(normalized);
   return Number.isFinite(parsed) ? parsed : null;
 };
-
-/** Рахунок потрібен лише на безготівці. */
-export const needsOrderInvoice = (record: Pick<DerivedOrderRecord, "paymentMethodId" | "paymentRail">) =>
-  isCashlessPaymentMethod(record.paymentMethodId, record.paymentRail);
 
 export type IndivisiblePrice = { name: string; price: number; down: number; up: number };
 

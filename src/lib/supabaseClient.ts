@@ -192,12 +192,6 @@ export const db: AnyPostgrestClient = new Proxy({} as AnyPostgrestClient, {
   },
 }) as AnyPostgrestClient;
 
-export async function supabaseHealthCheck() {
-  // `db` is the tosho-schema client; its schema generic isn't bound here, so `.from()`
-  // types the relation as `never` — cast the table name (runtime unchanged).
-  return db.from("_healthcheck" as never).select("*").limit(1);
-}
-
 export function isRealtimeDisabledForSession(): boolean {
   if (typeof window === "undefined") return false;
   try {

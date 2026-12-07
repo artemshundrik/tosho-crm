@@ -79,21 +79,3 @@ export function useKeyboardShortcuts({ shortcuts, enabled = true }: UseKeyboardS
 export function isMac(): boolean {
   return typeof navigator !== "undefined" && navigator.platform.toUpperCase().indexOf("MAC") >= 0;
 }
-
-/**
- * Format keyboard shortcut for display
- */
-export function formatShortcut(shortcut: KeyboardShortcut): string {
-  const parts: string[] = [];
-  const cmdKey = isMac() ? "⌘" : "Ctrl";
-
-  if (shortcut.metaKey || shortcut.ctrlKey) {
-    parts.push(cmdKey);
-  }
-  if (shortcut.shiftKey) {
-    parts.push("⇧");
-  }
-  parts.push(shortcut.key.toUpperCase());
-
-  return parts.join(" + ");
-}

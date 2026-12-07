@@ -11,20 +11,6 @@ export function PageCanvas({ className, children, ...props }: PageCanvasProps) {
   );
 }
 
-type PageCanvasHeaderProps = PropsWithChildren<
-  HTMLAttributes<HTMLDivElement> & {
-    sticky?: boolean;
-  }
->;
-
-export function PageCanvasHeader({ className, children, sticky = false, ...props }: PageCanvasHeaderProps) {
-  return (
-    <div className={cn(sticky ? "page-canvas-header" : "page-canvas-body", className)} {...props}>
-      {children}
-    </div>
-  );
-}
-
 type PageCanvasBodyProps = PropsWithChildren<HTMLAttributes<HTMLDivElement>>;
 
 export function PageCanvasBody({ className, children, ...props }: PageCanvasBodyProps) {

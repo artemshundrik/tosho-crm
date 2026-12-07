@@ -22,7 +22,6 @@ import { normalizeQuoteRunModelPriceVat } from "@/lib/quoteRuns";
 import { searchQuoteParties } from "@/features/quotes/quoteParties";
 import { canOpenQuoteDetails } from "@/lib/permissions";
 import { logActivity } from "@/lib/activityLogger";
-import { logDesignTaskActivity, notifyUsers } from "@/lib/designTaskActivity";
 import { getNextDesignTaskNumber } from "@/lib/designTaskNumber";
 
 import type { QuoteRunChange } from "./quoteRunChanges";
@@ -31,13 +30,7 @@ import {
   loadOrderCreationDraft,
 } from "@/features/orders/orderRecords";
 import { findOrderByQuoteItems } from "@/features/orders/orderQuoteLinks";
-import {
-  getSignedAttachmentUrl,
-  removeAttachmentWithVariants,
-  uploadAttachmentWithVariants,
-} from "@/lib/attachmentPreview";
-import { getCurrentUser, getCurrentUserId } from "@/lib/currentUser";
-import { buildUserNameFromMetadata, formatUserShortName } from "@/lib/userName";
+import { removeAttachmentWithVariants, uploadAttachmentWithVariants } from "@/lib/attachmentPreview";
 import { resolveWorkspaceId } from "@/lib/workspace";
 import type { ActivityRow } from "@/lib/activity";
 
@@ -212,143 +205,6 @@ export async function fetchManagerRate(
     return { ok: true, data: data?.manager_rate };
   } catch (error: unknown) {
     return { ok: false, message: getErrorMessage(error, "Не вдалося завантажити ставку менеджера.") };
-  }
-}
-
-/**
- * Підписи для згадок (@) — коли в списку сидять «Користувач» без імені.
- *
- * Два шляхи, як і було: спершу повний список профілів робочого простору через
- * Netlify-функцію, а якщо вона недоступна — точковий запит лише по тих, у кого
- * підпис узагальнений.
- *
- * `data: null` означає «нічого не міняти» — саме так поводився ранній вихід
- * у сторінці, коли міняти не було кого. Порожній обʼєкт — це вже «замінити на
- * порожньо», і плутати їх не можна.
- */
-export async function fetchMentionLabelOverrides(
-  genericMemberIds: string[]
-): Promise<QueryResult<Record<string, string> | null>> {
-  try {
-    const { data: sessionData } = await supabase.auth.getSession();
-    const accessToken = sessionData.session?.access_token;
-    if (accessToken) {
-      const response = await fetch("/.netlify/functions/create-workspace-invite", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${accessToken}`,
-        },
-        body: JSON.stringify({ mode: "list_workspace_member_profiles" }),
-      });
-
-      if (response.ok) {
-        const payload = (await response.json().catch(() => null)) as
-          | {
-              profilesByUserId?: Record<
-                string,
-                { firstName?: string; lastName?: string; fullName?: string }
-              >;
-            }
-          | null;
-
-        const nextOverrides: Record<string, string> = {};
-        for (const [memberId, profile] of Object.entries(payload?.profilesByUserId ?? {})) {
-          const label = formatUserShortName({
-            firstName: profile.firstName ?? null,
-            lastName: profile.lastName ?? null,
-            fullName: profile.fullName ?? null,
-            fallback: "",
-          });
-          if (label) nextOverrides[memberId] = label;
-        }
-        return { ok: true, data: nextOverrides };
-      }
-    }
-
-    if (genericMemberIds.length === 0) return { ok: true, data: null };
-
-    const [profilesResult, currentUser] = await Promise.all([
-      supabase
-        .from("team_member_profiles" as never)
-        .select("user_id,first_name,last_name,full_name")
-        .in("user_id", genericMemberIds),
-      getCurrentUser(),
-    ]);
-
-    const nextOverrides: Record<string, string> = {};
-    const profileRows =
-      (profilesResult.data as Array<{
-        user_id?: string | null;
-        first_name?: string | null;
-        last_name?: string | null;
-        full_name?: string | null;
-      }> | null) ?? [];
-
-    for (const row of profileRows) {
-      const userId = row.user_id?.trim();
-      if (!userId) continue;
-      const label = formatUserShortName({
-        firstName: row.first_name ?? null,
-        lastName: row.last_name ?? null,
-        fullName: row.full_name ?? null,
-        fallback: "",
-      });
-      if (label) nextOverrides[userId] = label;
-    }
-
-    if (currentUser?.id && genericMemberIds.includes(currentUser.id)) {
-      const currentUserName = buildUserNameFromMetadata(
-        currentUser.user_metadata as Record<string, unknown> | undefined,
-        currentUser.email
-      ).displayName;
-      if (currentUserName) nextOverrides[currentUser.id] = currentUserName;
-    }
-
-    return { ok: true, data: nextOverrides };
-  } catch (error: unknown) {
-    return { ok: false, message: getErrorMessage(error, "Не вдалося завантажити підписи згадок.") };
-  }
-}
-
-/**
- * Сповістити про зміну виконавця дизайн-задачі — по змозі.
- *
- * Помилку ковтаємо свідомо: призначення вже в базі, і відкочувати його через
- * недоставлений пуш не можна. Живе тут, а не в сторінці, бо `&&` усередині
- * try/catch React Compiler не вміє — і через один цей блок пропускав усю
- * картку прорахунку (REQ-109).
- */
-export async function notifyDesignTaskAssignmentChange(input: {
-  designTaskId: string;
-  quoteLabel: string;
-  actorName: string;
-  actorUserId: string | null;
-  previousAssignee: string | null;
-  nextAssigneeUserId: string | null;
-}): Promise<void> {
-  const { designTaskId, quoteLabel, actorName, actorUserId, previousAssignee, nextAssigneeUserId } = input;
-  try {
-    if (nextAssigneeUserId && nextAssigneeUserId !== actorUserId) {
-      await notifyUsers({
-        userIds: [nextAssigneeUserId],
-        title: "Вас призначено на дизайн-задачу",
-        body: `${actorName} призначив(ла) вас на задачу по прорахунку ${quoteLabel}.`,
-        href: `/design/${designTaskId}`,
-        type: "info",
-      });
-    }
-    if (previousAssignee && previousAssignee !== actorUserId && previousAssignee !== nextAssigneeUserId) {
-      await notifyUsers({
-        userIds: [previousAssignee],
-        title: "Вас знято з дизайн-задачі",
-        body: `${actorName} зняв(ла) вас із задачі по прорахунку ${quoteLabel}.`,
-        href: `/design/${designTaskId}`,
-        type: "warning",
-      });
-    }
-  } catch (error) {
-    console.warn("Failed to notify design task assignment change", error);
   }
 }
 
@@ -765,71 +621,6 @@ export async function fetchQuoteItemsWithCatalog(
     };
   } catch (error: unknown) {
     return { ok: false, message: getErrorMessage(error, "Не вдалося завантажити позиції.") };
-  }
-}
-
-export type InsertedCommentRow = {
-  id: string;
-  body: string;
-  created_at: string;
-  created_by: string | null;
-};
-
-/**
- * Додати коментар до прорахунку.
- *
- * Якщо RLS не пускає писати напряму, той самий коментар іде через
- * Netlify-функцію під службовим ключем. Вона ж уміє розіслати згадки, і тоді
- * повертає mentionsHandledViaServer: true — щоб сторінка не слала їх удруге.
- */
-export async function createQuoteComment(input: {
-  quoteId: string;
-  teamId: string;
-  body: string;
-  userId: string;
-  threadKey: string;
-  mentionedUserIds: string[];
-  hasMentionsInBody: boolean;
-}): Promise<QueryResult<{ comment: InsertedCommentRow; mentionsHandledViaServer: boolean }>> {
-  try {
-    const { data, error } = await supabase
-      .schema("tosho")
-      .from("quote_comments")
-      .insert({
-        team_id: input.teamId,
-        quote_id: input.quoteId,
-        thread_key: input.threadKey,
-        body: input.body,
-        created_by: input.userId,
-      })
-      .select("id,body,created_at,created_by")
-      .single();
-
-    if (error) {
-      if (!shouldUseCommentsFallback(error.message)) throw error;
-      const fallback = await invokeQuoteCommentsFunction({
-        mode: "add",
-        quoteId: input.quoteId,
-        body: input.body,
-        mentionedUserIds: input.mentionedUserIds,
-      });
-      const comment = (fallback?.comment ?? null) as InsertedCommentRow | null;
-      if (!comment) throw new Error("Коментар не збережено.");
-      return {
-        ok: true,
-        data: {
-          comment,
-          mentionsHandledViaServer: input.hasMentionsInBody ? !fallback?.mentionError : false,
-        },
-      };
-    }
-
-    return {
-      ok: true,
-      data: { comment: data as InsertedCommentRow, mentionsHandledViaServer: false },
-    };
-  } catch (error: unknown) {
-    return { ok: false, message: getErrorMessage(error, "Не вдалося додати коментар.") };
   }
 }
 
@@ -1571,85 +1362,6 @@ export async function logQuoteRunChanges(params: {
     if (!logged.ok) return logged;
   }
   return { ok: true, data: null };
-}
-
-export async function logDesignTaskEvent(
-  params: Parameters<typeof logDesignTaskActivity>[0],
-  fallbackMessage: string
-): Promise<QueryResult<null>> {
-  try {
-    await logDesignTaskActivity(params);
-    return { ok: true, data: null };
-  } catch (error: unknown) {
-    return { ok: false, message: getErrorMessage(error, fallbackMessage) };
-  }
-}
-
-/**
- * Завантажити візуал позиції: у сховище, потім рядок вкладення.
- *
- * Перевірка членства в команді тут не зайва: RLS пустила б запис і без неї,
- * але повідомлення «ви не член команди цього прорахунку» зрозуміліше за
- * мовчазну відмову.
- */
-export async function uploadQuoteItemVisual(input: {
-  teamId: string;
-  quoteId: string;
-  file: File;
-  bucket: string;
-}): Promise<
-  QueryResult<{
-    url: string;
-    row: { id: string; file_name: string | null; file_size: number | null; created_at: string | null } | null;
-  }>
-> {
-  try {
-    const uploadedBy = await getCurrentUserId();
-    if (!uploadedBy) throw new Error("User not authenticated");
-
-    const { data: membership, error: membershipError } = await supabase
-      .from("team_members")
-      .select("team_id, role")
-      .eq("user_id", uploadedBy)
-      .eq("team_id", input.teamId)
-      .maybeSingle();
-    if (membershipError) throw membershipError;
-    if (!membership) throw new Error("Користувач не є членом команди для цього прорахунку.");
-
-    const safeName = input.file.name.replace(/[^\w.-]+/g, "_");
-    const storagePathCandidate = `teams/${input.teamId}/quote-items/${input.quoteId}/${Date.now()}-${safeName}`;
-
-    const uploadResult = await uploadAttachmentWithVariants({
-      bucket: input.bucket,
-      storagePath: storagePathCandidate,
-      file: input.file,
-      cacheControl: "31536000, immutable",
-    });
-
-    const url = await getSignedAttachmentUrl(input.bucket, uploadResult.storagePath, "original", 60 * 60 * 24 * 7);
-    if (!url) throw new Error("Не вдалося підготувати доступ до файлу");
-
-    const { data: attachmentRow, error: attachError } = await supabase
-      .schema("tosho")
-      .from("quote_attachments")
-      .insert({
-        team_id: input.teamId,
-        quote_id: input.quoteId,
-        file_name: input.file.name,
-        mime_type: uploadResult.contentType || input.file.type || null,
-        file_size: uploadResult.size || input.file.size,
-        storage_bucket: input.bucket,
-        storage_path: uploadResult.storagePath,
-        uploaded_by: uploadedBy,
-      })
-      .select("id,file_name,file_size,created_at")
-      .single();
-    if (attachError) throw attachError;
-
-    return { ok: true, data: { url, row: attachmentRow ?? null } };
-  } catch (error: unknown) {
-    return { ok: false, message: getErrorMessage(error, "Не вдалося завантажити файл") };
-  }
 }
 
 /** Наступний номер дизайн-задачі. Окремо, бо теж уміє впасти на запиті до бази. */

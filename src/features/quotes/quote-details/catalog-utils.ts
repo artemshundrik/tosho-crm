@@ -109,36 +109,3 @@ export function getPrintPositionLabel(
   const kind = type?.kinds.find((item) => item.id === kindId);
   return kind?.printPositions.find((pos) => pos.id === positionId)?.label;
 }
-
-export function getModelPrice(
-  catalog: CatalogType[],
-  typeId?: string,
-  kindId?: string,
-  modelId?: string,
-  qty?: number
-) {
-  const type = catalog.find((item) => item.id === typeId);
-  const kind = type?.kinds.find((item) => item.id === kindId);
-  const model = kind?.models.find((item) => item.id === modelId);
-  if (!model) return 0;
-  const tiers = model.priceTiers ?? [];
-  if (tiers.length > 0 && qty !== undefined) {
-    const match = tiers.find((tier) => {
-      const max = tier.max ?? Number.POSITIVE_INFINITY;
-      return qty >= tier.min && qty <= max;
-    });
-    if (match) return match.price;
-  }
-  return model.price ?? 0;
-}
-
-export function getMethodPrice(
-  catalog: CatalogType[],
-  typeId?: string,
-  kindId?: string,
-  methodId?: string
-) {
-  const type = catalog.find((item) => item.id === typeId);
-  const kind = type?.kinds.find((item) => item.id === kindId);
-  return kind?.methods.find((method) => method.id === methodId)?.price ?? 0;
-}

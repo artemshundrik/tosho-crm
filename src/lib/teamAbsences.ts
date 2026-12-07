@@ -231,25 +231,6 @@ export async function listTeamAbsencesInRange(params: {
   return ((data ?? []) as TeamAbsenceRow[]).map(mapAbsenceRow);
 }
 
-/** Межі місяця як [from, to) у форматі YYYY-MM-DD. */
-export function monthRangeKeys(year: number, month: number /* 1-based */) {
-  const from = `${year}-${String(month).padStart(2, "0")}-01`;
-  const next = month === 12 ? { y: year + 1, m: 1 } : { y: year, m: month + 1 };
-  const to = `${next.y}-${String(next.m).padStart(2, "0")}-01`;
-  return { from, to };
-}
-
-/** Зручна обгортка «місяць» над listTeamAbsencesInRange. */
-export async function listTeamAbsencesForMonth(
-  workspaceId: string,
-  year: number,
-  month: number, // 1-based
-  statuses?: TeamAbsenceStatus[]
-): Promise<TeamAbsence[]> {
-  const { from, to } = monthRangeKeys(year, month);
-  return listTeamAbsencesInRange({ workspaceId, from, to, statuses });
-}
-
 /**
  * Черга погоджень — УСІ непогоджені заявки воркспейсу, без обмеження роком.
  *

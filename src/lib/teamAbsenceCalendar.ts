@@ -95,11 +95,6 @@ export function countBusinessDaysInYear(
   return countBusinessDays(start, end, exceptions);
 }
 
-/** Календарна тривалість діапазону в днях (для підписів «5 днів поспіль»). */
-export function countCalendarDays(range: DateRangeLike): number {
-  return eachDateKey(range.startDate, range.endDate).length;
-}
-
 /**
  * День, що списує ВІДПУСТКУ: будь-який календарний, окрім явно позначеного
  * неробочим (свято). Звичайний вихідний виняток не має — і тому рахується.

@@ -1,6 +1,5 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { AvatarBase } from "@/components/app/avatar-kit";
 import { Loader2 } from "@/components/icons/appIcons";
 import { TableCell, TableHead, TableRow } from "@/components/ui/table";
 
@@ -35,69 +34,6 @@ export function TableTextHeaderCell(props: TableTextHeaderCellProps) {
   return <TableHeaderCell align="left" {...props} />;
 }
 
-type TableCenterHeaderCellProps = Omit<TableHeaderCellProps, "align">;
-
-export function TableCenterHeaderCell(props: TableCenterHeaderCellProps) {
-  return <TableHeaderCell align="center" {...props} />;
-}
-
-type TableNumberHeaderCellProps = Omit<TableHeaderCellProps, "align" | "widthClass"> & {
-  widthClass?: string;
-};
-
-export function TableNumberHeaderCell({
-  widthClass = "w-12",
-  ...props
-}: TableNumberHeaderCellProps) {
-  return <TableHeaderCell align="center" widthClass={widthClass} {...props} />;
-}
-
-type TableNumberCellProps = React.TdHTMLAttributes<HTMLTableCellElement> & {
-  align?: "left" | "center" | "right";
-};
-
-export function TableNumberCell({ align = "center", className, ...props }: TableNumberCellProps) {
-  return (
-    <TableCell
-      className={cn(
-        "font-medium text-muted-foreground",
-        align === "center" && "text-center",
-        align === "right" && "text-right",
-        className
-      )}
-      {...props}
-    />
-  );
-}
-
-type TableCenterCellProps = React.TdHTMLAttributes<HTMLTableCellElement>;
-
-export function TableCenterCell({ className, children, ...props }: TableCenterCellProps) {
-  return (
-    <TableCell className={cn("text-center", className)} {...props}>
-      <div className="flex w-full items-center justify-center">{children}</div>
-    </TableCell>
-  );
-}
-
-type TableNumericCellProps = React.TdHTMLAttributes<HTMLTableCellElement> & {
-  align?: "left" | "center" | "right";
-};
-
-export function TableNumericCell({ align = "center", className, ...props }: TableNumericCellProps) {
-  return (
-    <TableCell
-      className={cn(
-        "tabular-nums",
-        align === "center" && "text-center",
-        align === "right" && "text-right",
-        className
-      )}
-      {...props}
-    />
-  );
-}
-
 type TableActionCellProps = React.TdHTMLAttributes<HTMLTableCellElement>;
 
 export function TableActionCell({ className, children, ...props }: TableActionCellProps) {
@@ -123,32 +59,6 @@ export function TableActionHeaderCell({
       widthClass={widthClass}
       className={cn("pr-6", className)}
       {...props}
-    />
-  );
-}
-
-type TableAvatarCellProps = {
-  src?: string | null;
-  fallback: string;
-  size?: number;
-  variant?: "xs" | "sm" | "lg";
-  className?: string;
-};
-
-export function TableAvatarCell({
-  src,
-  fallback,
-  size,
-  variant = "xs",
-  className,
-}: TableAvatarCellProps) {
-  return (
-    <AvatarBase
-      src={src}
-      fallback={fallback}
-      variant={variant}
-      size={size}
-      className={className}
     />
   );
 }

@@ -151,7 +151,3 @@ export async function loadPartyHoverInfo(kind: PartyKind, id: string): Promise<P
   inFlight.set(key, promise);
   return promise;
 }
-
-export function getCachedPartyHoverInfo(kind: PartyKind, id: string) {
-  return cache.get(cacheKey(kind, id)) ?? null;
-}

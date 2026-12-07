@@ -58,9 +58,6 @@ export const SUBSCRIPTION_BRANDS: SubscriptionBrand[] = [
   { key: "winehunters", label: "Вайн Хантерс", domain: "winehunters.com.ua", currency: "UAH", match: ["вайн хантерс", "вайнхантерс", "wine hunters", "winehunters"], group: "shop" },
 ];
 
-/** Магазини-джерела для підказок у записі журналу («звідки»). */
-export const SHOP_BRANDS = SUBSCRIPTION_BRANDS.filter((brand) => brand.group === "shop");
-
 const BRAND_BY_KEY = new Map(SUBSCRIPTION_BRANDS.map((brand) => [brand.key, brand]));
 
 export const getSubscriptionBrand = (key?: string | null): SubscriptionBrand | null =>

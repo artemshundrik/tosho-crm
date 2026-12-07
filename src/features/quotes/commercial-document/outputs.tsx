@@ -16,7 +16,6 @@ import { BRAND_FONT_FAMILY } from "@/lib/brandFonts";
 import {
   assertOfferReady,
   buildCommercialSheetRows,
-  COMMERCIAL_SHEET_COLUMNS,
   getCommercialDocFilename,
   OFFER_LOCKUP_URL,
   OFFER_LOGO_URL,
@@ -115,9 +114,6 @@ export const downloadCommercialWorkbook = async (doc: CommercialDocument) => {
     })
   );
 };
-
-/** Скільки колонок має таблиця — щоб ширини не розійшлись із заголовком. */
-export const COMMERCIAL_SHEET_COLUMN_COUNT = COMMERCIAL_SHEET_COLUMNS.length;
 
 /**
  * Картинки для PDF тягнемо ЗАЗДАЛЕГІДЬ і ПЕРЕМАЛЬОВУЄМО в PNG.

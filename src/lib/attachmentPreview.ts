@@ -132,14 +132,6 @@ export function getAttachmentVariantCandidatePaths(storagePath: string, variant:
   return [`${basename}__${variant}.webp`, `${basename}__${variant}.png`];
 }
 
-export function getAttachmentVariantCacheKey(
-  bucket: string,
-  storagePath: string,
-  variant: AttachmentPreviewVariant
-) {
-  return `${bucket}:${getAttachmentVariantPath(storagePath, variant)}`;
-}
-
 export function getFileExtensionFromStoragePath(storagePath: string) {
   return storagePath.split(".").pop()?.toLowerCase() ?? "";
 }

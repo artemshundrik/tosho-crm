@@ -401,11 +401,6 @@ export type FinancePayoutMeta = {
   note: string | null;
 };
 
-export const PAYOUT_STATUS_LABELS: Record<PayoutStatus, string> = {
-  pending: "До виплати",
-  paid: "Виплачено",
-};
-
 // --- Taxes (Податки) --------------------------------------------------------
 
 export type TaxType = "vat" | "single_tax" | "esv" | "military";

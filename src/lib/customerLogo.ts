@@ -29,16 +29,6 @@ export function normalizeCustomerLogoUrl(value?: string | null) {
   return normalized;
 }
 
-export function shouldFallbackToOriginalCustomerLogoUrl(error: unknown) {
-  const message =
-    error instanceof Error
-      ? error.message
-      : typeof error === "object" && error && "message" in error && typeof (error as { message?: unknown }).message === "string"
-        ? ((error as { message?: string }).message ?? "")
-        : "";
-  return /\((403|429)\)/.test(message);
-}
-
 export function getCustomerLogoImportErrorMessage(error: unknown, entityLabel = "логотип") {
   const message =
     error instanceof Error

@@ -57,8 +57,6 @@ export function useDesignerStatusLoad(teamId: string | null | undefined, enabled
   return { byId: loadById, scale };
 }
 
-export type DesignerStatusLoadState = ReturnType<typeof useDesignerStatusLoad>;
-
 /** Найбільша кількість активних задач серед людей у списку — масштаб смуги. */
 export const getDesignerStatusScale = (
   loadById: ReadonlyMap<string, DesignerStatusCounts>,

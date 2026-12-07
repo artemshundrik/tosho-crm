@@ -836,21 +836,6 @@ export async function listLeadsBySearch(teamId: string, search: string) {
     .map((entry) => entry.row);
 }
 
-export async function getLeadById(teamId: string, leadId: string) {
-  const { data, error } = await supabase
-    .schema("tosho")
-    .from("leads")
-    .select(
-      "id,team_id,company_name,legal_name,logo_url,first_name,last_name,email,phone_numbers,telegram,source,website,manager,iban,signatory_name,signatory_position,reminder_at,reminder_comment,event_name,event_at,event_comment,notes"
-    )
-    .eq("team_id", teamId)
-    .eq("id", leadId)
-    .maybeSingle();
-
-  handleError(error);
-  return (data as LeadRow | null) ?? null;
-}
-
 export async function createQuote(params: {
   teamId: string;
   customerId?: string | null;

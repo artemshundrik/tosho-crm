@@ -131,16 +131,6 @@ export type QuoteItemMetadata = {
   } | null;
 };
 
-export type PrintPackageDetailField = {
-  label: string;
-  value: string;
-};
-
-export type PrintProductDetailSection = {
-  title: string;
-  fields: PrintPackageDetailField[];
-};
-
 const YES_NO_LABEL = (value: string) => (value === "yes" ? "так" : value === "no" ? "ні" : null);
 
 const PACKAGE_PAPER_TYPE_LABELS: Record<string, string> = {
@@ -464,19 +454,6 @@ export const getProductKindFromPreset = (preset: PrintConfiguratorPreset): Print
   }
 };
 
-export const getPresetFromProductKind = (productKind: PrintProductKind): PrintConfiguratorPreset => {
-  switch (productKind) {
-    case "package":
-      return "print_package";
-    case "notebook":
-      return "print_notebook";
-    case "note_blocks":
-      return "print_note_blocks";
-    case "certificates":
-      return "print_certificates";
-  }
-};
-
 export const getPrintProductConfig = (metadata?: QuoteItemMetadata | null): PrintProductConfig | null =>
   metadata?.printProduct ?? metadata?.printPackage ?? null;
 
@@ -673,103 +650,6 @@ export function formatPrintProductSummary(config: PrintProductConfig): string[] 
     embossingLabel && config.embossing !== "none" ? `Тиснення: ${embossingLabel}` : null,
     config.supplierLink.trim() ? `Постачальник: ${config.supplierLink.trim()}` : null,
   ].filter(Boolean) as string[];
-}
-
-export function formatPrintPackageSummary(config: PrintProductConfig): string[] {
-  return formatPrintProductSummary(config);
-}
-
-export function getPrintPackageDetailFields(config: PrintProductConfig): PrintPackageDetailField[] {
-  return formatPrintProductSummary(config)
-    .map((entry) => {
-      const separatorIndex = entry.indexOf(": ");
-      if (separatorIndex < 0) return null;
-      return {
-        label: entry.slice(0, separatorIndex),
-        value: entry.slice(separatorIndex + 2),
-      };
-    })
-    .filter(Boolean) as PrintPackageDetailField[];
-}
-
-export function getPrintProductDetailSections(config: PrintProductConfig): PrintProductDetailSection[] {
-  const fields = getPrintPackageDetailFields(config);
-  if (config.productKind === "notebook") {
-    return [
-      {
-        title: "Обкладинка",
-        fields: fields.filter((field) =>
-          ["Формат", "Обкладинка", "Щільність обкладинки", "Друк обкладинки", "Ламінація", "Вибірковий лак", "Інше оздоблення"].includes(field.label)
-        ),
-      },
-      {
-        title: "Блок",
-        fields: fields.filter((field) =>
-          ["Папір блоку", "Щільність блоку", "Кількість аркушів", "Друк блоку", "Скріплення", "Сторона скріплення"].includes(field.label)
-        ),
-      },
-    ].filter((section) => section.fields.length > 0);
-  }
-  if (config.productKind === "note_blocks") {
-    return [
-      {
-        title: "Специфікація",
-        fields: fields.filter((field) =>
-          ["Формат", "Обкладинка", "Папір", "Щільність", "Кількість аркушів", "Друк", "Клей", "Сторона проклейки"].includes(field.label)
-        ),
-      },
-    ].filter((section) => section.fields.length > 0);
-  }
-  if (config.productKind === "certificates") {
-    return [
-      {
-        title: "Формат і матеріал",
-        fields: fields.filter((field) =>
-          ["Формат", "Розмір", "Матеріал", "Щільність", "Назва картону"].includes(field.label)
-        ),
-      },
-      {
-        title: "Друк",
-        fields: fields.filter((field) => ["Друк", "Кольоровість"].includes(field.label)),
-      },
-      {
-        title: "Оздоблення",
-        fields: fields.filter((field) =>
-          [
-            "Тиснення",
-            "Колір фольги",
-            "Розмір тиснення",
-            "Вибірковий лак",
-            "Фольгування",
-            "Колір фольгування",
-            "Покриття",
-            "Висічка",
-            "Біговка",
-          ].includes(field.label)
-        ),
-      },
-    ].filter((section) => section.fields.length > 0);
-  }
-  return [
-    {
-        title: "Конструкція",
-        fields: fields.filter((field) =>
-        ["Тип", "Орієнтація", "Розмір (Ш × В × Г)", "Люверси", "Постачальник"].includes(field.label)
-      ),
-    },
-    {
-      title: "Матеріал",
-      fields: fields.filter((field) =>
-        ["Матеріал", "Щільність", "Ручки"].includes(field.label)
-      ),
-    },
-    {
-      title: "Друк та оздоблення",
-      fields: fields.filter((field) =>
-        ["Нанесення", "Тип нанесення", "Ламінація", "Додаткове оздоблення", "Тиснення"].includes(field.label)
-      ),
-    },
-  ].filter((section) => section.fields.length > 0);
 }
 
 export function validatePrintProductConfig(config: PrintProductConfig): string | null {

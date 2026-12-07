@@ -39,8 +39,6 @@ export type QuotePartyOption = CustomerRow & {
 
 export { filterQuoteParties } from "./quotePartiesFilter";
 
-export const EMPTY_QUOTE_PARTIES: QuotePartyOption[] = [];
-
 /**
  * Скільки рядків тягнемо в памʼять. 2000 при нинішніх 144 замовниках і 232
  * лідах — запас років на десять; у байтах це приблизно 200 кБ на обидві

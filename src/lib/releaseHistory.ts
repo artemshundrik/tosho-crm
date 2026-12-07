@@ -49,37 +49,6 @@ export const CHANGE_TYPE_LABEL: Record<string, string> = {
   other: "інше",
 };
 
-/** Тон типу — щоб зведення читалось із першого погляду. */
-export const CHANGE_TYPE_TONE: Record<string, string> = {
-  feat: "bg-success-soft text-success-foreground",
-  fix: "bg-warning-soft text-warning-foreground",
-  perf: "bg-info-soft text-info-foreground",
-  refactor: "bg-secondary text-muted-foreground",
-  style: "bg-secondary text-muted-foreground",
-  test: "bg-secondary text-muted-foreground",
-  other: "bg-secondary text-muted-foreground",
-};
-
-/**
- * Заливка смуги розподілу — з канонічної палітри графіків, а не зі статусних
- * токенів: warning-foreground це темна печена помаранч для тексту попередження,
- * і в смузі вона виглядає брудно.
- *
- * Кольорами позначені лише два типи, які насправді читають: нове й
- * виправлення. Решта — сірим одним тоном, бо це 26 змін із 273, і три різні
- * відтінки сірого в легенді лише засмічують її. Точний розклад видно в чипах,
- * коли розділ розгорнути.
- */
-export const CHANGE_TYPE_BAR: Record<string, string> = {
-  feat: "bg-chart-3",
-  fix: "bg-chart-7",
-  perf: "bg-muted-foreground/35",
-  refactor: "bg-muted-foreground/35",
-  style: "bg-muted-foreground/35",
-  test: "bg-muted-foreground/35",
-  other: "bg-muted-foreground/35",
-};
-
 /** Легенда: два кольори плюс «решта» одним рядком. */
 export function legendTotals(
   byType: Array<{ type: string; count: number }>
