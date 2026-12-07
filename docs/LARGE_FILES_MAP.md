@@ -55,7 +55,7 @@ grep -nE '^  const handle' src/pages/<file>.tsx
 | 5419 / 5425 | вкладка «Стрічка» — `<QuoteFeed>`; збирач подій — `quoteFeedEvents.ts`, розмітка — `QuoteFeed.tsx` |
 | 7319 | діалог «Створити замовлення» |
 
-## src/pages/DesignTaskPage.tsx (~12 872 lines, 594 KB, as of 2026-12-07)
+## src/pages/DesignTaskPage.tsx (~12 871 lines, 594 KB, as of 2026-12-07)
 
 | Range | Content |
 |---|---|
@@ -72,14 +72,14 @@ grep -nE '^  const handle' src/pages/<file>.tsx
 | 194–550 | types + cache helpers (`readQuotesPageCache`, `readQuotesPageFiltersState`, `readQuotesPageMembersCache`) |
 | **470** | `export function QuotesPage(...)` — main component starts |
 
-## src/pages/DesignPage.tsx (~5 986 lines, 268 KB, as of 2026-12-07)
+## src/pages/DesignPage.tsx (~5 984 lines, 268 KB, as of 2026-12-07)
 
 | Range | Content |
 |---|---|
 | 1–144 | imports |
 | 145–943 | types + module-level helpers (cache I/O, `sanitizeDesignTaskMetadataForCache`, `sanitizeDesignTaskForCache`, `buildDesignPageCachePayload`, `resolveTaskCustomerLogo`, `applyCustomerLogosToTasks`) |
 | **913** | `export default function DesignPage()` — main component starts |
-| 4043 | `duplicateStandaloneTask(source, options)` — builds the new task's metadata when copying a design task |
+| 4041 | `duplicateStandaloneTask(source, options)` — builds the new task's metadata when copying a design task |
 | 5895 | `<DuplicateDesignTaskDialog>` mount + `source`/`onConfirm` wiring |
 
 ---

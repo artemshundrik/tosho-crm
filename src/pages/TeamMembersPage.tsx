@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useEffectEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ACCESS_LEVELS, accessLevelLabel, normalizeJobRoleInput } from "@/features/team/personRoles";
 import { supabase } from "@/lib/supabaseClient";
@@ -656,7 +656,7 @@ export function TeamMembersPage() {
     };
   }, [workspaceId, membersReloadToken]);
 
-  useEffect(() => {
+  const startMemberProfilesLoad = useEffectEvent(() => {
     if (!workspaceId || directoryRows.length === 0) {
       setMemberProfilesByUserId({});
       setMemberProfilesLoading(false);
@@ -771,8 +771,8 @@ export function TeamMembersPage() {
     return () => {
       cancelled = true;
     };
-// eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [workspaceId, directoryRows, members]);
+  });
+  useEffect(() => startMemberProfilesLoad(), [workspaceId, directoryRows, members]);
 
   useEffect(() => {
     if (!workspaceId || !canOpenProfileCard || directoryRows.length === 0) {
@@ -894,7 +894,7 @@ export function TeamMembersPage() {
     setMemberPresenceByUserId(presenceMap);
   }, [entries, members.length]);
 
-  useEffect(() => {
+  const startInvitesLoad = useEffectEvent(() => {
     if (!workspaceId || !canManage) {
       setInvites([]);
       setInvitesLoading(false);
@@ -938,8 +938,8 @@ export function TeamMembersPage() {
     return () => {
       cancelled = true;
     };
-// eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [workspaceId, canManage]);
+  });
+  useEffect(() => startInvitesLoad(), [workspaceId, canManage]);
 
   useEffect(() => {
     if (workspaceError) {

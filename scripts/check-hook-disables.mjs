@@ -58,8 +58,12 @@ import { join } from "node:path";
  * 29 з 2026-08-28: разом із правою панеллю «Ролей і доступів» пішов ефект
  * синхронізації редагування з вибраною людиною — заглушка зникла з нею.
  * Опускаємо, щоб ратчет тримав новий рівень, а не старий дозвіл.
+ *
+ * 8 з 2026-12-07: React 19.2 дав useEffectEvent — 20 ефектів (зокрема
+ * usePageData) тепер кличуть свіжі функції без заглушки. Лишились мемо й
+ * узагальнені API, де effect event не застосовний.
  */
-const ALLOWED_HOOK_DISABLES = 28;
+const ALLOWED_HOOK_DISABLES = 8;
 
 const ROOT = "src";
 const RULE_PATTERN = /eslint-disable(?:-next-line|-line)?([^\n*]*)/g;

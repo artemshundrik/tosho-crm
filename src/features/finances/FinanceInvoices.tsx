@@ -467,11 +467,11 @@ function InvoiceDialog({
   );
 
   // When the entity is a VAT payer and no rate set yet, suggest 20%.
-  React.useEffect(() => {
+  const prefillVatRate = React.useEffectEvent(() => {
     if (!editing && selectedEntity?.vatPayer && !vatRate) setVatRate("20");
     if (!editing && selectedEntity && !selectedEntity.vatPayer) setVatRate("");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [legalEntityId]);
+  });
+  React.useEffect(() => prefillVatRate(), [legalEntityId]);
 
   const handleOrderChange = (nextQuoteId: string) => {
     setQuoteId(nextQuoteId);

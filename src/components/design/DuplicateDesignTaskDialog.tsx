@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useEffectEvent } from "react";
 import { Loader2, RefreshCw, Files, Lock, Calendar, FileText, Check, ChevronDown } from "@/components/icons/appIcons";
 
 import { Button } from "@/components/ui/button";
@@ -90,7 +90,7 @@ export function DuplicateDesignTaskDialog({
 
   const sourceId = source?.id ?? null;
 
-  useEffect(() => {
+  const resetForOpenedTask = useEffectEvent(() => {
     if (open && source) {
       setFileIds(source.files.map((file) => file.id));
       setBriefMode(source.hasBrief ? "edit" : "new");
@@ -99,10 +99,10 @@ export function DuplicateDesignTaskDialog({
       setCarryDeadline(false);
     }
     // Reset only when a different task is opened, not on every parent re-render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, sourceId]);
+  });
+  useEffect(() => resetForOpenedTask(), [open, sourceId]);
 
-  useEffect(() => {
+  const loadFilePreviews = useEffectEvent(() => {
     if (!open || !source) {
       setPreviewByFileId({});
       return;
@@ -129,8 +129,8 @@ export function DuplicateDesignTaskDialog({
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, sourceId]);
+  });
+  useEffect(() => loadFilePreviews(), [open, sourceId]);
 
   const toggleFile = (id: string, checked: boolean) => {
     setFileIds((prev) => (checked ? Array.from(new Set([...prev, id])) : prev.filter((value) => value !== id)));
