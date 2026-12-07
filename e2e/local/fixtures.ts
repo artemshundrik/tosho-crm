@@ -35,6 +35,21 @@ export const test = base.extend<{ problems: Problem[] }>({
        * казала консоль» часто відповідають на питання одразу.
        */
       const trail: string[] = [];
+
+      /**
+       * Промо «Підключи Telegram-бот» (TelegramPromoModal.tsx) спливає за
+       * таймером окремим вікном і забирає фокус — а відкрите в цей момент
+       * меню Radix закривається. Людина бачить промо раз на добу й закриває
+       * «Пізніше»; свіжий браузер тесту бачив би його на кожній сторінці.
+       * Тож ставимо той самий прапорець, що й кнопка «Пізніше» після трьох показів.
+       */
+      await page.addInitScript(() => {
+        try {
+          window.localStorage.setItem("promo_telegram_v1_count", "3");
+        } catch {
+          // без сховища промо й так не показується
+        }
+      });
       page.on("console", (message) => {
         if (message.type() === "error" || message.type() === "warning") {
           trail.push(`консоль ${message.type()}: ${message.text().slice(0, 300)}`);
