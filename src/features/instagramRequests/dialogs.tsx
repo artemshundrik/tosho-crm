@@ -25,9 +25,12 @@ export function CloseDialog({
   onConfirm: (reason: CloseReason) => void;
 }) {
   const [reason, setReason] = React.useState<CloseReason | null>(null);
-  React.useEffect(() => {
+  // Кожне відкриття — без обраної причини. Скидається в рендері, а не ефектом.
+  const [seenOpen, setSeenOpen] = React.useState(open);
+  if (seenOpen !== open) {
+    setSeenOpen(open);
     if (open) setReason(null);
-  }, [open]);
+  }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[420px] gap-0 p-0 sm:p-0">
@@ -85,12 +88,15 @@ export function PassDialog({
 }) {
   const [target, setTarget] = React.useState<string | null>(null);
   const [note, setNote] = React.useState("");
-  React.useEffect(() => {
+  // Кожне відкриття — порожній вибір і нотатка. Скидається в рендері, а не ефектом.
+  const [seenOpen, setSeenOpen] = React.useState(open);
+  if (seenOpen !== open) {
+    setSeenOpen(open);
     if (open) {
       setTarget(null);
       setNote("");
     }
-  }, [open]);
+  }
   const options = managers
     .filter((manager) => manager.userId !== request.assigned_user_id)
     .map((manager) => ({ manager, load: managerLoad(requests, manager.userId, now) }))

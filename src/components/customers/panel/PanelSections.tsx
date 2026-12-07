@@ -305,7 +305,12 @@ export function NotesSection(props: {
   onRetryReminder: () => void;
 }) {
   const [notes, setNotes] = useState(props.notes);
-  useEffect(() => setNotes(props.notes), [props.notes]);
+  // Нотатки змінились у базі — поле підхоплює їх у тому ж рендері.
+  const [seenNotes, setSeenNotes] = useState(props.notes);
+  if (props.notes !== seenNotes) {
+    setSeenNotes(props.notes);
+    setNotes(props.notes);
+  }
   // Панель закрили клавішею Esc із курсором у полі: blur не прийде, а текст уже набраний.
   const unsavedRef = useRef({ notes, saved: props.notes, save: props.onSaveNotes });
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 
 import { AddressAutocomplete } from "@/components/address/AddressAutocomplete";
 import { Trash2 } from "@/components/icons/appIcons";
@@ -106,18 +106,20 @@ export function usePlaceholderEntity() {
 /** ПІБ підписанта одним полем: «Мельник Олег Петрович» → прізвище, імʼя, по батькові. */
 function SignatoryInput(props: { id: string; entity: CustomerLegalEntity; className: string; onChange: (patch: Partial<CustomerLegalEntity>) => void }) {
   const { entity } = props;
+  // Поки курсор у полі — показуємо набране як є (з пробілами, недописане);
+  // поза фокусом поле віддзеркалює картку.
   const [text, setText] = useState(entity.signatoryName);
   const [focused, setFocused] = useState(false);
-  useEffect(() => {
-    if (!focused) setText(entity.signatoryName);
-  }, [entity.signatoryName, focused]);
   return (
     <Input
       id={props.id}
-      value={text}
+      value={focused ? text : entity.signatoryName}
       placeholder="Прізвище Імʼя По батькові"
       className={props.className}
-      onFocus={() => setFocused(true)}
+      onFocus={() => {
+        setText(entity.signatoryName);
+        setFocused(true);
+      }}
       onBlur={() => setFocused(false)}
       onChange={(event) => {
         setText(event.target.value);

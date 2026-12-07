@@ -17,12 +17,16 @@ export function usePartyLeadId(
   customerId: string | null | undefined,
   name: string | null | undefined
 ): string | null {
-  const [leadId, setLeadId] = React.useState<string | null>(null);
+  // Знахідка пам'ятає, на який запит відповідала: змінилась назва — стара
+  // відповідь просто не показується, без скидання стану в ефекті.
   const trimmedName = (name ?? "").trim();
+  const queryKey = `${teamId ?? ""}|${trimmedName}`;
+  const [found, setFound] = React.useState<{ key: string; id: string | null } | null>(null);
 
   React.useEffect(() => {
-    setLeadId(null);
     if (!teamId || customerId || !trimmedName) return;
+    const key = `${teamId}|${trimmedName}`;
+    const setLeadId = (id: string | null) => setFound({ key, id });
     let cancelled = false;
     void listLeadsBySearch(teamId, trimmedName)
       .then((rows) => {
@@ -41,7 +45,8 @@ export function usePartyLeadId(
     };
   }, [customerId, teamId, trimmedName]);
 
-  return leadId;
+  if (!teamId || customerId || !trimmedName) return null;
+  return found?.key === queryKey ? found.id : null;
 }
 
 /**

@@ -74,11 +74,16 @@ export function SettingsDialog({ open, onOpenChange, settings, managers, reviewe
   const [testKind, setTestKind] = React.useState<"ad" | "other">("ad");
   const [creating, setCreating] = React.useState(false);
 
-  React.useEffect(() => {
-    if (!open) return;
-    setForm(settings);
-    setView("settings");
-  }, [open, settings]);
+  // Кожне відкриття (і свіжі налаштування з бази, поки вікно відкрите) —
+  // форма з того, що збережено. Скидається в рендері, а не ефектом.
+  const [seen, setSeen] = React.useState({ open, settings });
+  if (seen.open !== open || seen.settings !== settings) {
+    setSeen({ open, settings });
+    if (open) {
+      setForm(settings);
+      setView("settings");
+    }
+  }
 
   const patch = (next: Partial<SettingsRow>) => setForm((current) => ({ ...current, ...next }));
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 
 import { useEntityLock } from "@/hooks/useEntityLock";
 import { requestEntityLockRelease, sectionLockType } from "@/lib/entityLock";
@@ -43,8 +43,12 @@ type SectionParams = {
 };
 
 export function useSectionAutosave({ section, customerId, form, setForm, onSaved }: SectionParams) {
+  // Свіжі значення для колбеків і таймерів кладуться ефектом, а не в тілі
+  // рендеру: читають їх лише обробники й ефекти, що йдуть після нього.
   const onSavedRef = useRef(onSaved);
-  onSavedRef.current = onSaved;
+  useLayoutEffect(() => {
+    onSavedRef.current = onSaved;
+  });
   const editor = useCustomerPageForm({
     customerId,
     saved: form,
@@ -57,7 +61,9 @@ export function useSectionAutosave({ section, customerId, form, setForm, onSaved
     ),
   });
   const editorRef = useRef(editor);
-  editorRef.current = editor;
+  useLayoutEffect(() => {
+    editorRef.current = editor;
+  });
   const editing = editor.editing === section && editor.draft !== null;
 
   // Пауза в наборі — запис. Поки попередній летить, `canSave` хибний, і
@@ -89,7 +95,9 @@ export function useSectionAutosave({ section, customerId, form, setForm, onSaved
   /** Правка поля. Розділ ще закритий — відкриваємо з картки й одразу застосовуємо. */
   // Дві правки в одному такті не мають відкрити розділ двічі: друга затерла б першу.
   const openingRef = useRef(false);
-  if (editing) openingRef.current = false;
+  useLayoutEffect(() => {
+    if (editing) openingRef.current = false;
+  });
   const change = useCallback(
     (patch: SectionChange) => {
       if (editorRef.current.editing !== section && !openingRef.current) {
@@ -123,7 +131,9 @@ export function useRequisitesAutosave(
   const { teamId, userId, customerId, setForm } = params;
   const base = useSectionAutosave({ ...params, section: "requisites" });
   const baseRef = useRef(base);
-  baseRef.current = base;
+  useLayoutEffect(() => {
+    baseRef.current = base;
+  });
 
   const [wanted, setWanted] = useState(false);
   const [releaseAsked, setReleaseAsked] = useState(false);
@@ -142,7 +152,9 @@ export function useRequisitesAutosave(
   // Замок узято — перечитуємо реквізити й лише тоді відкриваємо поля:
   // чернетка зі стану на відкритті картки відкотила б правку колеги.
   const formRef = useRef(params.form);
-  formRef.current = params.form;
+  useLayoutEffect(() => {
+    formRef.current = params.form;
+  });
   const refreshingRef = useRef(false);
   // Набране, поки замок ще не дали: застосуємо до ПЕРЕЧИТАНОЇ чернетки.
   const pendingRef = useRef<SectionChange[]>([]);
@@ -168,16 +180,25 @@ export function useRequisitesAutosave(
     })();
   }, [base.editing, begin, customerId, lock.acquired, setForm, teamId, wanted]);
 
+  // Замок забрали — розділ закривається. Сам прапорець «хочу замок» гасне
+  // одразу в рендері (патерн «попереднє значення в стані»), а закриття
+  // чернетки й черги — побічні дії, їм місце в ефекті.
+  const [seenRelease, setSeenRelease] = useState(lock.releasedReason);
+  if (lock.releasedReason !== seenRelease) {
+    setSeenRelease(lock.releasedReason);
+    if (lock.releasedReason) setWanted(false);
+  }
   useEffect(() => {
     if (!lock.releasedReason) return;
     pendingRef.current = [];
     close();
-    setWanted(false);
   }, [close, lock.releasedReason]);
 
   const request = useCallback(() => setWanted(true), []);
   const editingRef = useRef(base.editing);
-  editingRef.current = base.editing;
+  useLayoutEffect(() => {
+    editingRef.current = base.editing;
+  });
   const change = useCallback(
     (patch: SectionChange) => {
       if (editingRef.current) {

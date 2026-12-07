@@ -32,11 +32,21 @@ export function useCustomerCard(params: { teamId: string | null; userId: string 
   const [recordsLoading, setRecordsLoading] = useState(true);
   const [foreignLock, setForeignLock] = useState<EntityLockResult | null>(null);
 
+  // Інший замовник чи «Повторити» — знову «завантажую». Скидається в рендері
+  // (патерн «попереднє значення в стані»), а не першим рядком ефекту.
+  const loadKey = `${attempt}:${customerId}:${teamId ?? ""}:${userId ?? ""}`;
+  const [startedKey, setStartedKey] = useState(loadKey);
+  if (startedKey !== loadKey) {
+    setStartedKey(loadKey);
+    if (teamId) {
+      setState("loading");
+      setRecordsLoading(true);
+    }
+  }
+
   useEffect(() => {
     if (!teamId) return;
     let cancelled = false;
-    setState("loading");
-    setRecordsLoading(true);
     void (async () => {
       try {
         const { data, error } = await loadCustomerRow(teamId, customerId);

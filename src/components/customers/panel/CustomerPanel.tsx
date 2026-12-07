@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthProvider";
@@ -100,9 +100,9 @@ export function CustomerPanel(props: {
 
   // Що просимо вписати — те, чого бракувало на відкритті.
   const [asked, setAsked] = useState<ReadonlySet<PartyReadinessKey> | null>(null);
-  useEffect(() => {
-    if (readiness && !asked) setAsked(new Set(readiness.missing));
-  }, [asked, readiness]);
+  // Фіксується один раз, щойно картка доїхала, — прямо в рендері, без
+  // зайвого проходу через ефект.
+  if (readiness && !asked) setAsked(new Set(readiness.missing));
   const askedFields = useMemo(
     () => new Set([...(asked ?? [])].map((key) => READINESS_FIELD[key]).filter((field): field is RequisiteField => Boolean(field))),
     [asked],

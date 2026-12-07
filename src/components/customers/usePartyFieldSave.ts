@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import type { FieldWriteResult } from "./partyFieldWrite";
@@ -34,8 +34,12 @@ export function usePartyFieldSave<P extends object>(write: (patch: P) => Promise
   const inFlight = useRef<Record<string, boolean>>({});
   const queued = useRef<Record<string, P>>({});
   const fadeTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  // Свіжий `write` кладеться в ref ефектом, а не в тілі рендеру: читає його
+  // тільки відповідь на клік, коли ефект уже відпрацював.
   const writeRef = useRef(write);
-  writeRef.current = write;
+  useLayoutEffect(() => {
+    writeRef.current = write;
+  }, [write]);
 
   useEffect(() => {
     const timers = fadeTimers.current;
@@ -51,34 +55,39 @@ export function usePartyFieldSave<P extends object>(write: (patch: P) => Promise
   }, []);
 
   const send = useCallback(
-    (field: string, patch: P) => {
-      const id = (sequence.current[field] ?? 0) + 1;
-      sequence.current[field] = id;
-      inFlight.current[field] = true;
-      void writeRef.current(patch).then((result) => {
-        inFlight.current[field] = false;
-        if (result.ok) delete failed.current[field];
-        else failed.current[field] = patch;
-        if (field in queued.current) {
-          const next = { ...failed.current[field], ...queued.current[field] };
-          delete queued.current[field];
-          send(field, next);
-          return;
-        }
-        if (!result.ok && !mounted.current) {
-          toast.error("Зміна не збереглась", { description: result.message });
-          return;
-        }
-        if (sequence.current[field] !== id) return;
-        if (!result.ok) {
-          setStatus(field, { state: "error", message: result.message });
-          return;
-        }
-        setStatus(field, { state: "saved", message: null });
-        fadeTimers.current[field] = setTimeout(() => {
-          if (sequence.current[field] === id) setStatus(field, IDLE);
-        }, SAVED_FADE_MS);
-      });
+    (field: string, firstPatch: P) => {
+      // Черга поля — рекурсія всередині одного виклику: наступна пачка правок
+      // їде тим самим `run`, а не зверненням до `send` до його оголошення.
+      const run = (patch: P) => {
+        const id = (sequence.current[field] ?? 0) + 1;
+        sequence.current[field] = id;
+        inFlight.current[field] = true;
+        void writeRef.current(patch).then((result) => {
+          inFlight.current[field] = false;
+          if (result.ok) delete failed.current[field];
+          else failed.current[field] = patch;
+          if (field in queued.current) {
+            const next = { ...failed.current[field], ...queued.current[field] };
+            delete queued.current[field];
+            run(next);
+            return;
+          }
+          if (!result.ok && !mounted.current) {
+            toast.error("Зміна не збереглась", { description: result.message });
+            return;
+          }
+          if (sequence.current[field] !== id) return;
+          if (!result.ok) {
+            setStatus(field, { state: "error", message: result.message });
+            return;
+          }
+          setStatus(field, { state: "saved", message: null });
+          fadeTimers.current[field] = setTimeout(() => {
+            if (sequence.current[field] === id) setStatus(field, IDLE);
+          }, SAVED_FADE_MS);
+        });
+      };
+      run(firstPatch);
     },
     [setStatus],
   );
