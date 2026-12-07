@@ -42,6 +42,7 @@
     "e2e:report": "playwright show-report",
     "e2e:local": "sh scripts/e2e-local.sh",
     "e2e:local:serve": "sh scripts/e2e-local.sh --serve",
+    "e2e:local:changed": "sh scripts/e2e-local.sh --changed",
     "typecheck:e2e": "tsc --noEmit -p tsconfig.e2e.json",
     "preview": "vite preview",
     "migrate:avatars": "node scripts/migrate-avatar-storage.mjs",

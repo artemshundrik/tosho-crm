@@ -11,7 +11,7 @@ import { expect, openMenu, pick, shot, test, waitForBody } from "./fixtures";
 
 const QUOTE_NUMBER = /\bTS-\d{4}-\d{4}\b/;
 
-test.describe("Прорахунки", () => {
+test.describe("Прорахунки", { tag: "@smoke" }, () => {
   test("дошка показує тестові прорахунки", async ({ page }) => {
     await page.goto("/orders/estimates");
     await waitForBody(page);
@@ -61,7 +61,7 @@ test.describe("Прорахунки", () => {
   });
 });
 
-test.describe("Дизайн", () => {
+test.describe("Дизайн", { tag: "@smoke" }, () => {
   test("дошка показує тестові дизайн-задачі", async ({ page }) => {
     await page.goto("/design");
     await waitForBody(page);

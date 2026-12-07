@@ -10,7 +10,7 @@ import { OWNER, expect, shot, test } from "./fixtures";
  * Через справжню форму, а не API: зламана сторінка входу не пустить у CRM
  * нікого, тож вона мусить бути перевірена на кожному прогоні.
  */
-test("вхід тестовим власником через форму", async ({ page }) => {
+test("вхід тестовим власником через форму", { tag: "@setup" }, async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByText("Вхід у ToSho CRM")).toBeVisible();
   await shot(page, "01-login");
