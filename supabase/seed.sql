@@ -132,6 +132,8 @@ values
   ('e2e00000-0000-4000-e200-000000000003', 'e2e00000-0000-4000-e300-000000000004');
 
 -- ── Прорахунки ──────────────────────────────────────────────────────────────
+-- Відповідальний за всіма — тестовий власник: дошка за замовчуванням
+-- показує прорахунки того, хто зайшов.
 
 -- Тригери перерахунку сум питають is_team_member(auth.uid()), тож далі
 -- пишемо «від імені» менеджерки — як це робив би застосунок.
@@ -140,8 +142,8 @@ select set_config('request.jwt.claim.sub', 'e2e00000-0000-4000-b000-000000000002
 
 insert into tosho.quotes (id, team_id, customer_id, customer_name, number, status, title, quote_type, created_by, assigned_to, deadline_at)
 values
-  ('e2e00000-0000-4000-f000-000000000001', 'e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-c000-000000000001', 'Кавʼярня «Зерно»', 'TS-1226-0001', 'estimating', 'Футболки для баристи', 'merch', 'e2e00000-0000-4000-b000-000000000002', 'e2e00000-0000-4000-b000-000000000002', now() + interval '3 days'),
-  ('e2e00000-0000-4000-f000-000000000002', 'e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-c000-000000000002', 'IT-школа «Код»', 'TS-1226-0002', 'estimated', 'Худі для випускників', 'merch', 'e2e00000-0000-4000-b000-000000000002', 'e2e00000-0000-4000-b000-000000000002', now() + interval '5 days'),
+  ('e2e00000-0000-4000-f000-000000000001', 'e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-c000-000000000001', 'Кавʼярня «Зерно»', 'TS-1226-0001', 'estimating', 'Футболки для баристи', 'merch', 'e2e00000-0000-4000-b000-000000000002', 'e2e00000-0000-4000-b000-000000000001', now() + interval '3 days'),
+  ('e2e00000-0000-4000-f000-000000000002', 'e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-c000-000000000002', 'IT-школа «Код»', 'TS-1226-0002', 'estimated', 'Худі для випускників', 'merch', 'e2e00000-0000-4000-b000-000000000002', 'e2e00000-0000-4000-b000-000000000001', now() + interval '5 days'),
   ('e2e00000-0000-4000-f000-000000000003', 'e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-c000-000000000003', 'Фестиваль «Літо»', 'TS-1226-0003', 'awaiting_approval', 'Чашки для фестивалю', 'merch', 'e2e00000-0000-4000-b000-000000000001', 'e2e00000-0000-4000-b000-000000000001', now() + interval '7 days');
 
 insert into tosho.quote_counters (team_id, counter)
@@ -157,19 +159,28 @@ values
 -- ── Дизайн-задачі (живуть у activity_log з action = 'design_task') ─────────
 
 insert into public.activity_log (team_id, user_id, actor_name, action, entity_type, entity_id, title, metadata)
-values
-  ('e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-b000-000000000002', 'Марта Менеджерка', 'design_task', 'design_task',
-   'e2e00000-0000-4000-f000-000000000001', 'Макет логотипу на футболку',
-   jsonb_build_object(
-     'source', 'design_task_created_manual', 'status', 'new',
-     'quote_id', 'e2e00000-0000-4000-f000-000000000001', 'customer_name', 'Кавʼярня «Зерно»',
-     'design_task_type', 'layout', 'design_task_number', 'TS-1226-0001-D1',
-     'assignee_user_id', 'e2e00000-0000-4000-b000-000000000003', 'assignee_label', 'Дмитро Дизайнер')),
-  ('e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-b000-000000000001', 'Тест Власник', 'design_task', 'design_task',
-   'standalone-e2e00000-0000-4000-f100-000000000002', 'Банер для фестивалю',
-   jsonb_build_object(
-     'source', 'design_task_created_manual', 'task_kind', 'standalone', 'status', 'in_progress',
-     'customer_name', 'Фестиваль «Літо»', 'design_task_type', 'creative', 'design_task_number', 'DZ-1226-0002',
-     'assignee_user_id', 'e2e00000-0000-4000-b000-000000000003', 'assignee_label', 'Дмитро Дизайнер'));
+select 'e2e00000-0000-4000-a000-000000000001', t.user_id, t.actor, 'design_task', 'design_task', t.entity_id, t.title,
+  jsonb_build_object(
+    -- Той самий набір полів, що пише вікно «Нова дизайн-задача» (DesignPage.tsx):
+    -- дошка фільтрує за менеджером і виконавцем, і задача без них там не видна.
+    'source', 'design_task_created_manual', 'task_kind', t.kind, 'task_owner_role', 'manager',
+    'created_by_user_id', t.user_id, 'status', t.status, 'design_task_number', t.number,
+    'quote_id', t.quote_id,
+    'assignee_user_id', 'e2e00000-0000-4000-b000-000000000003', 'assignee_label', 'Дмитро Дизайнер',
+    'assigned_at', now(),
+    'manager_user_id', 'e2e00000-0000-4000-b000-000000000001', 'manager_label', 'Тест Власник',
+    'customer_id', t.customer_id, 'customer_name', t.customer_name, 'customer_type', 'customer',
+    'design_task_type', t.task_type, 'design_brief', t.brief,
+    'standalone_brief_files', '[]'::jsonb, 'methods_count', 0, 'has_files', false,
+    'design_deadline', to_char(now() + interval '2 days', 'YYYY-MM-DD"T"12:00:00'),
+    'deadline', to_char(now() + interval '2 days', 'YYYY-MM-DD"T"12:00:00'))
+from (values
+  ('e2e00000-0000-4000-b000-000000000002'::uuid, 'Марта Менеджерка', 'e2e00000-0000-4000-f000-000000000001', 'Макет логотипу на футболку',
+   'quote', 'new', 'TS-1226-0001-D1', 'e2e00000-0000-4000-f000-000000000001',
+   'e2e00000-0000-4000-c000-000000000001', 'Кавʼярня «Зерно»', 'layout', 'Логотип кавʼярні на груди, 1 колір'),
+  ('e2e00000-0000-4000-b000-000000000001'::uuid, 'Тест Власник', 'standalone-e2e00000-0000-4000-f100-000000000002', 'Банер для фестивалю',
+   'standalone', 'in_progress', 'DZ-1226-0002', null,
+   'e2e00000-0000-4000-c000-000000000003', 'Фестиваль «Літо»', 'creative', 'Банер 3×1 м на сцену')
+) as t(user_id, actor, entity_id, title, kind, status, number, quote_id, customer_id, customer_name, task_type, brief);
 
 commit;

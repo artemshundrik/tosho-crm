@@ -26,21 +26,26 @@ test.describe("Прорахунки", () => {
 
     await page.getByRole("button", { name: "Новий прорахунок" }).click();
     const dialog = page.getByRole("dialog").first();
-    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText("Для кого й що рахуємо.")).toBeVisible();
 
+    // Замовник. Дедлайн у майстрі навмисно необов'язковий (QuoteWizardDialog.tsx).
     await dialog.getByRole("button", { name: /Замовник \/ Лід/ }).click();
     await page.getByRole("button", { name: /IT-школа «Код»/ }).first().click();
 
-    await dialog.getByRole("button", { name: /Дедлайн \*/ }).click();
-    await page.getByRole("button", { name: "+3 дні" }).click();
+    // Позиція з каталогу: поле підказує з бази, Enter бере лише справжню підказку.
+    await dialog.getByLabel("Товар: посилання або назва").fill("Футболка");
+    await page.getByRole("option", { name: /Футболка базова 160 г/ }).first().click();
+    const quantity = dialog.getByLabel("Кількість тиражу").first();
+    if (!(await quantity.inputValue())) await quantity.fill("50");
     await shot(page, "11-quote-dialog-filled");
 
-    await dialog.getByRole("button", { name: "Створити", exact: true }).click();
+    await dialog.getByRole("button", { name: "Створити прорахунок" }).click();
 
     await page.waitForURL(/\/orders\/estimates\/[0-9a-f-]{36}$/, { timeout: 30_000 });
     await waitForBody(page);
     await expect(page.getByText("IT-школа «Код»").first()).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText(QUOTE_NUMBER).first()).toBeVisible();
+    await expect(page.getByText("Футболка базова 160 г").first()).toBeVisible();
     await shot(page, "12-quote-created");
   });
 });
@@ -59,12 +64,14 @@ test.describe("Дизайн", () => {
     await page.goto("/design");
     await waitForBody(page);
 
-    await page.getByRole("button", { name: "Нова дизайн-задача" }).click();
+    await page.getByRole("button", { name: "Нова дизайн-задача" }).first().click();
     const dialog = page.getByRole("dialog").first();
-    await expect(dialog.getByText("Нова дизайн-задача (без прорахунку)")).toBeVisible();
+    await expect(dialog.getByText("Нова дизайн-задача · без прорахунку")).toBeVisible();
 
     await dialog.getByLabel("Назва задачі").fill(title);
-    await dialog.getByRole("button", { name: /Замовник \/ Лід/ }).click();
+    await dialog.getByText("Оберіть тип", { exact: true }).click();
+    await page.getByRole("button", { name: "Візуалізація/адаптація" }).click();
+    await dialog.getByText("Замовник або лід", { exact: true }).click();
     await page.getByRole("button", { name: /Кавʼярня «Зерно»/ }).first().click();
     await shot(page, "21-design-dialog-filled");
 
