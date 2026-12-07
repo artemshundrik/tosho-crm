@@ -95,3 +95,10 @@ public/share/vendor/
 # Архів плагіна WordPress збирає scripts/build-wp-plugin.sh
 ops/wordpress/*.zip
 .work/
+
+# Локальний стек для наскрізних перевірок (npm run e2e:local)
+supabase/.branches
+supabase/.temp
+dist-e2e-local/
+e2e-screens/
+playwright-report-local/
