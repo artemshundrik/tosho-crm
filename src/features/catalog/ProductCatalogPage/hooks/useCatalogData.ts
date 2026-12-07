@@ -89,6 +89,11 @@ export function useCatalogData(teamId: string | null) {
   const [methodDirectory, setMethodDirectory] = useState<MethodDirectoryEntry[]>([]);
   const loadedKindIdsRef = useRef<Set<string>>(new Set());
   const allModelsLoadedRef = useRef(false);
+  // Завантаження, що вже в дорозі: сторінка каталогу кличе `ensureAllModelsLoaded`
+  // на кожну зміну `catalog`, і до першої відповіді встигала послати ті самі
+  // чотири запити чотири рази. Тепер повторний виклик чекає перший.
+  const allModelsInFlightRef = useRef<Promise<void> | null>(null);
+  const kindInFlightRef = useRef<Map<string, Promise<void>>>(new Map());
 
   const mergeModelsIntoCatalog = useCallback(
     (
@@ -274,46 +279,59 @@ export function useCatalogData(teamId: string | null) {
     async (kindId?: string | null) => {
       const normalizedKindId = (kindId ?? "").trim();
       if (!normalizedKindId || !teamId || allModelsLoadedRef.current || loadedKindIdsRef.current.has(normalizedKindId)) return;
-      setCatalogModelsLoading(true);
-      setCatalogError(null);
-      try {
-        const payload = await loadModelPayload([normalizedKindId]);
-        const targetKindIds = new Set([normalizedKindId]);
-        setCatalog((prev) => {
-          const next = mergeModelsIntoCatalog(prev, { ...payload, targetKindIds });
-          setCache(next);
-          return next;
-        });
-        loadedKindIdsRef.current.add(normalizedKindId);
-      } catch (e: unknown) {
-        setCatalogError(getErrorMessage(e, "Не вдалося завантажити моделі каталогу"));
-      } finally {
-        setCatalogModelsLoading(false);
-      }
+      const inFlight = allModelsInFlightRef.current ?? kindInFlightRef.current.get(normalizedKindId);
+      if (inFlight) return inFlight;
+      const run = (async () => {
+        setCatalogModelsLoading(true);
+        setCatalogError(null);
+        try {
+          const payload = await loadModelPayload([normalizedKindId]);
+          const targetKindIds = new Set([normalizedKindId]);
+          setCatalog((prev) => {
+            const next = mergeModelsIntoCatalog(prev, { ...payload, targetKindIds });
+            setCache(next);
+            return next;
+          });
+          loadedKindIdsRef.current.add(normalizedKindId);
+        } catch (e: unknown) {
+          setCatalogError(getErrorMessage(e, "Не вдалося завантажити моделі каталогу"));
+        } finally {
+          kindInFlightRef.current.delete(normalizedKindId);
+          setCatalogModelsLoading(false);
+        }
+      })();
+      kindInFlightRef.current.set(normalizedKindId, run);
+      return run;
     },
     [loadModelPayload, mergeModelsIntoCatalog, setCache, teamId]
   );
 
   const ensureAllModelsLoaded = useCallback(async () => {
     if (!teamId || allModelsLoadedRef.current) return;
-    setCatalogModelsLoading(true);
-    setCatalogError(null);
-    try {
-      const payload = await loadModelPayload();
-      setCatalog((prev) => {
-        const next = mergeModelsIntoCatalog(prev, { ...payload, targetKindIds: null });
-        setCache(next);
-        return next;
-      });
-      allModelsLoadedRef.current = true;
-      const nextLoadedKindIds = new Set<string>();
-      payload.models.forEach((row) => nextLoadedKindIds.add(row.kind_id));
-      loadedKindIdsRef.current = nextLoadedKindIds;
-    } catch (e: unknown) {
-      setCatalogError(getErrorMessage(e, "Не вдалося завантажити моделі каталогу"));
-    } finally {
-      setCatalogModelsLoading(false);
-    }
+    if (allModelsInFlightRef.current) return allModelsInFlightRef.current;
+    const run = (async () => {
+      setCatalogModelsLoading(true);
+      setCatalogError(null);
+      try {
+        const payload = await loadModelPayload();
+        setCatalog((prev) => {
+          const next = mergeModelsIntoCatalog(prev, { ...payload, targetKindIds: null });
+          setCache(next);
+          return next;
+        });
+        allModelsLoadedRef.current = true;
+        const nextLoadedKindIds = new Set<string>();
+        payload.models.forEach((row) => nextLoadedKindIds.add(row.kind_id));
+        loadedKindIdsRef.current = nextLoadedKindIds;
+      } catch (e: unknown) {
+        setCatalogError(getErrorMessage(e, "Не вдалося завантажити моделі каталогу"));
+      } finally {
+        allModelsInFlightRef.current = null;
+        setCatalogModelsLoading(false);
+      }
+    })();
+    allModelsInFlightRef.current = run;
+    return run;
   }, [loadModelPayload, mergeModelsIntoCatalog, setCache, teamId]);
 
   useEffect(() => {

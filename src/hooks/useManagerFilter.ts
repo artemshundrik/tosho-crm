@@ -47,33 +47,46 @@ export function useManagerFilter({
   // Ref, а не стан: позначка-стан перезапускала ефект, і його прибирання
   // скасовувало пробу, що ще летіла, — «себе» не ставало ніколи (02.11).
   const defaultAppliedRef = useRef(restored !== undefined || (managerByRole && Boolean(selfId)));
+  // Чи вже відомо, з чим відкривати список. Поки проба «чи є свої» в дорозі,
+  // стоїть тимчасове «всі», і список, що вантажився одразу, тягнув усі
+  // прорахунки — а за мить ті самі запити вдруге вже для «себе».
+  const [settled, setSettled] = useState(() => defaultAppliedRef.current || isDesigner);
 
   useEffect(() => {
     if (defaultAppliedRef.current) return;
-    if (isDesigner) return;
+    if (isDesigner) {
+      setSettled(true);
+      return;
+    }
     if (!selfId || !teamId || !userId) return;
     defaultAppliedRef.current = true;
     // Команда могла з'явитись пізніше за перший рендер — тоді вибір читаємо тут.
     const late = readFilterChoice(scope);
     if (late !== undefined) {
       setValue(late);
+      setSettled(true);
       return;
     }
     if (managerByRole) {
       setValue(selfId);
+      setSettled(true);
       return;
     }
-    void hasOwnManagedWork({ userId: selfId, teamId }).then((ownsWork) => {
-      // Людина встигла вибрати сама — її вибір важливіший за пробу.
-      if (ownsWork) setValue((current) => (current === ALL_MANAGERS && readFilterChoice(scope) === undefined ? selfId : current));
-    });
+    void hasOwnManagedWork({ userId: selfId, teamId })
+      .then((ownsWork) => {
+        // Людина встигла вибрати сама — її вибір важливіший за пробу.
+        if (ownsWork) setValue((current) => (current === ALL_MANAGERS && readFilterChoice(scope) === undefined ? selfId : current));
+      })
+      .catch(() => undefined)
+      .finally(() => setSettled(true));
   }, [isDesigner, managerByRole, scope, selfId, teamId, userId]);
 
   const choose = (next: string) => {
     setValue(next);
+    setSettled(true);
     defaultAppliedRef.current = true;
     if (teamId && userId) writeFilterChoice(scope, next);
   };
 
-  return [value, choose] as const;
+  return [value, choose, settled] as const;
 }

@@ -886,13 +886,8 @@ function AppLayoutInner({ children }: AppLayoutProps) {
       return location.pathname.startsWith(`${route}/`);
     });
   }, [location.pathname, sidebarRoutes]);
-  const pageContent = shouldReveal ? (
-    <PageReveal activeKey={location.pathname}>
-      {pageNode}
-    </PageReveal>
-  ) : (
-    pageNode
-  );
+  // Обгортка завжди: без неї, поки вантажаться доступи, сторінка монтувалась двічі (див. PageReveal).
+  const pageContent = <PageReveal activeKey={location.pathname} reveal={shouldReveal}>{pageNode}</PageReveal>;
   /**
    * Полотно — з реєстру поверхонь, а не з власного списку шляхів.
    *
@@ -1277,6 +1272,8 @@ function AppLayoutInner({ children }: AppLayoutProps) {
     setActivityUnreadCount(count || 0);
   }, [teamId, userId]);
 
+  // Список, для якого число «Вхідних» уже пораховане разом із завантаженням.
+  const countedNotificationsRef = React.useRef<unknown>(undefined);
   const loadNotifications = React.useCallback(async () => {
     if (!userId) return;
     const [{ data, error }, openThreads] = await Promise.all([
@@ -1284,10 +1281,12 @@ function AppLayoutInner({ children }: AppLayoutProps) {
       // Число на дзвонику — відкриті справи «Вхідних», як на сторінці (REQ-346#p2).
       fetchInboxOpenCount(userId),
     ]);
-    if (!error) setNotifications(((data || []) as NotificationRow[]).map(mapNotificationRow));
+    const mapped = error ? null : ((data || []) as NotificationRow[]).map(mapNotificationRow);
+    countedNotificationsRef.current = mapped;
+    if (mapped) setNotifications(mapped);
     setInboxOpenCount(openThreads);
   }, [userId]);
-  useInboxCountRefresh(userId, notifications, setInboxOpenCount);
+  useInboxCountRefresh(userId, notifications, setInboxOpenCount, countedNotificationsRef);
   const playInAppNotificationSound = React.useCallback(async () => {
     if (typeof window === "undefined") return;
     if (!inAppNotificationSoundEnabled) return;

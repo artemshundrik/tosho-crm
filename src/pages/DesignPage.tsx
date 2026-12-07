@@ -1702,6 +1702,7 @@ export default function DesignPage() {
   const canSeeAllDesignerFiles = permissions.isSuperAdmin || permissions.isSeo;
 
 
+  const autoLoadRef = useRef<{ key: string; load: unknown } | null>(null);
   const loadTasks = useCallback(async (options?: { force?: boolean; append?: boolean; fetchAll?: boolean; fullFetchKey?: string }) => {
     if (!effectiveTeamId) return;
     if (typeof document !== "undefined" && document.visibilityState === "hidden" && !options?.force) return;
@@ -2318,6 +2319,14 @@ export default function DesignPage() {
       };
     }
 
+    // `tasks.length` у залежностях — заради гілок вище. Тут він лише
+    // перезапускав ефект після першої ж відповіді (0 → N карток), і дошка
+    // вантажилась двічі поспіль тими самими запитами. Повторюємо тільки коли
+    // змінились фільтри або сам завантажувач, а не кількість карток.
+    const autoLoadKey = `${designerFilter}|${isManagerUser}|${managerFilter}|${search}|${statusFilter}`;
+    const previous = autoLoadRef.current;
+    if (previous && previous.key === autoLoadKey && previous.load === loadTasks && tasks.length > 0) return;
+    autoLoadRef.current = { key: autoLoadKey, load: loadTasks };
     void loadTasks({ force: true });
   }, [designerFilter, initialCacheIsFresh, isManagerUser, loadTasks, managerFilter, search, statusFilter, tasks.length]);
 

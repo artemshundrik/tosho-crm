@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { resolveWorkspaceId } from "@/lib/workspace";
+import { singleFlight } from "@/lib/singleFlight";
 
 /**
  * Ставки ціноутворення компанії: постійні витрати і податковий резерв.
@@ -66,7 +67,13 @@ export async function loadCompanyPricingRates(userId?: string | null): Promise<C
   const workspaceId = await resolveWorkspaceId(userId);
   if (!workspaceId) return { ...DEFAULTS };
   if (cached && cached.workspaceId === workspaceId) return { ...cached.rates };
+  // Список прорахунків монтує кілька споживачів одночасно, кеш ще порожній —
+  // без цього той самий рядок ставок ішов у базу тричі.
+  const rates = await singleFlight(`pricing-rates:${workspaceId}`, () => fetchCompanyPricingRates(workspaceId));
+  return { ...rates };
+}
 
+async function fetchCompanyPricingRates(workspaceId: string): Promise<CompanyPricingRates> {
   const { data, error } = await supabase
     .schema("tosho")
     .from("company_pricing_rates")
@@ -93,7 +100,7 @@ export async function loadCompanyPricingRates(userId?: string | null): Promise<C
     printMarkupApproverUserId: data?.print_markup_approver_user_id ?? null,
   };
   cached = { workspaceId, rates };
-  return { ...rates };
+  return rates;
 }
 
 /**
