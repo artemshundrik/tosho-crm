@@ -1,4 +1,4 @@
-import { expect, pick, shot, test, waitForBody } from "./fixtures";
+import { expect, openMenu, pick, shot, test, waitForBody } from "./fixtures";
 
 /**
  * ГОЛОВНІ ПРОЦЕСИ НА ТЕСТОВІЙ БАЗІ: прорахунок і дизайн-задача.
@@ -31,8 +31,9 @@ test.describe("Прорахунки", () => {
     await expect(dialog.getByText("Для кого й що рахуємо.")).toBeVisible();
 
     // Замовник. Дедлайн у майстрі навмисно необов'язковий (QuoteWizardDialog.tsx).
-    await pick(dialog.getByRole("button", { name: /Замовник \/ Лід/ }), "кнопка замовника");
-    await pick(page.locator("[data-radix-popper-content-wrapper]").getByRole("button", { name: /IT-школа «Код»/ }).first(), "IT-школа");
+    const school = page.locator("[data-radix-popper-content-wrapper]").getByRole("button", { name: /IT-школа «Код»/ }).first();
+    await openMenu(dialog.getByRole("button", { name: /Замовник \/ Лід/ }), school);
+    await pick(school, "IT-школа");
 
     // Позиція з каталогу: поле підказує з бази, Enter бере лише справжню підказку.
     await dialog.getByLabel("Товар: посилання або назва").fill("Футболка");
@@ -71,10 +72,12 @@ test.describe("Дизайн", () => {
     await expect(dialog.getByText("Нова дизайн-задача · без прорахунку")).toBeVisible();
 
     await dialog.getByLabel("Назва задачі").fill(title);
-    await pick(dialog.getByText("Оберіть тип", { exact: true }), "кнопка типу");
-    await pick(page.getByRole("button", { name: "Візуалізація/адаптація" }), "тип задачі");
-    await pick(dialog.getByText("Замовник або лід", { exact: true }), "кнопка клієнта");
-    await pick(page.locator("[data-radix-popper-content-wrapper]").getByRole("button", { name: /Кавʼярня «Зерно»/ }).first(), "Кавʼярня");
+    const visualization = page.getByRole("button", { name: "Візуалізація/адаптація" });
+    await openMenu(dialog.getByText("Оберіть тип", { exact: true }), visualization);
+    await pick(visualization, "тип задачі");
+    const cafe = page.locator("[data-radix-popper-content-wrapper]").getByRole("button", { name: /Кавʼярня «Зерно»/ }).first();
+    await openMenu(dialog.getByText("Замовник або лід", { exact: true }), cafe);
+    await pick(cafe, "Кавʼярня");
     await shot(page, "21-design-dialog-filled");
 
     await dialog.getByRole("button", { name: "Створити задачу" }).click();

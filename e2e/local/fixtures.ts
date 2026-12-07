@@ -155,3 +155,21 @@ export async function pick(target: import("@playwright/test").Locator, label: st
     await target.click({ force: true });
   }
 }
+
+/**
+ * Відкрити спливне меню й дочекатись, поки в ньому з'явиться потрібний пункт.
+ *
+ * Клік по тригеру одразу після появи вікна іноді губиться: вікно ще в
+ * анімації появи й переводить фокус, і Radix закриває щойно відкритий поповер.
+ * Людина так швидко не клацає, тож повторюємо клік, доки пункт не з'явиться
+ * (до 4 спроб) — а не валимо сценарій на гонці, якої в житті не буває.
+ */
+export async function openMenu(
+  trigger: import("@playwright/test").Locator,
+  item: import("@playwright/test").Locator
+): Promise<void> {
+  await expect(async () => {
+    if (!(await item.isVisible())) await trigger.click({ timeout: 3_000 });
+    await expect(item).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000, intervals: [300, 600, 1_000] });
+}
