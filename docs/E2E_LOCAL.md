@@ -13,7 +13,7 @@
 | Дані | `supabase/seed.sql` | Вигадані: 3 люди, замовники, лід, методи нанесення, каталог, 3 прорахунки, 2 ТЗ |
 | Запуск | `scripts/e2e-local.sh` | `supabase start` → `db reset` → збірка з локальною адресою → Playwright |
 | Сценарії | `e2e/local/*.ts`, `playwright.local.config.ts` | Пишуть у базу по-справжньому; знімки — у `e2e-screens/` |
-| CI | `.github/workflows/e2e-local.yml` | Те саме на кожен PR; звіт і знімки — артефакт `e2e-local` |
+| CI | `.github/workflows/e2e-local.yml` | Те саме на кожен PR і щоночі на main; звіт і знімки — артефакт `e2e-local` |
 
 Тестові входи (пароль у всіх `tosho-local-e2e`): `e2e-owner@tosho.test` (власник),
 `e2e-manager@tosho.test` (менеджерка), `e2e-designer@tosho.test` (дизайнер).

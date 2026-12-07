@@ -15,6 +15,11 @@ name: Перевірки на тестовій базі
 on:
   pull_request:
   workflow_dispatch:
+  # Щоночі — той самий прогін на main: ловить те, що зламалось без PR
+  # (злиття кількох PR, оновлення залежностей). 03:40 UTC = 05:40 за Києвом,
+  # до продівського нічного набору e2e.yml.
+  schedule:
+    - cron: "40 3 * * *"
 
 concurrency:
   group: e2e-local-${{ github.ref }}
