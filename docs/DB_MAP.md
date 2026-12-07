@@ -577,6 +577,20 @@ generator refuses the marker if the table has no `BEFORE INSERT` trigger at all.
 - `tosho.get_admin_attachment_audit(p_workspace_id uuid)`
   - attachment audit/reporting function
 
+- `tosho.claude_read(q text)` → `jsonb`
+  - read-only SQL for Claude cloud sessions (`npm run db:read`). STABLE + SECURITY
+    DEFINER **owned by `tosho_claude_ro`** (NOLOGIN, SELECT-only, BYPASSRLS or a
+    per-table `tosho_claude_ro_read` policy), so the query runs with that role's
+    rights, not postgres'. Gate: sha256 of header `x-claude-ro-token`; refuses
+    outside a read-only transaction; wraps `q` as a subquery, ≤ 2000 rows, 20 s.
+    Executable by `anon` only (the token is the gate)
+  - `tosho.claude_ro_sync_grants()` rebuilds the role's grants (nightly cron
+    `claude-ro-sync-grants`): everything in `tosho`/`public` except payroll/pay
+    tables, `finance_accounts/expenses*/taxes/payout_meta`, secret tables and
+    secret-looking columns; views only when every base relation is fully open.
+    A new payroll/secret table with an unusual name → add it to `v_deny`
+    ([scripts/claude-readonly-access.sql](/Users/artem/Projects/tosho-crm/scripts/claude-readonly-access.sql))
+
 - `tosho.get_stack_platform()`
   - Postgres version, `tosho` table/function counts, active cron count, database
     and storage size for the Dev → Стек footnote; SECURITY DEFINER because the
