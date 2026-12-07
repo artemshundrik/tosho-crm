@@ -99,4 +99,4 @@ export async function waitForBody(page: Page): Promise<void> {
 }
 
 /** Тестові люди з supabase/seed.sql. */
-export const OWNER = { email: "e2e-owner@tosho.test", password: "tosho-local-e2e", name: "Тест Власник" };
+export const OWNER = { email: "e2e-owner@tosho.test", password: "tosho-local-e2e", name: "Тест Власник", shortName: "Тест В." };

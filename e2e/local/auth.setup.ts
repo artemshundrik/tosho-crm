@@ -20,8 +20,11 @@ test("вхід тестовим власником через форму", async
   await page.getByRole("button", { name: /увійти/i }).click();
 
   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
-  // Застосунок упізнав людину: у меню користувача стоїть її ім'я з seed.sql.
-  await expect(page.getByText(OWNER.name).first()).toBeVisible({ timeout: 30_000 });
+  // Застосунок упізнав людину: у бічному меню її скорочене ім'я з seed.sql
+  // («Тест В.») і роль власника, а огляд показав дані команди.
+  await expect(page.getByText(OWNER.shortName).first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Super Admin").first()).toBeVisible();
+  await expect(page.getByText("Огляд команди").first()).toBeVisible();
   await shot(page, "02-after-login");
 
   mkdirSync(dirname(LOCAL_AUTH_STATE), { recursive: true });
