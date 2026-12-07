@@ -68,6 +68,7 @@
     "check:eval-cases": "node scripts/check-eval-cases.mjs",
     "backup:verify": "node scripts/verify-backups-dropbox.mjs",
     "db:apply": "node scripts/db-apply.mjs",
+    "db:read": "NODE_USE_ENV_PROXY=1 node scripts/db-read.mjs",
     "db:backfill-journal": "node scripts/backfill-sql-journal.mjs",
     "check:instruction-size": "node scripts/check-instruction-size.mjs",
     "predev": "node scripts/copy-share-assets.mjs"
