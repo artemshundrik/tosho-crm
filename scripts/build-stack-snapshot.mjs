@@ -67,7 +67,6 @@ const LAYERS = {
     "@radix-ui/react-select",
     "@radix-ui/react-separator",
     "@radix-ui/react-slot",
-    "@radix-ui/react-switch",
     "@radix-ui/react-tabs",
     "@tanstack/react-virtual",
     "@number-flow/react",
@@ -87,7 +86,6 @@ const LAYERS = {
     "cmdk",
     "sonner",
     "recharts",
-    "framer-motion",
     "@phosphor-icons/react",
     "react-day-picker",
     "react-easy-crop",
@@ -96,7 +94,7 @@ const LAYERS = {
     "heic-to",
   ],
   /** Через що ходять дані: база, кеш запитів, дати, санітизація вводу. */
-  data: ["@supabase/supabase-js", "@tanstack/react-query", "date-fns", "dompurify", "@types/dompurify"],
+  data: ["@supabase/supabase-js", "@tanstack/react-query", "date-fns", "dompurify"],
   /** Чим збираємо й перевіряємо: компілятор, лінт, тести, бандлер. */
   build: [
     "vite",
