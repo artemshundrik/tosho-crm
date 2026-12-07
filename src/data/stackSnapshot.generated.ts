@@ -9,7 +9,7 @@
 import type { StackSnapshot } from "../lib/stack";
 
 export const STACK_SNAPSHOT: StackSnapshot = {
-  "generatedAt": "2026-12-07T18:18:03.502Z",
+  "generatedAt": "2026-12-07T18:49:26.442Z",
   "packages": [
     {
       "name": "@babel/core",
@@ -100,6 +100,21 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "description": "Шрифт Inter, покладений у наш бандл, щоб не тягнути його з чужого сервера.",
       "homepage": "https://fontsource.org/fonts/inter",
       "usedIn": 1,
+      "iconUrl": "https://www.google.com/s2/favicons?domain=fontsource.org&sz=128"
+    },
+    {
+      "name": "@fontsource-variable/onest",
+      "version": "5.3.2",
+      "layer": "screen",
+      "dev": false,
+      "bumpedAt": "2026-11-10T23:20:43+02:00",
+      "bumpCommit": {
+        "sha": "aa4d221",
+        "subject": "Вигляд CRM більше не розповзається після аудиту: нову прозорість кольору на око перевірка не пропускає"
+      },
+      "description": "Шрифт сторінки файлів для замовника.",
+      "homepage": "https://fontsource.org/fonts/onest",
+      "usedIn": 0,
       "iconUrl": "https://www.google.com/s2/favicons?domain=fontsource.org&sz=128"
     },
     {
@@ -1124,7 +1139,7 @@ export const STACK_SNAPSHOT: StackSnapshot = {
   "lintStubs": 28,
   "node": "24",
   "netlifyFunctions": 55,
-  "sourceLines": 361924,
+  "sourceLines": 361815,
   "automation": {
     "workflows": [
       {

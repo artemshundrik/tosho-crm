@@ -41,7 +41,6 @@ export const ANON_GRANTS = new Set([
   "tosho.backup_runs",
   "tosho.contract_revisions",
   "tosho.contractors",
-  "tosho.crm_contacts",
   "tosho.customers",
   "tosho.entity_locks",
   "tosho.finance_accounts",
@@ -112,16 +111,11 @@ export const VIEWS_WITHOUT_INVOKER = new Set([
  * схему попереду, викликач може підмінити таблицю під функцією з правами
  * власника. Лікується одним рядком: alter function ... set search_path = ...
  *
- * ЦЕ ТЕЖ БОРГ. П'ять функцій нижче чекають на закріплення окремою правкою:
- * міняти прод-схему заразом із заведенням перевірки не варто.
+ * БОРГ ПОГАШЕНО 07.12.2026 (аудит, scripts/lock-anon-service-functions.sql і
+ * scripts/drop-legacy-db-objects.sql): дві живі функції отримали
+ * `search_path = ''`, три мертві видалено. Список має лишатись порожнім.
  */
-export const DEFINER_WITHOUT_SEARCH_PATH = new Set([
-  "public.accept_team_invite",
-  "public.create_team_invite",
-  "public.current_team_id",
-  "public.next_quote_number",
-  "tosho.next_quote_number",
-]);
+export const DEFINER_WITHOUT_SEARCH_PATH = new Set([]);
 
 /**
  * Таблиці без RLS. Порожньо — і має лишатись порожнім: у серпні 2026 сюди

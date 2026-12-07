@@ -489,27 +489,6 @@ export type Database = {
   }
   tosho: {
     Tables: {
-      _contractors_phone_backup: {
-        Row: {
-          id: string | null
-          name: string | null
-          phone: string | null
-          snapshot_at: string | null
-        }
-        Insert: {
-          id?: string | null
-          name?: string | null
-          phone?: string | null
-          snapshot_at?: string | null
-        }
-        Update: {
-          id?: string | null
-          name?: string | null
-          phone?: string | null
-          snapshot_at?: string | null
-        }
-        Relationships: []
-      }
       _healthcheck: {
         Row: {
           created_at: string
@@ -1016,7 +995,6 @@ export type Database = {
           metadata: Json | null
           name: string
           price: number | null
-          search_skus: string | null
           team_id: string
           updated_at: string
         }
@@ -1028,7 +1006,6 @@ export type Database = {
           metadata?: Json | null
           name: string
           price?: number | null
-          search_skus?: string | null
           team_id: string
           updated_at?: string
         }
@@ -1040,7 +1017,6 @@ export type Database = {
           metadata?: Json | null
           name?: string
           price?: number | null
-          search_skus?: string | null
           team_id?: string
           updated_at?: string
         }
@@ -1442,50 +1418,6 @@ export type Database = {
           website?: string | null
         }
         Relationships: []
-      }
-      crm_contacts: {
-        Row: {
-          created_at: string
-          created_by: string
-          email: string | null
-          id: string
-          name: string
-          notes: string | null
-          phone: string | null
-          updated_at: string
-          workspace_id: string
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string
-          email?: string | null
-          id?: string
-          name: string
-          notes?: string | null
-          phone?: string | null
-          updated_at?: string
-          workspace_id: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string
-          email?: string | null
-          id?: string
-          name?: string
-          notes?: string | null
-          phone?: string | null
-          updated_at?: string
-          workspace_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "crm_contacts_workspace_id_fkey"
-            columns: ["workspace_id"]
-            isOneToOne: false
-            referencedRelation: "workspaces"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       cron_config: {
         Row: {
@@ -5477,27 +5409,6 @@ export type Database = {
           latest_seen_at?: string | null
           latest_version?: string | null
           name?: string
-        }
-        Relationships: []
-      }
-      stack_watch: {
-        Row: {
-          checked_at: string
-          key: string
-          ready: boolean
-          value: string | null
-        }
-        Insert: {
-          checked_at?: string
-          key: string
-          ready?: boolean
-          value?: string | null
-        }
-        Update: {
-          checked_at?: string
-          key?: string
-          ready?: boolean
-          value?: string | null
         }
         Relationships: []
       }
