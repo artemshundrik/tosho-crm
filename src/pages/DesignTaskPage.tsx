@@ -213,7 +213,6 @@ import { designTaskTypeShowsProduct, parseDesignTaskProduct } from "@/lib/design
 import { fetchDesignTaskQuoteItem, type DesignTaskQuoteItem } from "@/lib/designTaskQuoteItem";
 import { findParty } from "@/lib/partyNameMatch";
 import { calculateDesignWorkload, getDesignTaskEstimateMinutes } from "@/lib/designWorkload";
-import { formatTelegramHandle } from "@/lib/telegramContact";
 import {
   convertWebpBlobForSharing,
   isWebpBlob,
@@ -230,6 +229,8 @@ import { describeAcceptedWithout, runDesignerReadyAction } from "@/features/desi
 import { groupDesignOutputsByKind } from "@/features/designTask/groupDesignOutputs";
 import { DesignerReadinessProp } from "@/components/design/DesignerReadinessProp";
 import { DesignTaskHandoverMenuItems, DesignTaskHandoverNote } from "@/features/designTask/DesignTaskHandover";
+import { DesignTaskApprovalLink } from "@/features/designTask/DesignTaskApprovalLink";
+import { DesignTaskClientContacts } from "@/features/designTask/DesignTaskClientContacts";
 import {
   buildMentionAlias,
   extractMentionKeys,
@@ -9054,18 +9055,7 @@ export default function DesignTaskPage() {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-1.5 text-2xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1 rounded-full border border-line bg-background-soft px-2 py-1">
-                <Mail className="h-3 w-3 shrink-0" />
-                {clientContact.email ?? "—"}
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-line bg-background-soft px-2 py-1">
-                <PhoneCall className="h-3 w-3 shrink-0" />
-                {clientContact.phone ?? "—"}
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-line bg-background-soft px-2 py-1">
-                <Send className="h-3 w-3 shrink-0" />
-                {clientContact.telegram ? formatTelegramHandle(clientContact.telegram) : "—"}
-              </span>
+              <DesignTaskClientContacts email={clientContact.email} phone={clientContact.phone} telegram={clientContact.telegram} />
               {selectedShareIds.length > 0 ? (
                 <Button
                   type="button"
@@ -9146,6 +9136,15 @@ export default function DesignTaskPage() {
               ) : null}
             </Button>
           </div>
+          {task ? (
+            <DesignTaskApprovalLink
+              task={task}
+              kind={kind}
+              files={designOutputFiles.filter((file) => file.output_kind === kind && selectedShareIdSet.has(`file:${file.id}`))}
+              fileLabel={(file) => getAttachmentDisplayFileName(file.file_name, file.storage_path, null)}
+              disabled={sendingToClientKind !== null}
+            />
+          ) : null}
         </div>
     );
 

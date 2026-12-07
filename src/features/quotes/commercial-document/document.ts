@@ -89,6 +89,8 @@ export type CommercialQuoteSection = {
     url: string;
     thumbUrl?: string;
     name: string;
+    /** Де файл лежить — для онлайн-погодження, яке підписує його саме. */
+    storage?: { bucket: string; path: string };
   }>;
   items: CommercialItemRow[];
   totalRange: MoneyRange;

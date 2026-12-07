@@ -17,6 +17,7 @@ export type NotificationCategoryKey =
   | "order_payment_check"
   | "order_documents"
   | "design"
+  | "customer_approval"
   | "contractor"
   | "team_events"
   | "team_absences"
@@ -52,6 +53,7 @@ export const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
   { key: "order_payment_check", label: "Перевірити оплату" },
   { key: "order_documents", label: "Документи замовникам" },
   { key: "design", label: "Дизайн-задачі" },
+  { key: "customer_approval", label: "Рішення замовника онлайн" },
   { key: "contractor", label: "Контрагенти" },
   { key: "team_events", label: "Події команди" },
   { key: "team_absences", label: "Заявки на відсутність" },
@@ -106,7 +108,9 @@ export function isCategoryVisibleForRole(key: NotificationCategoryKey, ctx: Role
       return access === "owner" || job === "seo" || ["manager", "sales_manager", "junior_sales_manager", "top_manager"].includes(job);
     case "supplier_new_models":
       return access === "owner" || job === "seo" || job === "it_specialist";
+    // Онлайн-погодження: той самий круг, що отримує статуси дизайну й КП.
     case "design":
+    case "customer_approval":
       return isQuoteWorker || isDesigner;
     // Нові прорахунки: власник, адміністратор, CEO і PM
     // (див. src/lib/notificationCategories.ts — тримати синхронно).
