@@ -84,8 +84,6 @@ test("вікно нової дизайн-задачі: порожні обов'�
   await expect(box.getByText("Оберіть замовника або ліда")).toBeVisible();
   await expect(box.getByText("Оберіть тип задачі")).toBeVisible();
   await expect(page.getByText(/Заповніть назву, клієнта, тип задачі/)).toBeVisible();
-  // TEMP-DUMP
-  console.log(`SHOT pomylky ${(await box.screenshot()).toString("base64")}`);
 
   // Заповнене поле перестає бути червоним одразу, без нової спроби.
   await box.getByLabel("Назва задачі").fill("Візуал футболок");
