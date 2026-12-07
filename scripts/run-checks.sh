@@ -51,6 +51,7 @@ FAST_CHECKS='
 прозорості токенів|node scripts/check-token-alpha.mjs
 розростання файлів|node scripts/check-file-growth.mjs
 розмір інструкцій|node scripts/check-instruction-size.mjs
+карта CRM|node scripts/check-project-map.mjs
 реєстр функцій|npm run check:functions --silent
 '
 
@@ -72,6 +73,7 @@ FULL_CHECKS='
 прозорості токенів|node scripts/check-token-alpha.mjs
 розростання файлів|node scripts/check-file-growth.mjs
 розмір інструкцій|node scripts/check-instruction-size.mjs
+карта CRM|node scripts/check-project-map.mjs
 знімок стеку|node scripts/check-stack-snapshot.mjs
 eval-сценарії|node scripts/check-eval-cases.mjs
 версія Node|node scripts/check-node-version.mjs

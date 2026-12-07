@@ -5,7 +5,9 @@
 [MODULES.md](MODULES.md)), схема — у [DB_MAP.md](DB_MAP.md). Номерів рядків тут
 навмисно немає: вони протухають. Для гігантів — [LARGE_FILES_MAP.md](LARGE_FILES_MAP.md).
 
-Знайшов, що карта бреше, — виправ рядок у тому ж PR.
+Карту стереже `scripts/check-project-map.mjs` (у `npm run check:fast` і CI): новий
+маршрут без рядка тут або шлях, якого вже немає, валять перевірку. Решту правок —
+у тому ж PR, де змінився код.
 
 ## Екрани → файли
 
@@ -28,9 +30,14 @@
 | Доступи учасників | `/settings/members` | `TeamMembersPage.tsx` | `lib/permissions.ts`, `lib/workspaceMemberDirectory.ts` |
 | Заявки (сайт / Instagram) | `/requests`, `/requests/:id` | `InstagramRequestsPage.tsx` | `features/instagramRequests/` |
 | Документи | `/documents` | `DocumentsPage.tsx` | `features/documents/` |
-| Постачальники | `/integrations/suppliers` | `SuppliersPage.tsx`, `SupplierPage.tsx` | `features/suppliers/suppliersCatalog.ts` |
+| Інтеграції, постачальники | `/integrations`, `/integrations/suppliers`, `/integrations/suppliers/:id`, `/integrations/nova-poshta` | `IntegrationsPage.tsx`, `SuppliersPage.tsx`, `SupplierPage.tsx`, `NovaPoshtaSettingsPage.tsx` | `features/suppliers/suppliersCatalog.ts`, `features/integrations/` |
 | Підрядники, склад зразків | `/contractors`, `/stock/samples` | `ContractorsPage.tsx`, `SampleStockPage.tsx` | — |
 | Дошка доробок (REQ-N) | `/dev/backlog` | `DevRequestsPage.tsx` | `features/devRequests/` |
+| Огляд, стрічка, «Мій хід», сповіщення | `/overview`, `/activity`, `/my-turn`, `/notifications` | `OverviewPage.tsx`, `ActivityPage.tsx`, `MyTurnPage.tsx`, `NotificationsPage.tsx` | `features/overview/`, `features/myTurn/`, `features/inbox/` |
+| Логістика, маркетинг, профіль | `/logistics`, `/marketing`, `/profile` | `LogisticsPage.tsx`, `MarketingPage.tsx`, `ProfilePage.tsx` | — |
+| Що нового, довідник | `/whats-new`, `/whats-new/features`, `/whats-new/handbook` | `WhatsNewPage.tsx`, `FeaturesPage.tsx`, `HandbookPage.tsx` | `features/features/` |
+| Розробка: релізи, стек, здоров'я | `/dev/releases`, `/dev/stack`, `/dev/health` | `ReleasesPage.tsx`, `StackPage.tsx`, `AdminObservabilityPage.tsx` | `features/stack/`, `features/observability/` |
+| Вхід і запрошення | `/login`, `/enter`, `/invite`, `/reset-password`, `/update-password` | `LoginPage` (у `App.tsx`), `EnterPage.tsx`, `InvitePage.tsx`, `ResetPasswordPage.tsx`, `UpdatePasswordPage.tsx` | `src/auth/AuthProvider.tsx` |
 
 Спільні контролі (поле, селект, діалог, шторка) — `src/components/ui/`. Перш ніж
 верстати своє, глянь там: ратчети `check:control-overrides` і `check:raw-tables`
@@ -69,7 +76,7 @@
 - `npm run e2e` — Playwright проти **бойової** бази, але лише на читання: запис
   фізично глушить `e2e/writeGuard.ts`. Ганяється щоночі (`.github/workflows/e2e.yml`).
 - Перевірка на тестовій базі з вигаданими даними — `npm run e2e:local`, опис у
-  `docs/E2E_LOCAL.md` (приїжджає з PR 10; доки його не злито — тільки `npm run e2e`).
+  docs/E2E_LOCAL.md (приїжджає з PR 10; доки його не злито — тільки `npm run e2e`).
 - CI на кожен PR — `.github/workflows/ci.yml` (типи, лінт, тести, борг компілятора).
 
 ## Пастки
