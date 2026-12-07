@@ -7,7 +7,7 @@
 - **Routes:** `/orders/customers` → `OrdersCustomersPage` (`src/pages/OrdersCustomersPage.tsx`, ~4,208 lines). Registered in `src/App.tsx:906`; tab-switched between "customers" and "leads" in one page.
 - **Feature dir:** none; components live in `src/components/customers/` (`PartyCreateDialog.tsx` + `partyCreate.ts` (єдине вікно створення), `useCustomerLeadCreate.tsx`, `PartyCardProvider.tsx` + `PartyCardHost.tsx` (картка на місці), `panel/` (бічні панелі), `card/`, `partyCardSave.ts`, `partyLinkedRecords.ts`, `DeliveryPointsSection.tsx`, `NovaPoshtaControls.tsx`).
 - **Key files:** `src/lib/customerLogo.ts` (logo ingest/normalize), `src/lib/customerDeliveryPoints.ts` (Логістика jsonb), `src/lib/customerLegalEntities.ts` (legal-entity jsonb), `src/lib/customerLtv.ts` (frontend-only LTV/RFM), `src/lib/companyNameSearch.ts` (Cyrillic-aware fuzzy match). API helpers in `src/lib/toshoApi.ts`: `listCustomersBySearch` (`:550`), `listLeadsBySearch` (`:656`), `listCustomerQuotes` (`:1933`).
-- **Main tables (`tosho`):** `customers`, `leads`, `crm_contacts` (see Gotchas — not used by the frontend). Repeatable data (`contacts`, `legal_entities`, `delivery_points`) lives as **jsonb columns**, not child tables.
+- **Main tables (`tosho`):** `customers`, `leads`. Repeatable data (`contacts`, `legal_entities`, `delivery_points`) lives as **jsonb columns**, not child tables.
 - **Access / permissions:** team-scoped RLS; quote-managers are further narrowed to their own rows in the page query (see Permissions).
 - **Workflow:** `CODEX_WORKFLOWS.md` §6 "Customers / Leads Change".
 - **Related:** [quotes.md](quotes.md) (`customer_id`/`customer_name` link), [orders-production.md](orders-production.md) (`loadDerivedOrders`), [logistics.md](logistics.md) (delivery points + Nova Poshta). Memory: [[project_customer_logistics]], [[project_customer_card_redesign]], [[project_nova_poshta_integration]].
@@ -27,12 +27,11 @@ Two sibling entities backed by two tables. A **lead** (`leads.company_name`) is 
 ## Permissions & access
 
 - RLS is team-scoped on `customers`/`leads`. In addition, the page **client-side narrows quote-managers to their own book**: when `isManagerUser` (`isQuoteManagerJobRole`, `OrdersCustomersPage.tsx:1138`), the query adds `manager_user_id.eq(userId)` (or `.or(manager_user_id, manager label)`); non-managers see all and get a manager filter dropdown (`:1840`).
-- `crm_contacts` has full RLS (`scripts/access-lockout.sql:238`) with inline membership + `is_user_blocked` lockout gating — consistent with the [[project_access_lockout]] model.
 - Writes (create/update/delete) go directly through the authenticated Supabase client; no privileged Netlify function in this module. Manager reassignment fires `notifyCustomerLeadManagerAssigned` (`workflowNotifications`).
 
 ## Gotchas / conservative zones
 
-- **`crm_contacts` is effectively dead in the frontend.** Zero references in `src/` — contacts are stored inline as the `contacts` jsonb on `customers`. The table exists only with RLS policies (`access-lockout.sql`) and a fayna-cleanup reference; treat it as legacy/reserved, not the contact source of truth. **(Uncertain: whether any non-tracked/legacy path still writes it.)**
+- **`crm_contacts` видалено 07.12.2026** (`scripts/drop-legacy-db-objects.sql`): таблиця була порожня й ніде не вживалась. Контакти живуть лише jsonb `contacts` на `customers`/`leads`.
 - **Nova Poshta refs are jsonb keys, not columns.** `np_city_ref`/`np_warehouse_ref` live inside each `delivery_points` entry (`customerDeliveryPoints.ts:29`), reserved so the NP API can backfill City/Warehouse refs without a schema change (Phase 1 autocomplete shipped — [[project_nova_poshta_integration]]). Do not add sibling `np_*` table columns.
 - **Two code paths, always.** Per §6, any identity/field change must be applied to **both** customer and lead branches, and downstream to quote/order/design quick views that match parties **by name**, not just id (`partyLinkedRecords.ts`) — a rename can silently orphan history.
 - **`payment_type`** is `"invoice" | "cash"` (`:1665`); anything not `"cash"` collapses to invoice. Cash mode is the [[project_customer_card_redesign]] feature.
