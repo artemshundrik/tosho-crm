@@ -13,6 +13,8 @@ import { readDesignTaskProductUrl, toDesignTaskProductUrl } from "@/lib/designTa
 import { supabase } from "@/lib/supabaseClient";
 import type { Json } from "@/lib/database.types";
 import { toast } from "sonner";
+import { DesignTaskPrintMethodRow } from "@/components/design/DesignTaskPrintMethod";
+import { readDesignTaskPrintMethod } from "@/lib/designTaskPrintMethod";
 
 type DesignTaskProductLinkProps = {
   url: string | null;
@@ -159,7 +161,8 @@ type DesignTaskProductSectionProps = {
   teamId: string | null;
   metadata: Record<string, unknown> | null | undefined;
   locked: boolean;
-  onUrlSaved: (nextUrl: string | null) => void;
+  /** Що змінилось у metadata після збереження — сторінка вливає це в задачу. */
+  onMetadataSaved: (patch: Record<string, unknown>) => void;
 };
 
 /**
@@ -173,26 +176,44 @@ export function DesignTaskProductSection({
   teamId,
   metadata,
   locked,
-  onUrlSaved,
+  onMetadataSaved,
 }: DesignTaskProductSectionProps) {
-  const save = async (nextUrl: string | null) => {
+  const savePatch = async (patch: Record<string, unknown>, errorText: string) => {
     if (!teamId) return false;
     const { error } = await supabase
       .from("activity_log")
-      .update({ metadata: { ...(metadata ?? {}), product_url: nextUrl } as Json })
+      .update({ metadata: { ...(metadata ?? {}), ...patch } as Json })
       .eq("id", taskId)
       .eq("team_id", teamId);
     if (error) {
-      toast.error("Не вдалося зберегти посилання на товар");
+      toast.error(errorText);
       return false;
     }
-    onUrlSaved(nextUrl);
+    onMetadataSaved(patch);
     return true;
   };
+  const save = (nextUrl: string | null) =>
+    savePatch({ product_url: nextUrl }, "Не вдалося зберегти посилання на товар");
+  const printMethod = readDesignTaskPrintMethod(metadata);
 
   return (
     <>
       {product ? <DesignTaskProductCard product={product} /> : null}
+      {/* У прорахункових задачах нанесення вже є в позиціях прорахунку, тож
+          рядок там показуємо, лише якщо тип таки вказали. */}
+      {standalone || printMethod ? (
+        <DesignTaskPrintMethodRow
+          teamId={teamId}
+          value={printMethod}
+          disabled={locked}
+          onSave={(next) =>
+            savePatch(
+              { print_method: next?.name ?? null, print_method_id: next && !next.id.startsWith("current:") ? next.id : null },
+              "Не вдалося зберегти тип нанесення"
+            )
+          }
+        />
+      ) : null}
       {standalone ? (
         <DesignTaskProductLink url={readDesignTaskProductUrl(metadata)} disabled={locked} onSave={save} />
       ) : null}

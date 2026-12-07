@@ -36,6 +36,8 @@ export type CustomerLeadPickerProps = {
   onCreateLead?: (name: string) => void;
   onClear?: () => void;
   chipLabel?: string;
+  /** Свій тригер замість чіпа (рядок властивості у вікні дизайн-задачі). */
+  trigger?: React.ReactNode;
   /** Там, де ліда обрати не можна, підказка про нього лише збиває. */
   searchPlaceholder?: string;
   popoverClassName?: string;
@@ -62,6 +64,7 @@ export const CustomerLeadPicker: React.FC<CustomerLeadPickerProps> = ({
   popoverClassName = "w-80 p-2",
   align = "start",
   maxVisible = 50,
+  trigger,
 }) => {
   const search = searchValue.trim();
   const listRef = React.useRef<HTMLDivElement | null>(null);
@@ -139,6 +142,7 @@ export const CustomerLeadPicker: React.FC<CustomerLeadPickerProps> = ({
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
+        {trigger ?? (
         <Chip
           size="md"
           icon={
@@ -161,6 +165,7 @@ export const CustomerLeadPicker: React.FC<CustomerLeadPickerProps> = ({
             ? `${selectedType === "lead" ? "Лід: " : ""}${chipLabelText}`
             : chipLabel}
         </Chip>
+        )}
       </PopoverTrigger>
       <PopoverContent className={popoverClassName} align={align}>
         <div className="space-y-2">
