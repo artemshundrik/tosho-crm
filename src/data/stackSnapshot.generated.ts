@@ -9,17 +9,17 @@
 import type { StackSnapshot } from "../lib/stack";
 
 export const STACK_SNAPSHOT: StackSnapshot = {
-  "generatedAt": "2026-11-10T15:02:27.362Z",
+  "generatedAt": "2026-12-07T11:42:13.973Z",
   "packages": [
     {
       "name": "@babel/core",
-      "version": "8.0.9",
+      "version": "8.1.5",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-08-29T14:12:19+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "1a7cd2c1",
-        "subject": "Перевірки перед пушем стали за 11 секунд замість двох хвилин"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Двигун обох розборів вище.",
       "homepage": "https://babel.dev/docs/en/next/babel-core",
@@ -29,13 +29,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@babel/eslint-parser",
-      "version": "8.0.7",
+      "version": "8.1.5",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-08-29T14:12:19+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "1a7cd2c1",
-        "subject": "Перевірки перед пушем стали за 11 секунд замість двох хвилин"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Дає тій одній перевірці читати TypeScript. Стоїть замість typescript-eslint, який тримав нас на шостій версії TypeScript.",
       "homepage": "https://babel.dev/",
@@ -44,13 +44,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@babel/parser",
-      "version": "8.0.8",
+      "version": "8.1.5",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-09-06T16:16:14+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "752978da",
-        "subject": "Розбирач викликів до бази — основа для перевірки, що зупинить мовчазні поломки"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Читає наш власний код як дерево, а не як текст. Потрібен перевірці, що звіряє кожен виклик до бази з тим, що в базі справді є: регулярки на цьому спотикались об згадку виклику в коментарі.",
       "homepage": "https://babel.dev/docs/en/next/babel-parser",
@@ -59,13 +59,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@babel/preset-react",
-      "version": "8.0.1",
+      "version": "8.1.5",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-08-29T14:12:19+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "1a7cd2c1",
-        "subject": "Перевірки перед пушем стали за 11 секунд замість двох хвилин"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Розбір JSX для парсера вище. Без нього перевірка бачить одну знахідку з п'ятнадцяти.",
       "homepage": "https://babel.dev/docs/en/next/babel-preset-react",
@@ -74,13 +74,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@babel/preset-typescript",
-      "version": "8.0.7",
+      "version": "8.1.5",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-08-29T14:12:19+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "1a7cd2c1",
-        "subject": "Перевірки перед пушем стали за 11 секунд замість двох хвилин"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Розбір TypeScript для парсера вище.",
       "homepage": "https://babel.dev/docs/en/next/babel-preset-typescript",
@@ -89,13 +89,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@fontsource-variable/inter",
-      "version": "5.3.0",
+      "version": "5.3.1",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-07-24T00:51:50+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "e4f87bcf",
-        "subject": "perf(fonts): self-host Inter замість Google Fonts CDN"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Шрифт Inter, покладений у наш бандл, щоб не тягнути його з чужого сервера.",
       "homepage": "https://fontsource.org/fonts/inter",
@@ -104,13 +104,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@fontsource-variable/onest",
-      "version": "5.3.1",
+      "version": "5.3.2",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-11-09T14:18:47+02:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "792a85da",
-        "subject": "Сторінка файлів для замовника тепер фірмова: чіткі макети, PDF гортається, усе завантажується одним архівом"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Шрифт сторінки файлів для замовника.",
       "homepage": "https://fontsource.org/fonts/onest",
@@ -122,10 +122,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "0.6.2",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-08-29T13:21:18+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "b6e69840",
-        "subject": "Великі підсумки більше не стрибають: число перекручується розряд за розрядом, а смуга часток росте разом із ним"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Крутить великі підсумки розряд за розрядом, коли сума міняється: «Витрати», картки «Огляду», сума прорахунку, лічильники «Релізів».",
       "homepage": "https://number-flow.barvian.me",
@@ -137,10 +137,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "2.1.10",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-09-14T10:40:41+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "c30ff681",
-        "subject": "Усі значки CRM тепер у стилі Phosphor: активний пункт меню заповнений, а кнопки оновлення, видалення, копіювання, пошуку, плюс і дзвіночок оживають під курсором"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Набір іконок Phosphor. Майже кожна іконка в CRM — звідси (через components/icons/appIcons).",
       "homepage": "https://phosphoricons.com",
@@ -149,13 +149,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@playwright/test",
-      "version": "1.64.1",
+      "version": "1.65.2",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-08-24T21:22:52+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "0b908f4c",
-        "subject": "Застосунок тепер проклацується в справжньому браузері, а не лише перевіряється по коду"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Ганяє зібраний застосунок у справжньому браузері й клацає по ньому, як людина: відкриває дошки, закриває вікна, шукає. Ловить те, чого не бачить жоден тест коду, — наприклад блимання сторінки при закритті вікна.",
       "homepage": "https://playwright.dev",
@@ -164,13 +164,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@radix-ui/react-alert-dialog",
-      "version": "1.2.1",
+      "version": "1.2.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2025-12-28T15:40:31+02:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "414eedfe",
-        "subject": "Initial commit"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Вікна підтвердження — «Точно видалити?».",
       "homepage": "https://radix-ui.com/primitives",
@@ -179,13 +179,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@radix-ui/react-avatar",
-      "version": "1.3.1",
+      "version": "1.3.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-08-23T17:47:00+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "e9a6e239",
-        "subject": "Оновлено півтора десятка бібліотек і викинуто ту, якою ніхто не користувався"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Аватарка з відкотом на монограму, коли фото не завантажилось.",
       "homepage": "https://radix-ui.com/primitives",
@@ -194,13 +194,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@radix-ui/react-checkbox",
-      "version": "1.4.1",
+      "version": "1.4.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-08-23T17:47:00+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "e9a6e239",
-        "subject": "Оновлено півтора десятка бібліотек і викинуто ту, якою ніхто не користувався"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Галочки у формах і списках.",
       "homepage": "https://radix-ui.com/primitives",
@@ -209,13 +209,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@radix-ui/react-dialog",
-      "version": "1.3.1",
+      "version": "1.3.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2025-12-28T15:40:31+02:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "414eedfe",
-        "subject": "Initial commit"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Модальні вікна: діалог замовника, форма прорахунку, палітра команд.",
       "homepage": "https://radix-ui.com/primitives",
@@ -224,13 +224,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@radix-ui/react-dropdown-menu",
-      "version": "2.2.1",
+      "version": "2.2.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2025-12-28T15:40:31+02:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "414eedfe",
-        "subject": "Initial commit"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Випадні меню: три крапки на картках і в рядках таблиць.",
       "homepage": "https://radix-ui.com/primitives",
@@ -239,13 +239,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@radix-ui/react-label",
-      "version": "2.1.17",
+      "version": "2.1.19",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-08-23T17:47:00+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "e9a6e239",
-        "subject": "Оновлено півтора десятка бібліотек і викинуто ту, якою ніхто не користувався"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Підписи до полів, привʼязані до самого поля.",
       "homepage": "https://radix-ui.com/primitives",
@@ -254,13 +254,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@radix-ui/react-popover",
-      "version": "1.3.1",
+      "version": "1.3.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2025-12-28T15:40:31+02:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "414eedfe",
-        "subject": "Initial commit"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Спливні картки біля елемента — як пояснення пакета на цій сторінці.",
       "homepage": "https://radix-ui.com/primitives",
@@ -269,13 +269,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@radix-ui/react-select",
-      "version": "2.4.1",
+      "version": "2.4.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2025-12-28T15:40:31+02:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "414eedfe",
-        "subject": "Initial commit"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Випадні списки вибору у формах.",
       "homepage": "https://radix-ui.com/primitives",
@@ -284,13 +284,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@radix-ui/react-separator",
-      "version": "1.2.0",
+      "version": "1.2.2",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-08-23T17:47:00+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "e9a6e239",
-        "subject": "Оновлено півтора десятка бібліотек і викинуто ту, якою ніхто не користувався"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Лінії-роздільники між блоками.",
       "homepage": "https://radix-ui.com/primitives",
@@ -299,13 +299,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@radix-ui/react-slot",
-      "version": "1.5.0",
+      "version": "1.5.2",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-08-23T17:47:00+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "e9a6e239",
-        "subject": "Оновлено півтора десятка бібліотек і викинуто ту, якою ніхто не користувався"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Дозволяє кнопці прикинутись посиланням, не дублюючи стилі.",
       "homepage": "https://radix-ui.com/primitives",
@@ -314,13 +314,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@radix-ui/react-tabs",
-      "version": "1.2.1",
+      "version": "1.2.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-08-23T17:47:00+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "e9a6e239",
-        "subject": "Оновлено півтора десятка бібліотек і викинуто ту, якою ніхто не користувався"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Вкладки — як «За шарами» / «За терміновістю» вгорі.",
       "homepage": "https://radix-ui.com/primitives",
@@ -329,13 +329,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@react-pdf/renderer",
-      "version": "4.9.0",
+      "version": "4.9.2",
       "layer": "platform",
       "dev": false,
-      "bumpedAt": "2026-08-23T17:47:00+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "e9a6e239",
-        "subject": "Оновлено півтора десятка бібліотек і викинуто ту, якою ніхто не користувався"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Збирає PDF-документи — рахунки, специфікації, договори.",
       "homepage": null,
@@ -344,28 +344,28 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@supabase/supabase-js",
-      "version": "2.118.0",
+      "version": "2.120.0",
       "layer": "data",
       "dev": false,
-      "bumpedAt": "2026-08-23T19:46:50+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "6a560aea",
-        "subject": "Статус прорахунку більше не можна зіпсувати невідомим значенням"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Через нього CRM говорить із базою: читає прорахунки, зберігає замовників, перевіряє права.",
       "homepage": null,
-      "usedIn": 121,
+      "usedIn": 123,
       "iconUrl": "https://github.com/supabase.png?size=64"
     },
     {
       "name": "@tailwindcss/vite",
-      "version": "4.3.3",
+      "version": "4.3.5",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-08-23T21:10:41+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "7a272fe4",
-        "subject": "Збірка застосунку стала швидшою в шість разів"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Підключає Tailwind до складальника: збирає CSS під час збірки.",
       "homepage": "https://tailwindcss.com",
@@ -374,28 +374,28 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@tanstack/react-query",
-      "version": "5.105.0",
+      "version": "5.108.6",
       "layer": "data",
       "dev": false,
-      "bumpedAt": "2026-08-23T17:47:00+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "e9a6e239",
-        "subject": "Оновлено півтора десятка бібліотек і викинуто ту, якою ніхто не користувався"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Памʼятає, що вже завантажено, і не питає базу двічі. Через нього ходять майже всі запити.",
       "homepage": "https://tanstack.com/query",
-      "usedIn": 33,
+      "usedIn": 34,
       "iconUrl": "https://www.google.com/s2/favicons?domain=tanstack.com&sz=128"
     },
     {
       "name": "@tanstack/react-virtual",
-      "version": "3.14.24",
+      "version": "3.14.32",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-08-21T12:32:46+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "080ba8a4",
-        "subject": "perf(дизайн): дошка тримає в браузері лише видимі картки — на третину менше роботи для сторінки"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Малює лише видимі рядки довгих списків. Без нього дошка з сотнями карток гальмувала б.",
       "homepage": "https://tanstack.com/virtual",
@@ -407,10 +407,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "7.0.1",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-08-24T15:50:59+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "1b7f37a8",
-        "subject": "Захист від втрати введеного тепер перевіряють тести, а не лише очі"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Додає до тестів зрозумілі перевірки про розмітку: «видно на екрані», «поле має таке значення».",
       "homepage": null,
@@ -422,10 +422,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "16.3.3",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-08-24T15:50:59+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "1b7f37a8",
-        "subject": "Захист від втрати введеного тепер перевіряють тести, а не лише очі"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Дає тестам справді намалювати компонент, а не лише порахувати його логіку: без цього не перевіриш, чи закрилось вікно й чи не спитало зайвого.",
       "homepage": null,
@@ -434,13 +434,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@testing-library/user-event",
-      "version": "14.6.8",
+      "version": "14.6.14",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-08-24T15:50:59+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "1b7f37a8",
-        "subject": "Захист від втрати введеного тепер перевіряють тести, а не лише очі"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Клікає й друкує в тестах так, як це робить людина, — з наведенням, фокусом і клавіатурою, а не одним синтетичним кліком.",
       "homepage": null,
@@ -449,13 +449,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@tiptap/extension-link",
-      "version": "3.32.1",
+      "version": "3.35.2",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-08-23T22:56:04+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "56ce4fcf",
-        "subject": "Редактор технічного завдання оновлено, а сторінка «Стек» навчилась не звинувачувати невинних"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Посилання в редакторі ТЗ.",
       "homepage": "https://tiptap.dev",
@@ -464,13 +464,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@tiptap/extension-underline",
-      "version": "3.32.1",
+      "version": "3.35.2",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-08-23T22:56:04+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "56ce4fcf",
-        "subject": "Редактор технічного завдання оновлено, а сторінка «Стек» навчилась не звинувачувати невинних"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Підкреслення в редакторі ТЗ.",
       "homepage": "https://tiptap.dev",
@@ -479,13 +479,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@tiptap/pm",
-      "version": "3.32.1",
+      "version": "3.35.2",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-08-23T22:56:04+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "56ce4fcf",
-        "subject": "Редактор технічного завдання оновлено, а сторінка «Стек» навчилась не звинувачувати невинних"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Рушій ProseMirror, на якому побудований редактор ТЗ. У коді не викликається — його вимагають самі розширення tiptap.",
       "homepage": "https://tiptap.dev",
@@ -495,13 +495,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@tiptap/react",
-      "version": "3.32.1",
+      "version": "3.35.2",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-08-23T22:56:04+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "56ce4fcf",
-        "subject": "Редактор технічного завдання оновлено, а сторінка «Стек» навчилась не звинувачувати невинних"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Редактор технічного завдання: жирний, списки, посилання.",
       "homepage": "https://tiptap.dev",
@@ -510,13 +510,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@tiptap/starter-kit",
-      "version": "3.32.1",
+      "version": "3.35.2",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-08-23T22:56:04+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "56ce4fcf",
-        "subject": "Редактор технічного завдання оновлено, а сторінка «Стек» навчилась не звинувачувати невинних"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Базовий набір можливостей редактора ТЗ.",
       "homepage": "https://tiptap.dev",
@@ -525,13 +525,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@types/node",
-      "version": "24.19.2",
+      "version": "24.19.4",
       "layer": "platform",
       "dev": true,
-      "bumpedAt": "2025-12-28T15:40:31+02:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "414eedfe",
-        "subject": "Initial commit"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Опис типів Node для коду, що працює на сервері.",
       "homepage": null,
@@ -548,10 +548,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "1.3.10",
       "layer": "platform",
       "dev": true,
-      "bumpedAt": "2026-11-08T16:21:41+02:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "3a3c9c1c",
-        "subject": "Звіти в Telegram-боті тепер приходять красивими картками: план на день, підсумок із графіком, команда з аватарками"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Опис типів бібліотеки контурів шрифту.",
       "homepage": null,
@@ -560,13 +560,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@types/react",
-      "version": "19.3.0",
+      "version": "19.3.3",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-10-29T18:55:38+02:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "6c5ffb82",
-        "subject": "CRM працює на React 19.3: сторінки не чекають одна на одну під час важкого перемальовування"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Опис типів React для перевірки типів.",
       "homepage": null,
@@ -579,10 +579,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "19.3.0",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-10-29T18:55:38+02:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "6c5ffb82",
-        "subject": "CRM працює на React 19.3: сторінки не чекають одна на одну під час важкого перемальовування"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Опис типів react-dom.",
       "homepage": null,
@@ -595,10 +595,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "3.6.4",
       "layer": "platform",
       "dev": true,
-      "bumpedAt": "2026-07-25T18:16:21+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "af672104",
-        "subject": "fix(finance): полагодити нагадування про платежі + тести на резолвер"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Опис типів бібліотеки пуш-сповіщень.",
       "homepage": null,
@@ -607,13 +607,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@vitejs/plugin-react",
-      "version": "6.1.2",
+      "version": "6.3.1",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-08-23T21:10:41+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "7a272fe4",
-        "subject": "Збірка застосунку стала швидшою в шість разів"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Навчає складальник розуміти React.",
       "homepage": null,
@@ -625,10 +625,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "1.0.0",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-08-21T12:03:25+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "ae13e6c3",
-        "subject": "chore(надійність): борг перед React Compiler більше не може рости непомітно"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "React Compiler: сам розставляє оптимізації, які раніше писали руками.",
       "homepage": null,
@@ -641,10 +641,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "0.7.1",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2025-12-28T15:40:31+02:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "414eedfe",
-        "subject": "Initial commit"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Описує варіанти вигляду компонента (розмір, тон) без каші з умов у класах.",
       "homepage": null,
@@ -656,10 +656,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "2.1.1",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2025-12-28T15:40:31+02:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "414eedfe",
-        "subject": "Initial commit"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Крихітний помічник: склеює класи, пропускаючи порожні й вимкнені.",
       "homepage": null,
@@ -671,10 +671,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "1.1.1",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2025-12-28T15:40:31+02:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "414eedfe",
-        "subject": "Initial commit"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Рушій палітри команд — того вікна, що відкривається на Cmd+K.",
       "homepage": null,
@@ -686,10 +686,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "4.4.0",
       "layer": "data",
       "dev": false,
-      "bumpedAt": "2026-09-02T23:52:43+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "2db7365d",
-        "subject": "Дати в CRM працюють на новій версії бібліотеки, з підтримкою часових зон"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Робота з датами: дедлайни, періоди, «3 дні тому».",
       "homepage": null,
@@ -698,13 +698,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "dompurify",
-      "version": "3.4.17",
+      "version": "3.5.1",
       "layer": "data",
       "dev": false,
-      "bumpedAt": "2026-08-23T17:47:00+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "e9a6e239",
-        "subject": "Оновлено півтора десятка бібліотек і викинуто ту, якою ніхто не користувався"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Чистить HTML від чужого коду перед показом — захист від підстановки скриптів.",
       "homepage": null,
@@ -713,13 +713,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "eslint",
-      "version": "10.13.0",
+      "version": "10.16.0",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-08-25T18:41:40+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "8ecf8f82",
-        "subject": "Помилки в журналі тепер показують причину, а не лише наслідок"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Лишився заради однієї перевірки — боргу перед React Compiler. Ті п'ять правил oxlint поки не тягне, тож вони ганяються окремо в CI.",
       "homepage": "https://eslint.org",
@@ -732,10 +732,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "7.1.1",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-08-23T20:50:06+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "83e0b104",
-        "subject": "Пульс команди більше не буває порожнім, коли події встигають раніше за список людей"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Правила про React-хуки — саме він знайшов порожній Пульс. Заради нього ESLint і лишили.",
       "homepage": "https://react.dev/",
@@ -747,8 +747,11 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "0.8.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": null,
-      "bumpCommit": null,
+      "bumpedAt": "2026-11-10T17:05:05+02:00",
+      "bumpCommit": {
+        "sha": "ed290c7",
+        "subject": "Договір, підписаний поза CRM, тепер можна внести у Word, ODT, RTF, з фото айфона (HEIC) чи скану TIFF, а не лише PDF і фото"
+      },
       "description": "Розпаковує DOCX і ODT у браузері: з договору у Word дістаємо текст, щоб CRM розпізнала номер і дату.",
       "homepage": "https://101arrowz.github.io/fflate",
       "usedIn": 2,
@@ -759,8 +762,11 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "1.6.6",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": null,
-      "bumpCommit": null,
+      "bumpedAt": "2026-11-10T17:05:05+02:00",
+      "bumpCommit": {
+        "sha": "ed290c7",
+        "subject": "Договір, підписаний поза CRM, тепер можна внести у Word, ODT, RTF, з фото айфона (HEIC) чи скану TIFF, а не лише PDF і фото"
+      },
       "description": "Перетворює фото з айфона (HEIC) на JPG, коли браузер сам не вміє; вантажиться лише в мить вибору такого файлу.",
       "homepage": null,
       "usedIn": 1,
@@ -771,10 +777,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "30.1.3",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-09-06T12:34:19+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "35345896",
-        "subject": "Тести й карта бандла працюють на свіжих мажорних версіях інструментів"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Підроблений браузер для тестів, які працюють із розміткою.",
       "homepage": null,
@@ -784,13 +790,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "netlify-cli",
-      "version": "27.16.0",
+      "version": "27.23.0",
       "layer": "platform",
       "dev": true,
-      "bumpedAt": "2026-09-06T13:02:27+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "ed095f6f",
-        "subject": "Локальна перевірка Netlify-функцій працює на свіжій версії CLI"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Інструмент Netlify: піднімає функції локально, щоб перевіряти їх до викочування.",
       "homepage": null,
@@ -802,10 +808,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "1.3.4",
       "layer": "platform",
       "dev": false,
-      "bumpedAt": "2026-11-08T16:21:41+02:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "3a3c9c1c",
-        "subject": "Звіти в Telegram-боті тепер приходять красивими картками: план на день, підсумок із графіком, команда з аватарками"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Перетворює текст на контури, щоб кирилиця на картках Telegram малювалась без системних шрифтів.",
       "homepage": null,
@@ -814,13 +820,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "oxlint",
-      "version": "1.90.0",
+      "version": "1.97.0",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-08-29T14:12:19+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "1a7cd2c1",
-        "subject": "Перевірки перед пушем стали за 11 секунд замість двох хвилин"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Лінт: шукає підозрілі місця в коді за правилами. Написаний на Rust — увесь проєкт за 2 с замість 98,6 в ESLint.",
       "homepage": "https://oxc.rs/docs/guide/usage/linter",
@@ -829,13 +835,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "pdfjs-dist",
-      "version": "6.4.299",
+      "version": "6.5.438",
       "layer": "platform",
       "dev": false,
-      "bumpedAt": "2026-08-23T18:14:42+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "3bc001d2",
-        "subject": "Закрито дві дірки безпеки: присланий PDF більше не виконує чужий код у вкладці"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Малює прев'ю PDF-вкладень прямо в браузері.",
       "homepage": "https://mozilla.github.io/pdf.js/",
@@ -847,14 +853,14 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "19.3.1",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-10-29T18:55:38+02:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "6c5ffb82",
-        "subject": "CRM працює на React 19.3: сторінки не чекають одна на одну під час важкого перемальовування"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Основа всього інтерфейсу: перетворює дані на те, що видно на екрані, і сам вирішує, що перемалювати.",
       "homepage": "https://react.dev/",
-      "usedIn": 444,
+      "usedIn": 450,
       "peerRequired": true,
       "iconUrl": "https://www.google.com/s2/favicons?domain=react.dev&sz=128"
     },
@@ -863,10 +869,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "10.0.2",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-08-23T22:41:44+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "9d3adbfd",
-        "subject": "Календар переїхав на нову версію, і React 19 більше не тримається силою"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Календар вибору дати — той, що випадає в полях дедлайнів.",
       "homepage": "https://daypicker.dev",
@@ -878,10 +884,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "19.3.1",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-10-29T18:55:38+02:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "6c5ffb82",
-        "subject": "CRM працює на React 19.3: сторінки не чекають одна на одну під час важкого перемальовування"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Частина React, яка власне малює в браузері.",
       "homepage": "https://react.dev/",
@@ -891,13 +897,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "react-easy-crop",
-      "version": "6.2.4",
+      "version": "6.2.5",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-09-06T12:43:29+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "cbb330d6",
-        "subject": "Кадрування фото профілю менше смикається при зміні розміру вікна"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Обрізання картинки при завантаженні аватарки чи лого.",
       "homepage": "https://ValentinH.github.io/react-easy-crop/",
@@ -906,13 +912,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "react-router-dom",
-      "version": "7.18.5",
+      "version": "7.18.7",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-08-23T17:47:00+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "e9a6e239",
-        "subject": "Оновлено півтора десятка бібліотек і викинуто ту, якою ніхто не користувався"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Адреси сторінок: що показати на /orders/estimates і як переходити між розділами без перезавантаження.",
       "homepage": null,
@@ -921,13 +927,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "recharts",
-      "version": "3.10.1",
+      "version": "3.11.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-08-23T17:47:00+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "e9a6e239",
-        "subject": "Оновлено півтора десятка бібліотек і викинуто ту, якою ніхто не користувався"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Графіки: стовпчики й площі на сторінках аналітики.",
       "homepage": null,
@@ -936,13 +942,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "rollup-plugin-visualizer",
-      "version": "7.1.1",
+      "version": "7.3.0",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-09-06T12:34:19+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "35345896",
-        "subject": "Тести й карта бандла працюють на свіжих мажорних версіях інструментів"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Малює карту бандла: що саме займає місце. Вмикається тільки вручну.",
       "homepage": null,
@@ -951,17 +957,17 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "sharp",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "layer": "platform",
       "dev": false,
-      "bumpedAt": "2026-09-18T13:11:45+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "68e2ea30",
-        "subject": "Закрито дірку безпеки в обробці картинок: підроблене зображення з чужого сайту більше не може виконати код на сервері"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Обробка зображень на сервері: стискає й переганяє у webp картинки каталогу.",
       "homepage": "https://sharp.pixelplumbing.com",
-      "usedIn": 21,
+      "usedIn": 25,
       "iconUrl": "https://www.google.com/s2/favicons?domain=sharp.pixelplumbing.com&sz=128"
     },
     {
@@ -969,25 +975,25 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "2.0.8",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-08-23T17:47:00+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "e9a6e239",
-        "subject": "Оновлено півтора десятка бібліотек і викинуто ту, якою ніхто не користувався"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Спливні повідомлення в кутку: «Збережено», «Не вийшло».",
       "homepage": "https://sonner.emilkowal.ski/",
-      "usedIn": 109,
+      "usedIn": 113,
       "iconUrl": "https://www.google.com/s2/favicons?domain=sonner.emilkowal.ski&sz=128"
     },
     {
       "name": "tailwind-merge",
-      "version": "3.7.0",
+      "version": "3.7.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-08-23T17:47:00+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "e9a6e239",
-        "subject": "Оновлено півтора десятка бібліотек і викинуто ту, якою ніхто не користувався"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Розв'язує суперечки між класами Tailwind, коли їх складають із кількох джерел.",
       "homepage": null,
@@ -996,13 +1002,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "tailwindcss",
-      "version": "4.3.3",
+      "version": "4.3.5",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-08-23T21:10:41+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "7a272fe4",
-        "subject": "Збірка застосунку стала швидшою в шість разів"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Спосіб писати стилі короткими класами прямо в розмітці. Уся зовнішність CRM тримається на ньому.",
       "homepage": "https://tailwindcss.com",
@@ -1015,10 +1021,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "1.0.7",
       "layer": "screen",
       "dev": true,
-      "bumpedAt": "2025-12-28T15:40:31+02:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "414eedfe",
-        "subject": "Initial commit"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Готові анімації для Tailwind: появи, зникнення, плавні переходи панелей.",
       "homepage": null,
@@ -1030,10 +1036,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "7.0.2",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-09-06T13:02:27+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "ed095f6f",
-        "subject": "Локальна перевірка Netlify-функцій працює на свіжій версії CLI"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Перевіряє типи: ловить помилки до запуску, а не в проді. Версія 7 — перевірка за 2,6 с замість 16.",
       "homepage": "https://www.typescriptlang.org/",
@@ -1042,13 +1048,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "vite",
-      "version": "8.3.5",
+      "version": "8.4.1",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-08-23T21:10:41+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "7a272fe4",
-        "subject": "Збірка застосунку стала швидшою в шість разів"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Складальник: перетворює сотні файлів коду на кілька, які розуміє браузер. Він же тримає локальний сервер для перевірок.",
       "homepage": "https://vite.dev",
@@ -1058,17 +1064,17 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "vitest",
-      "version": "5.0.5",
+      "version": "5.1.2",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-09-06T12:34:19+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "35345896",
-        "subject": "Тести й карта бандла працюють на свіжих мажорних версіях інструментів"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Тести. Ті самі, що ганяються перед кожним пушем.",
       "homepage": "https://vitest.dev",
-      "usedIn": 312,
+      "usedIn": 325,
       "peerRequired": true,
       "iconUrl": "https://www.google.com/s2/favicons?domain=vitest.dev&sz=128"
     },
@@ -1077,10 +1083,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "3.6.7",
       "layer": "platform",
       "dev": false,
-      "bumpedAt": "2026-08-24T13:52:17+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "2cc0887e",
-        "subject": "Функції доступів і кадрових рішень тепер перевіряють, що їм прислали"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Надсилає пуш-сповіщення в браузер.",
       "homepage": null,
@@ -1092,10 +1098,10 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "0.20.3",
       "layer": "screen",
       "dev": false,
-      "bumpedAt": "2026-09-01T16:59:30+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "af69a962",
-        "subject": "Ексельку від клієнта тепер читає модель, а не менеджер очима"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Читає ексельки клієнтів прямо в браузері: з них імпортуються позиції прорахунку. Береться з офіційного CDN SheetJS, а не з npm, — у npm лишилась версія 2022 року з дірками розбору, а розбираємо ми саме чужі файли.",
       "homepage": "https://sheetjs.com/",
@@ -1107,14 +1113,14 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "version": "4.6.7",
       "layer": "platform",
       "dev": false,
-      "bumpedAt": "2026-08-24T13:52:17+03:00",
+      "bumpedAt": "2026-11-10T10:56:11+02:00",
       "bumpCommit": {
-        "sha": "2cc0887e",
-        "subject": "Функції доступів і кадрових рішень тепер перевіряють, що їм прислали"
+        "sha": "8e5cd37",
+        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
       },
       "description": "Перевіряє, що дані, які прийшли ззовні, справді такі, як ми чекаємо: серверні функції звіряють із нею тіло запиту.",
       "homepage": "https://zod.dev",
-      "usedIn": 31,
+      "usedIn": 32,
       "iconUrl": "https://www.google.com/s2/favicons?domain=zod.dev&sz=128"
     }
   ],
@@ -1129,12 +1135,12 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     }
   ],
   "guards": [],
-  "tests": 3732,
-  "testFiles": 310,
+  "tests": 3870,
+  "testFiles": 323,
   "lintStubs": 28,
   "node": "24",
-  "netlifyFunctions": 53,
-  "sourceLines": 355999,
+  "netlifyFunctions": 54,
+  "sourceLines": 360415,
   "automation": {
     "workflows": [
       {
@@ -1142,6 +1148,12 @@ export const STACK_SNAPSHOT: StackSnapshot = {
         "name": "Перевірки",
         "cron": null,
         "trigger": "на пуш, на PR"
+      },
+      {
+        "file": "db-migrations.yml",
+        "name": "Схема бази після злиття",
+        "cron": null,
+        "trigger": "на пуш"
       },
       {
         "file": "e2e.yml",
