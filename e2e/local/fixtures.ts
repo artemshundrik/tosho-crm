@@ -168,8 +168,21 @@ export async function openMenu(
   trigger: import("@playwright/test").Locator,
   item: import("@playwright/test").Locator
 ): Promise<void> {
+  const page = trigger.page();
+  let attempt = 0;
   await expect(async () => {
+    attempt += 1;
     if (!(await item.isVisible())) await trigger.click({ timeout: 3_000 });
-    await expect(item).toBeVisible({ timeout: 2_000 });
+    try {
+      await expect(item).toBeVisible({ timeout: 2_000 });
+    } catch (error) {
+      const popovers = await page
+        .locator("[data-radix-popper-content-wrapper]")
+        .evaluateAll((nodes) =>
+          nodes.map((n) => `[${(n.firstElementChild as HTMLElement | null)?.dataset.state ?? "?"}] ${(n as HTMLElement).innerText.replace(/\s+/g, " ").slice(0, 300)}`)
+        );
+      console.log(`[menu] спроба ${attempt}: поповерів ${popovers.length}: ${JSON.stringify(popovers)}`);
+      throw error;
+    }
   }).toPass({ timeout: 20_000, intervals: [300, 600, 1_000] });
 }

@@ -27,8 +27,10 @@ test.describe("Прорахунки", () => {
     await waitForBody(page);
 
     await page.getByRole("button", { name: "Новий прорахунок" }).click();
-    const dialog = page.getByRole("dialog").first();
-    await expect(dialog.getByText("Для кого й що рахуємо.")).toBeVisible();
+    // CSS, а не getByRole: поповер теж role="dialog", а відкритий поповер
+    // ховає вікно від дерева доступності (aria-hidden), і роль його губить.
+    const dialog = page.locator('[role="dialog"]').filter({ hasText: "Для кого й що рахуємо." });
+    await expect(dialog).toBeVisible();
 
     // Замовник. Дедлайн у майстрі навмисно необов'язковий (QuoteWizardDialog.tsx).
     const school = page.locator("[data-radix-popper-content-wrapper]").getByRole("button", { name: /IT-школа «Код»/ }).first();
@@ -68,8 +70,8 @@ test.describe("Дизайн", () => {
     await waitForBody(page);
 
     await page.getByRole("button", { name: "Нова дизайн-задача" }).first().click();
-    const dialog = page.getByRole("dialog").first();
-    await expect(dialog.getByText("Нова дизайн-задача · без прорахунку")).toBeVisible();
+    const dialog = page.locator('[role="dialog"]').filter({ hasText: "Нова дизайн-задача · без прорахунку" });
+    await expect(dialog).toBeVisible();
 
     await dialog.getByLabel("Назва задачі").fill(title);
     const visualization = page.getByRole("button", { name: "Візуалізація/адаптація" });
