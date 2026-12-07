@@ -52,6 +52,8 @@ export function QuoteOfferSend(props: {
         previewHtml={offer.previewHtml}
         format={offer.format}
         onFormatChange={offer.setFormat}
+        approvalUrl={offer.approvalUrl}
+        creatingLink={offer.creatingLink}
         validUntil={offer.validUntil}
         onValidUntilChange={offer.setValidUntil}
         includeVisualizations={offer.includeVisualizations}

@@ -1,5 +1,6 @@
-import { AlertTriangle, Download, FileDown, Loader2, Printer } from "@/components/icons/appIcons";
+import { AlertTriangle, Download, FileDown, Link2, Loader2, Printer } from "@/components/icons/appIcons";
 
+import { ApprovalLinkPanel } from "@/components/customer-approval/ApprovalLinkPanel";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -16,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { executorBadge } from "@/features/orders/orderExecutor";
 import { cn } from "@/lib/utils";
 
-import type { OfferFormat } from "./useQuoteOfferSend";
+import type { OfferSendMode } from "./useQuoteOfferSend";
 import type { QuoteSellerState } from "./useQuoteSeller";
 
 /**
@@ -31,7 +32,7 @@ import type { QuoteSellerState } from "./useQuoteSeller";
  * 6–10 секунд (див. `useQuoteOfferSend`).
  */
 
-const FORMATS: Array<{ value: OfferFormat; label: string; hint: string }> = [
+const FORMATS: Array<{ value: OfferSendMode; label: string; hint: string }> = [
   {
     value: "pdf",
     label: "PDF",
@@ -43,18 +44,25 @@ const FORMATS: Array<{ value: OfferFormat; label: string; hint: string }> = [
     hint: "Таблиця з рядком на кожен тираж; числа лишаються числами, їх можна рахувати.",
   },
   { value: "print", label: "Друк", hint: "Одразу на принтер, без файла." },
+  {
+    value: "link",
+    label: "Посилання",
+    hint: "Сторінка для замовника: він гляне КП і макети з телефона, обере тираж і натисне «Погоджую» або «Потрібні правки». Рішення прийде вам сповіщенням, статус зміниться сам.",
+  },
 ];
 
-const SUBMIT_LABEL: Record<OfferFormat, string> = {
+const SUBMIT_LABEL: Record<OfferSendMode, string> = {
   pdf: "Зберегти PDF",
   xlsx: "Завантажити Excel",
   print: "Друкувати",
+  link: "Створити посилання",
 };
 
-const SUBMIT_ICON: Record<OfferFormat, typeof FileDown> = {
+const SUBMIT_ICON: Record<OfferSendMode, typeof FileDown> = {
   pdf: FileDown,
   xlsx: Download,
   print: Printer,
+  link: Link2,
 };
 
 export function QuoteOfferSendDialog(props: {
@@ -65,8 +73,11 @@ export function QuoteOfferSendDialog(props: {
   building: boolean;
   error: string | null;
   previewHtml: string;
-  format: OfferFormat;
-  onFormatChange: (format: OfferFormat) => void;
+  format: OfferSendMode;
+  onFormatChange: (format: OfferSendMode) => void;
+  /** Створене посилання на погодження — показується замість кнопки «Створити». */
+  approvalUrl?: string | null;
+  creatingLink?: boolean;
   validUntil: string;
   onValidUntilChange: (value: string) => void;
   includeVisualizations: boolean;
@@ -84,6 +95,20 @@ export function QuoteOfferSendDialog(props: {
   const SubmitIcon = SUBMIT_ICON[props.format];
   const ready = !props.building && !props.error && Boolean(props.previewHtml);
   const seller = props.seller?.available ? props.seller : null;
+  const linkDone = props.format === "link" && Boolean(props.approvalUrl);
+  const markSentField = (
+    <label className="flex cursor-pointer items-start gap-2.5 text-sm md:items-center">
+      <Checkbox
+        checked={props.markSent}
+        onCheckedChange={(value) => props.onMarkSentChange(value === true)}
+        className="max-md:mt-0.5"
+      />
+      <span>
+        Позначити як надіслану{" "}
+        <span className="text-muted-foreground">— дата й формат підуть у стрічку</span>
+      </span>
+    </label>
+  );
 
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
@@ -101,8 +126,10 @@ export function QuoteOfferSendDialog(props: {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-          <div className="flex min-h-0 flex-1 flex-col gap-3 p-5 md:border-r md:border-line-subtle">
+        {/* Телефон: прев'ю ховаємо (масштабований A4 на 390 px не читається й
+            налазив на поля), а налаштування гортаються. */}
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
+          <div className="flex flex-col gap-3 p-5 empty:hidden max-md:pb-0 md:min-h-0 md:flex-1 md:border-r md:border-line-subtle">
             {props.building ? (
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -119,7 +146,7 @@ export function QuoteOfferSendDialog(props: {
               /* 794 px — ширина сторінки A4 у документі; масштабуємо її під
                  колонку, щоб прев'ю лишалось тим самим документом, а не його
                  вузькою версією. */
-              <div className="min-h-[320px] flex-1 overflow-hidden rounded-xl border border-line bg-tint-subtle">
+              <div className="hidden min-h-[320px] flex-1 overflow-hidden rounded-xl border border-line bg-tint-subtle md:block">
                 <div className="h-full w-full origin-top-left scale-[0.72]" style={{ width: "139%", height: "139%" }}>
                   <iframe
                     title="Прев'ю пропозиції"
@@ -132,7 +159,8 @@ export function QuoteOfferSendDialog(props: {
             ) : null}
           </div>
 
-          <div className="flex w-full shrink-0 flex-col gap-5 overflow-y-auto p-5 md:w-[320px]">
+          <div className="flex w-full shrink-0 flex-col gap-5 p-5 md:w-[320px] md:overflow-y-auto">
+            {props.approvalUrl ? <ApprovalLinkPanel url={props.approvalUrl} /> : null}
             {/* Продавець — ПЕРШИМ і обов'язковим (власник, 07.12.2026): від нього
                 залежить ПДВ у цінах, і саме його замовник побачить у шапці. */}
             {seller ? (
@@ -227,6 +255,8 @@ export function QuoteOfferSendDialog(props: {
               </label>
             ) : null}
 
+            <div className="md:hidden">{markSentField}</div>
+
             {props.itemsWithoutPhoto.length > 0 ? (
               <div className="flex items-start gap-2 rounded-lg border border-warning-soft-border bg-warning-soft px-3 py-2.5 text-xs leading-relaxed text-warning-foreground">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
@@ -240,25 +270,26 @@ export function QuoteOfferSendDialog(props: {
           </div>
         </div>
 
-        <DialogFooter className="shrink-0 items-center border-t border-line-subtle px-5 py-4 sm:justify-between">
-          <label className="flex cursor-pointer items-center gap-2.5 text-sm">
-            <Checkbox
-              checked={props.markSent}
-              onCheckedChange={(value) => props.onMarkSentChange(value === true)}
-            />
-            <span>
-              Позначити як надіслану{" "}
-              <span className="text-muted-foreground">— дата й формат підуть у стрічку</span>
-            </span>
-          </label>
+        <DialogFooter className="shrink-0 border-t border-line-subtle px-5 py-4 md:items-center sm:justify-between">
+          {/* На телефоні підвал робить кожну кнопку (і чекбокс теж) на всю
+              ширину, тож галочка живе в колонці налаштувань. */}
+          <span className="max-md:hidden">{markSentField}</span>
           <div className="flex items-center gap-2">
           <Button variant="ghost" onClick={() => props.onOpenChange(false)}>
             Скасувати
           </Button>
-          <Button disabled={!ready || Boolean(props.sellerIssue)} onClick={props.onSubmit}>
-            <SubmitIcon className="mr-1.5 h-4 w-4" />
-            {SUBMIT_LABEL[props.format]}
-          </Button>
+          {linkDone ? (
+            <Button onClick={props.onSubmit}>Готово</Button>
+          ) : (
+            <Button
+              disabled={!ready || Boolean(props.sellerIssue) || props.creatingLink}
+              loading={props.creatingLink}
+              onClick={props.onSubmit}
+            >
+              <SubmitIcon className="mr-1.5 h-4 w-4" />
+              {SUBMIT_LABEL[props.format]}
+            </Button>
+          )}
           </div>
         </DialogFooter>
       </DialogContent>

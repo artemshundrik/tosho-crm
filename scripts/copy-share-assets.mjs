@@ -16,6 +16,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const target = join(root, "public/share/vendor");
 const pdfjs = join(root, "node_modules/pdfjs-dist");
 const onest = join(root, "node_modules/@fontsource-variable/onest/files");
+// Inter — шрифт самої CRM; ним складено сторінку погодження і (з 07.12.2026) сторінку файлів.
+const inter = join(root, "node_modules/@fontsource-variable/inter/files");
 
 rmSync(target, { recursive: true, force: true });
 mkdirSync(target, { recursive: true });
@@ -32,4 +34,8 @@ cpSync(join(pdfjs, "wasm"), join(target, "wasm"), {
 
 for (const subset of ["cyrillic", "latin"]) {
   cpSync(join(onest, `onest-${subset}-wght-normal.woff2`), join(target, `onest-${subset}.woff2`));
+}
+
+for (const subset of ["cyrillic", "latin"]) {
+  cpSync(join(inter, `inter-${subset}-wght-normal.woff2`), join(target, `inter-${subset}.woff2`));
 }

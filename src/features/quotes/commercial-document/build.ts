@@ -315,7 +315,7 @@ export async function buildCommercialDocument(
     ])
   );
 
-  const visualizationsByQuoteId = new Map<string, Array<{ url: string; thumbUrl?: string; name: string }>>();
+  const visualizationsByQuoteId = new Map<string, CommercialQuoteSection["visualizations"]>();
   const seenVisualPaths = new Map<string, Set<string>>();
   const typedVisualizations = ((visualizationRows ?? []) as unknown) as Array<{
     quote_id?: string | null;
@@ -360,6 +360,7 @@ export async function buildCommercialDocument(
       url: signedUrl,
       thumbUrl,
       name: row.file_name ?? "visualization",
+      storage: { bucket: row.storage_bucket, path: storagePath },
     });
     visualizationsByQuoteId.set(quoteId, list);
     const seen = seenVisualPaths.get(quoteId) ?? new Set<string>();

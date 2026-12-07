@@ -6,7 +6,10 @@
  * CRM заради однієї кнопки.
  */
 
+import { BRAND_BASE_CSS, BRAND_FONT_PRELOAD, LOGO_ON_DARK, brandFooter, escapeHtml } from "./customerPageBrand";
 import { fileExtension, fileKind, renderFormatArt, sourceOpensIn } from "./fileFormatArt";
+
+export { escapeHtml };
 
 export type FileSharePageFile = {
   name: string;
@@ -25,42 +28,31 @@ export type FileSharePageInput = {
   openIndex?: number;
 };
 
-export function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-const STYLE = `
-@font-face{font-family:Onest;src:url(/share/vendor/onest-cyrillic.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:Onest;src:url(/share/vendor/onest-latin.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-:root{color-scheme:light;--text:#111110;--muted:#6A6A65;--line:#E9E9E4;--plate:#F3F3EF;--tile:#F6F6F3}
-body{margin:0;background:#fff;color:var(--text);font:16px/1.5 Onest,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}
-.wrap{max-width:1200px;margin:0 auto;padding-left:24px;padding-right:24px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:96px}
-.logo{height:32px;width:auto;display:block}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:var(--text);color:#fff;font-family:inherit;font-size:15px;font-weight:500;line-height:1.2;cursor:pointer;white-space:nowrap;transition:background-color .15s ease}
-.btn:hover{background:#2C2C2A}
-.btn:disabled{cursor:progress;background:#2C2C2A}
-.btn svg{width:18px;height:18px;flex:none}
-.btn.soft{min-height:44px;padding:0 18px;background:var(--plate);color:var(--text)}
-.btn.soft:hover{background:#E9E9E4}
-.btn.paper{min-height:44px;padding:0 18px;background:#fff;color:var(--text)}
-.btn.paper:hover{background:#FBFBF9}
+/*
+ * Стиль «Чорна шапка» — той самий, що на сторінці погодження (customerPageBrand):
+ * чорна смуга з логотипом і назвою, далі білий аркуш. Тут лише те, чого немає
+ * в спільній основі: прев'ю, плитки й читалка PDF.
+ */
+const STYLE = BRAND_BASE_CSS + `
+:root{--tile:#F6F6F7}
+a{text-decoration:none}
+.btn.soft{min-height:44px;padding:0 18px;background:var(--plate);color:var(--ink)}
+.btn.soft:hover{background:var(--line)}
+.btn.paper{min-height:44px;padding:0 18px;background:#fff;color:var(--ink)}
+.btn.paper:hover{background:#FAFAFA}
+.band .btn{background:#fff;color:var(--ink)}
+.band .btn:hover{background:#E4E4E7}
 .round{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:999px;background:var(--plate);transition:background-color .15s ease}
-.round:hover{background:#E9E9E4}
+.round:hover{background:var(--line)}
 .round svg{width:18px;height:18px}
-:is(a,button):focus-visible{outline:2px solid var(--text);outline-offset:2px}
-.head{padding-top:8px;padding-bottom:28px}
+.head{padding-top:8px;padding-bottom:40px}
+.band h1{color:#fff}
+.band .meta,.band .back{color:var(--soft)}
+.band .back:hover{color:#fff}
+main.wrap{padding-top:40px}
 .titled{display:flex;align-items:center;gap:16px}
 .titled .art{width:56px;height:auto;flex:none}
-h1{margin:0;font-size:clamp(26px,3vw,40px);line-height:1.15;letter-spacing:-.025em;font-weight:600;overflow-wrap:anywhere}
+h1{margin:0;font-size:clamp(28px,3.4vw,42px);line-height:1.08;letter-spacing:-.022em;font-weight:700;overflow-wrap:anywhere}
 .meta{margin:6px 0 0;color:var(--muted);font-size:15px}
 .back{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);font-size:15px}
 .visual{display:block;width:100%;height:auto;aspect-ratio:auto 16/9;border-radius:16px;outline:1px solid var(--line);outline-offset:-1px;background:var(--tile)}
@@ -83,38 +75,38 @@ figcaption span{min-width:0;overflow-wrap:anywhere}
 .tile .art{width:104px;height:auto}
 .tile-title{margin-top:16px;font-size:19px;font-weight:500;overflow-wrap:anywhere}
 .tile .btn{margin-top:14px}
-.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;margin-top:72px;padding-top:28px;padding-bottom:40px;border-top:1px solid var(--line)}
+.foot-right{display:flex;flex-direction:column;align-items:flex-end;gap:10px;text-align:right}
 .who{display:flex;align-items:center;gap:14px}
-.face{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:999px;background:var(--text);color:#fff;font-size:18px;font-weight:600}
-img.face{flex:none;object-fit:cover;background:#EFEFEB}
+.face{display:flex;align-items:center;justify-content:center;flex:none;width:48px;height:48px;border-radius:999px;background:var(--ink);color:#fff;font-size:18px;font-weight:600}
+img.face{object-fit:cover;background:var(--plate)}
 .who-name{font-size:17px;font-weight:500}
-.who-role,.until{margin:0;color:var(--muted);font-size:14px}
-.reader{background:var(--plate)}
+.who{text-align:left}
+.foot .who-role,.foot .until{margin:0;color:var(--muted);font-size:14px}
+.reader{margin-top:0;background:var(--plate)}
 .reader.multi{display:grid;grid-template-columns:148px minmax(0,1fr)}
 .reader:not(.multi) .pages{grid-column:1/-1}
-.thumbs{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;align-items:center;gap:14px;height:100vh;height:100dvh;overflow-y:auto;padding:24px 0;border-right:1px solid #E4E4DE;scrollbar-width:thin}
+.thumbs{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;align-items:center;gap:14px;height:100vh;height:100dvh;overflow-y:auto;padding:24px 0;border-right:1px solid var(--line);scrollbar-width:thin}
 .thumb{flex:none;padding:0;border:0;background:none;color:var(--muted);font-family:inherit;font-size:12px;font-weight:500;line-height:1.4;cursor:pointer}
 .thumb-page{display:block;width:76px;margin:0 0 4px;background:#fff;border-radius:2px;overflow:hidden;opacity:.72;transition:opacity .15s ease}
 .thumb:hover .thumb-page{opacity:1}
-.thumb[aria-current] .thumb-page{opacity:1;outline:2px solid var(--text);outline-offset:2px}
-.thumb[aria-current]{color:var(--text)}
+.thumb[aria-current] .thumb-page{opacity:1;outline:2px solid var(--ink);outline-offset:2px}
+.thumb[aria-current]{color:var(--ink)}
 .thumb-page canvas{display:block;width:100%;height:auto}
 .pages{display:flex;flex-direction:column;align-items:center;gap:24px;min-width:0;padding:32px 24px 96px}
 .sheet{width:100%;max-width:720px;background:#fff;border-radius:3px;overflow:hidden;scroll-margin-top:16px}
 .sheet :is(canvas,img){display:block;width:100%;height:auto}
 .sheet .art{display:block;width:120px;height:auto;margin:96px auto}
 .note{margin:0;color:var(--muted);font-size:15px;text-align:center}
-.counter{position:fixed;bottom:24px;left:calc(50% + 74px);transform:translateX(-50%);padding:10px 18px;border-radius:999px;background:var(--text);color:#fff;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
+.counter{position:fixed;bottom:24px;left:calc(50% + 74px);transform:translateX(-50%);padding:10px 18px;border-radius:999px;background:var(--ink);color:#fff;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
 .bar{display:none}
 @media(max-width:720px){
-.top{min-height:72px}
-.logo{height:26px}
-.top .btn{display:none}
-.head{padding-bottom:20px}
+.band-top .btn{display:none}
+.head{padding-bottom:28px}
+main.wrap{padding-top:24px}
+.foot-right{align-items:flex-start;text-align:left}
 .titled{gap:12px}
 .titled .art{width:44px}
 .meta{font-size:14px;margin-top:4px}
-.wrap{padding-left:20px;padding-right:20px}
 .visual{border-radius:12px}
 .visuals,.visuals.two{display:flex;flex-direction:column;gap:32px}
 figcaption,.two figcaption{font-size:17px}
@@ -122,19 +114,16 @@ figcaption,.two figcaption{font-size:17px}
 .row .art{width:44px}
 .row-title{font-size:16px}
 .tiles{grid-template-columns:minmax(0,1fr);gap:12px}
-.foot{margin-top:48px;padding-top:20px;padding-bottom:112px}
 .reader.multi{display:block}
 .pages{gap:12px;padding:16px}
 .reader .counter{display:none}
-.bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
 .bar .btn{flex:1;min-height:54px;font-size:16px}
 .bar [data-counter]{font-size:14px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 `;
 
 const DOWNLOAD_ICON = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>`;
-const LOGO = `<img class="logo" src="/brand/logo/logo-light.svg" alt="ToSho" width="123" height="32">`;
 const PAGE_SCRIPT = `<script type="module" src="/share/file-page.js"></script>`;
 
 const formatUntil = (iso: string) =>
@@ -160,7 +149,7 @@ const displayName = (name: string) =>
   name.replace(/\.[a-z0-9]{1,5}$/i, "").replace(/[_\s]+/g, " ").trim() || name;
 
 const shell = (head: string, body: string) =>
-  `<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="preload" href="/share/vendor/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>${head}<style>${STYLE}</style></head><body>${body}</body></html>`;
+  `<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#0E0E10">${BRAND_FONT_PRELOAD}${head}<style>${STYLE}</style></head><body>${body}</body></html>`;
 
 type Entry = FileSharePageFile & { index: number; kind: ReturnType<typeof fileKind>; label: string };
 
@@ -172,10 +161,12 @@ const footer = (input: FileSharePageInput) => {
   const who = name
     ? `<div class="who">${face}<div><div class="who-name">${escapeHtml(name)}</div><p class="who-role">Ваш менеджер у ToSho</p></div></div>`
     : "<div></div>";
-  return `<footer class="wrap foot">${who}<p class="until">Файли доступні до ${formatUntil(input.expiresAt)}</p></footer>`;
+  return brandFooter(`<div class="foot-right">${who}<p class="until">Файли доступні до ${formatUntil(input.expiresAt)}</p></div>`);
 };
 
-const header = (action: string) => `<header class="wrap top">${LOGO}${action}</header>`;
+/** Чорна смуга: логотип і дія вгорі, під ними назва добірки. */
+const header = (action: string, head = "") =>
+  `<header class="band"><div class="wrap band-top">${LOGO_ON_DARK}${action}</div>${head ? `<div class="wrap head">${head}</div>` : ""}</header>`;
 
 const downloadLink = (prefix: string, index: number, label: string) =>
   `<a class="btn" href="${prefix}/d/${index}">${DOWNLOAD_ICON}${label}</a>`;
@@ -203,7 +194,7 @@ function renderPdfPage(input: FileSharePageInput, entry: Entry, meta: string, st
   const back = standalone ? "" : `<a class="back" href="${prefix}">← Усі файли</a>`;
   return shell(
     meta + PAGE_SCRIPT,
-    `${header(`<a class="btn" href="${prefix}/d/${entry.index}">${download}</a>`)}<section class="wrap head">${back}<h1>${title}</h1><p class="meta">${lines}</p></section><section class="reader" data-pdf data-src="${prefix}/d/${entry.index}"><nav class="thumbs" aria-label="Сторінки" data-thumbs hidden></nav><div class="pages" data-pages><div class="sheet" data-sheet>${placeholder}</div><p class="note" data-note hidden>Показати документ тут не вдалось. Завантажте його кнопкою.</p></div><div class="counter" data-counter hidden></div></section>${footer(input)}<div class="bar"><span data-counter hidden></span><a class="btn" href="${prefix}/d/${entry.index}">${download}</a></div>`
+    `${header(`<a class="btn" href="${prefix}/d/${entry.index}">${download}</a>`, `${back}<h1>${title}</h1><p class="meta">${lines}</p>`)}<section class="reader" data-pdf data-src="${prefix}/d/${entry.index}"><nav class="thumbs" aria-label="Сторінки" data-thumbs hidden></nav><div class="pages" data-pages><div class="sheet" data-sheet>${placeholder}</div><p class="note" data-note hidden>Показати документ тут не вдалось. Завантажте його кнопкою.</p></div><div class="counter" data-counter hidden></div></section>${footer(input)}<div class="bar"><span data-counter hidden></span><a class="btn" href="${prefix}/d/${entry.index}">${download}</a></div>`
   );
 }
 
@@ -301,13 +292,13 @@ export function renderFileSharePage(input: FileSharePageInput): string {
 
   return shell(
     meta + (single ? "" : PAGE_SCRIPT),
-    `${header(action)}<section class="wrap head">${titleBlock}</section><main class="wrap">${content}</main>${footer(input)}<div class="bar">${barAction}</div>`
+    `${header(action, titleBlock)}<main class="wrap">${content}</main>${footer(input)}<div class="bar">${barAction}</div>`
   );
 }
 
 export function renderFileShareUnavailablePage(): string {
   return shell(
     "<title>Посилання не діє</title>",
-    `${header("")}<section class="wrap" style="text-align:center;padding-top:96px;padding-bottom:96px"><h1>Посилання більше не діє</h1><p class="meta" style="font-size:17px;margin-top:10px">Напишіть своєму менеджеру, і ми надішлемо файли знову.</p></section>`
+    `${header("")}<main class="wrap" style="text-align:center;padding-top:96px;padding-bottom:96px"><h1>Посилання більше не діє</h1><p class="meta" style="font-size:17px;margin-top:10px">Напишіть своєму менеджеру, і ми надішлемо файли знову.</p></main>${brandFooter("")}`
   );
 }

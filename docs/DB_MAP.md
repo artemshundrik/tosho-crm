@@ -482,6 +482,16 @@ Practical implication:
 - read access is `tosho.can_read_instagram_requests(team_id, kind)`. `kind = 'other'` is hidden from managers at the database level, not only in the UI
 - `reminder_due_at` and `handover_due_at` are computed by the app when a request is assigned, so the timer is a plain query with no working-hours logic in SQL
 
+## Customer-Facing Links (online approval)
+
+- `tosho.customer_approvals` — посилання онлайн-погодження `tosho.pro/a/<code>` (12 символів)
+  - знімок того, що бачить замовник: `content.offer` (позиції й тиражі з КП), `files` (лише `attachments/teams/<team_id>/…`), `quote_id` і/або `design_task_id`
+  - `status`: `pending` → `approved` | `changes`; нове посилання на ту саму пару прорахунок/задача ставить старим `revoked`; строк — 45 днів (`expires_at`)
+  - RLS: читання членам команди (`public.is_team_member`); `anon` прав не має, запис лише service role з `netlify/functions/customer-approval.ts`
+- `tosho.customer_approval_events` — аудит: `sent`, `opened`, `approved`, `changes` (хто, коли, коментар, позначки на макеті, обраний тираж, що саме бачив `seen`, результат `outcome`)
+- `tosho.customer_approval_decide(...)` — security definer, лише service role: атомарно фіксує рішення, ставить `quote_item_runs.is_approved` за вибором замовника, переводить прорахунок у `approved` через `tosho.set_quote_status` (гейт нульової собівартості діє) і патчить метадані дизайн-задачі, якщо її статус не змінився
+- [scripts/customer-approvals.sql](../scripts/customer-approvals.sql); дизайн — [docs/CUSTOMER_APPROVAL_DESIGN.md](CUSTOMER_APPROVAL_DESIGN.md)
+
 ## Notifications, Activity, And Runtime
 
 - `saved_list_views`

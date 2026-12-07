@@ -2,6 +2,12 @@ import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { buildCommercialDocument } from "@/features/quotes/commercial-document/build";
+import {
+  approvalFilesForQuote,
+  approvalOfferFromDocument,
+  copyApprovalLink,
+  createCustomerApprovalLink,
+} from "@/lib/customerApprovalLink";
 import { supabase } from "@/lib/supabaseClient";
 
 import { logQuoteActivity } from "./queries";
@@ -34,6 +40,8 @@ import {
  */
 
 export type OfferFormat = "pdf" | "xlsx" | "print";
+/** «Посилання» — онлайн-погодження tosho.pro/a/…: не файл, тож у швидкі дії не йде. */
+export type OfferSendMode = OfferFormat | "link";
 
 export type QuoteOfferSource = {
   id: string;
@@ -78,7 +86,9 @@ export function useQuoteOfferSend(params: {
   const [building, setBuilding] = useState(false);
   const [doc, setDoc] = useState<CommercialDocument | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [format, setFormat] = useState<OfferFormat>("pdf");
+  const [format, setFormat] = useState<OfferSendMode>("pdf");
+  const [approvalUrl, setApprovalUrl] = useState<string | null>(null);
+  const [creatingLink, setCreatingLink] = useState(false);
   const [validUntil, setValidUntil] = useState(() => endOfMonthIso());
   const [includeVisualizations, setIncludeVisualizations] = useState(true);
   const [markSent, setMarkSent] = useState(true);
@@ -195,6 +205,7 @@ export function useQuoteOfferSend(params: {
   const openDialog = useCallback(() => {
     setDoc(null);
     setError(null);
+    setApprovalUrl(null);
     setOpen(true);
     setBuilding(true);
     void build()
@@ -266,10 +277,58 @@ export function useQuoteOfferSend(params: {
     [quote, teamId]
   );
 
+  /**
+   * Онлайн-погодження: вікно НЕ закривається, бо посилання треба побачити й
+   * скопіювати. Дату надсилання ставимо самі; подію в стрічку пише сервер.
+   */
+  const createLink = useCallback(async () => {
+    if (!decorated || !quote) return;
+    setCreatingLink(true);
+    try {
+      const { files, designTaskId } = includeVisualizations
+        ? await approvalFilesForQuote(quote.id, decorated)
+        : { files: [], designTaskId: undefined };
+      const offer = approvalOfferFromDocument(decorated);
+      const result = await createCustomerApprovalLink({
+        quoteId: quote.id,
+        designTaskId,
+        title: offer.items.length === 1 ? offer.items[0].name : decorated.title,
+        customerName: decorated.customerName || undefined,
+        files,
+        offer,
+      });
+      if (!result.ok) {
+        toast.error("Посилання не створено", { description: result.error });
+        return;
+      }
+      setApprovalUrl(result.url);
+      const copied = await copyApprovalLink(result.url);
+      toast.success(copied ? "Посилання скопійовано" : "Посилання створено", {
+        description: result.quoteStatusChanged ? "Прорахунок перейшов у «На погодженні»." : undefined,
+      });
+      if (markSent) {
+        const stamp = new Date().toISOString();
+        const { error: sentError } = await supabase
+          .schema("tosho")
+          .from("quotes")
+          .update({ sent_at: stamp } as never)
+          .eq("id", quote.id);
+        if (!sentError) setSentAtLocal(stamp);
+      }
+    } finally {
+      setCreatingLink(false);
+    }
+  }, [decorated, includeVisualizations, markSent, quote]);
+
   const submit = useCallback(() => {
     if (!decorated) return;
     if (decorated.sellerIssue) {
       toast.error(decorated.sellerIssue);
+      return;
+    }
+    if (format === "link") {
+      if (approvalUrl) setOpen(false);
+      else void createLink();
       return;
     }
     void emit(decorated, format)
@@ -282,7 +341,7 @@ export function useQuoteOfferSend(params: {
         });
       });
     setOpen(false);
-  }, [decorated, emit, format, markSent, rememberSent]);
+  }, [approvalUrl, createLink, decorated, emit, format, markSent, rememberSent]);
 
   /** Швидка дія зі стрілочки: без вікна, але зі станом у тості. */
   const runQuick = useCallback(
@@ -332,6 +391,8 @@ export function useQuoteOfferSend(params: {
     previewHtml,
     format,
     setFormat,
+    approvalUrl,
+    creatingLink,
     validUntil,
     setValidUntil,
     includeVisualizations,

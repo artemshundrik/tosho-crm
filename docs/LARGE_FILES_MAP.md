@@ -61,7 +61,7 @@ grep -nE '^  const handle' src/pages/<file>.tsx
 |---|---|
 | 1–222 | imports |
 | 223–1325 | types + Dropbox export helpers (`collectDesignTaskStorageFiles`, `buildDropboxClientFolderPath`, `buildDropboxBrandFolderPath`, `formatDropboxDate`, `buildDropboxExportFileName`, brief-format helpers) |
-| **1354** | `export default function DesignTaskPage()` — main component starts |
+| **1355** | `export default function DesignTaskPage()` — main component starts |
 | 5730 | `applyTaskType` — зміна типу задачі (виклик із меню — ~9792) |
 
 ## src/pages/QuotesPage.tsx (~6 641 lines, 290 KB, as of 2026-12-07)

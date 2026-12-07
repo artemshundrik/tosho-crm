@@ -19,6 +19,7 @@ export type NotificationCategoryKey =
   | "order_payment_check"
   | "order_documents"
   | "design"
+  | "customer_approval"
   | "contractor"
   | "team_events"
   | "team_absences"
@@ -116,6 +117,11 @@ export const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
     key: "design",
     label: "Дизайн-задачі",
     description: "Згадки, коментарі та статуси у дизайн-задачах",
+  },
+  {
+    key: "customer_approval",
+    label: "Рішення замовника онлайн",
+    description: "Замовник погодив КП чи макет за посиланням або просить правки",
   },
   {
     key: "contractor",
@@ -242,7 +248,10 @@ export function isCategoryVisibleForRole(key: NotificationCategoryKey, ctx: Role
     case "supplier_new_models":
       return access === "owner" || job === "seo" || job === "it_specialist";
     // Дизайн-задачі — дизайнери + ті, хто з прорахунками/дизайном.
+    // Онлайн-погодження (tosho.pro/a/…): той самий круг, що й статуси дизайну —
+    // менеджери з прорахунками й дизайнери, яким ідуть правки замовника.
     case "design":
+    case "customer_approval":
       return isQuoteWorker || isDesigner;
     // Власник, адміністратор, CEO і проєктний менеджер. Менеджера-автора тут
     // свідомо немає: він і так знає, що щойно завів прорахунок.
