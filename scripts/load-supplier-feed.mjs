@@ -3970,11 +3970,31 @@ on conflict (supplier_slug, external_key) do update set
   url = excluded.url, image_url = excluded.image_url, images = excluded.images,
   attrs = excluded.attrs,
   contractor_id = excluded.contractor_id, observed_at = now(), is_active = true,
-  updated_at = now();
+  updated_at = now()
+-- ПИШЕМО ЛИШЕ ЗМІНЕНЕ (аудит 07.12.2026). Раніше кожен залив перезаписував
+-- усі ~50 тис. рядків двічі на день, навіть коли в фіді нічого не змінилось:
+-- 2,4 млн оновлень, роздута таблиця (149 МБ із 332 МБ бази) і зайвий WAL.
+-- Незмінений рядок тепер лишається як є; observed_at означає «коли дані
+-- востаннє змінились», а «коли фід перевірено» — last_observed у зведенні
+-- нижче.
+where (supplier_products.article, supplier_products.name, supplier_products.vendor,
+       supplier_products.category, supplier_products.price, supplier_products.currency,
+       supplier_products.price_kind, supplier_products.url, supplier_products.image_url,
+       supplier_products.images, supplier_products.attrs, supplier_products.contractor_id,
+       supplier_products.is_active)
+  is distinct from
+      (excluded.article, excluded.name, excluded.vendor,
+       excluded.category, excluded.price, excluded.currency,
+       excluded.price_kind, excluded.url, excluded.image_url,
+       excluded.images, excluded.attrs, excluded.contractor_id,
+       true);
 
 -- Зниклі з фіда — гасимо, не видаляємо (посилання зі старих прорахунків).
+-- Звіряємо з самим фідом, а не з observed_at: незмінені рядки його вже не
+-- оновлюють, тож старе правило «не бачили хвилину» погасило б їх усі.
 update tosho.supplier_products p set is_active = false, updated_at = now()
-where p.supplier_slug = '${cfg.slug}' and p.observed_at < now() - interval '1 minute' and p.is_active;
+where p.supplier_slug = '${cfg.slug}' and p.is_active
+  and not exists (select 1 from _feed f where f.external_key = p.external_key);
 
 select '${cfg.slug}' as supplier, count(*) as total,
        count(*) filter (where is_active) as active
@@ -3992,6 +4012,11 @@ from tosho.supplier_products where supplier_slug = '${cfg.slug}';
 -- стан під сьогоднішнім каталогом. Транзакція одна — або доїхало і те, і те,
 -- або не доїхало нічого.
 select tosho.refresh_supplier_pool_stats('${cfg.slug}') as onovleno_zvedennia;
+
+-- «Оновлено» на картці постачальника — це коли фід перевірено, а не коли
+-- змінився останній товар: незмінені рядки observed_at більше не чіпають.
+update tosho.supplier_pool_stats set last_observed = now()
+where supplier_slug = '${cfg.slug}';
 
 commit;
 notify pgrst, 'reload schema';
