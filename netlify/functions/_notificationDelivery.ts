@@ -1,4 +1,4 @@
-import webpush from "web-push";
+import * as webpush from "web-push";
 import { type SupabaseClient } from "@supabase/supabase-js";
 import { escapeTelegramHtml, getTelegramBotToken, sendTelegramMessage, sendTelegramPhoto, sendTelegramWidget } from "./_telegram";
 import { isChannelEnabled } from "./_notificationCategories";

@@ -9,7 +9,7 @@
 import type { StackSnapshot } from "../lib/stack";
 
 export const STACK_SNAPSHOT: StackSnapshot = {
-  "generatedAt": "2026-12-07T11:42:13.973Z",
+  "generatedAt": "2026-12-07T12:40:52.143Z",
   "packages": [
     {
       "name": "@babel/core",
@@ -404,13 +404,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "@testing-library/jest-dom",
-      "version": "7.0.1",
+      "version": "8.0.0",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-12-07T12:34:50+00:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "6e9786d",
+        "subject": "Бічні й нижні панелі тепер справді виїжджають з краю екрана, а не з'являються на місці"
       },
       "description": "Додає до тестів зрозумілі перевірки про розмітку: «видно на екрані», «поле має таке значення».",
       "homepage": null,
@@ -774,13 +774,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "jsdom",
-      "version": "30.1.3",
+      "version": "31.0.1",
       "layer": "build",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-12-07T12:34:50+00:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "6e9786d",
+        "subject": "Бічні й нижні панелі тепер справді виїжджають з краю екрана, а не з'являються на місці"
       },
       "description": "Підроблений браузер для тестів, які працюють із розміткою.",
       "homepage": null,
@@ -1013,23 +1013,22 @@ export const STACK_SNAPSHOT: StackSnapshot = {
       "description": "Спосіб писати стилі короткими класами прямо в розмітці. Уся зовнішність CRM тримається на ньому.",
       "homepage": "https://tailwindcss.com",
       "usedIn": 2,
-      "peerRequired": true,
       "iconUrl": "https://www.google.com/s2/favicons?domain=tailwindcss.com&sz=128"
     },
     {
-      "name": "tailwindcss-animate",
-      "version": "1.0.7",
+      "name": "tw-animate-css",
+      "version": "1.4.0",
       "layer": "screen",
       "dev": true,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-12-07T12:34:50+00:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "6e9786d",
+        "subject": "Бічні й нижні панелі тепер справді виїжджають з краю екрана, а не з'являються на місці"
       },
-      "description": "Готові анімації для Tailwind: появи, зникнення, плавні переходи панелей.",
+      "description": "Готові анімації для Tailwind: появи, зникнення, плавні переходи панелей і вікон.",
       "homepage": null,
       "usedIn": 1,
-      "iconUrl": null
+      "iconUrl": "https://github.com/Wombosvideo.png?size=64"
     },
     {
       "name": "typescript",
@@ -1080,13 +1079,13 @@ export const STACK_SNAPSHOT: StackSnapshot = {
     },
     {
       "name": "web-push",
-      "version": "3.6.7",
+      "version": "4.0.0",
       "layer": "platform",
       "dev": false,
-      "bumpedAt": "2026-11-10T10:56:11+02:00",
+      "bumpedAt": "2026-12-07T12:34:50+00:00",
       "bumpCommit": {
-        "sha": "8e5cd37",
-        "subject": "Нові повідомлення бота можна одним запуском надіслати собі на пробу, нікого більше не зачіпаючи"
+        "sha": "6e9786d",
+        "subject": "Бічні й нижні панелі тепер справді виїжджають з краю екрана, а не з'являються на місці"
       },
       "description": "Надсилає пуш-сповіщення в браузер.",
       "homepage": null,
@@ -1140,7 +1139,7 @@ export const STACK_SNAPSHOT: StackSnapshot = {
   "lintStubs": 28,
   "node": "24",
   "netlifyFunctions": 54,
-  "sourceLines": 360415,
+  "sourceLines": 360514,
   "automation": {
     "workflows": [
       {
