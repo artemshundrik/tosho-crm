@@ -17,8 +17,8 @@ import { DuplicateDesignTaskDialog } from "@/components/design/DuplicateDesignTa
 import { DesignersDashboard } from "@/components/design/DesignersDashboard";
 import { Input } from "@/components/ui/input";
 import { toDesignTaskProductUrl } from "@/lib/designTaskProductUrl";
-import { CreatePrintMethodField } from "@/components/design/DesignTaskPrintMethod";
-import { PROP_CONTROL_CLASS, PropRow, PropValue } from "@/components/design/DesignTaskCreateProps";
+import { CreateProductPrintRows } from "@/components/design/DesignTaskProductKind";
+import { PropRow, PropValue } from "@/components/design/DesignTaskCreateProps";
 import { Building2, BriefcaseBusiness, Shirt, X } from "@/components/icons/appIcons";
 import type { DesignTaskPrintMethodOption } from "@/lib/designTaskPrintMethod";
 import { DateTimePicker } from "@/components/ui/picker-input";
@@ -5774,30 +5774,28 @@ export default function DesignPage() {
               </Popover>
               </PropRow>
 
-              <CreatePrintMethodField teamId={effectiveTeamId} value={createPrintMethod} onChange={setCreatePrintMethod} />
-              <PropRow icon={<Link2 />} label="Товар на сайті" htmlFor="standalone-design-product-url">
-                <Input
-                  id="standalone-design-product-url"
-                  type="url"
-                  inputMode="url"
-                  value={createProductUrl}
-                  onChange={(event) => setCreateProductUrl(event.target.value)}
-                  placeholder="https://… — необовʼязково"
-                  className={PROP_CONTROL_CLASS}
-                />
-              </PropRow>
-              {designTaskTypeShowsProduct(createDesignTaskType) ? (
-                <PropRow icon={<Shirt />} label="Товар з каталогу">
-                  <PropValue
-                    static
-                    empty
-                    leading={createProduct ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-                    onClick={() => setCreateProduct(createProduct ? null : createEmptyDesignTaskProduct("merch"))}
-                  >
-                    {createProduct ? "Прибрати" : "Додати"}
-                  </PropValue>
-                </PropRow>
-              ) : null}
+              <CreateProductPrintRows
+                teamId={effectiveTeamId}
+                productUrl={createProductUrl}
+                onProductUrlChange={setCreateProductUrl}
+                catalogKindId={createProduct?.catalogKindId ?? null}
+                printMethod={createPrintMethod}
+                onPrintMethodChange={setCreatePrintMethod}
+                catalogSlot={
+                  designTaskTypeShowsProduct(createDesignTaskType) ? (
+                  <PropRow icon={<Shirt />} label="Товар з каталогу">
+                    <PropValue
+                      static
+                      empty
+                      leading={createProduct ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+                      onClick={() => setCreateProduct(createProduct ? null : createEmptyDesignTaskProduct("merch"))}
+                    >
+                      {createProduct ? "Прибрати" : "Додати"}
+                    </PropValue>
+                  </PropRow>
+                  ) : null
+                }
+              />
             </div>
             {designTaskTypeShowsProduct(createDesignTaskType) && createProduct != null ? (
               <DesignTaskProductPicker teamId={effectiveTeamId} value={createProduct} onChange={setCreateProduct} />

@@ -8,12 +8,12 @@ import { useQuery } from "@tanstack/react-query";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/lib/supabaseClient";
 import { cn } from "@/lib/utils";
-import { Printer } from "@/components/icons/appIcons";
-import { PROP_CONTROL_CLASS, PropRow } from "@/components/design/DesignTaskCreateProps";
-import {
-  buildPrintMethodOptions,
-  type DesignTaskPrintMethodOption,
-} from "@/lib/designTaskPrintMethod";
+import { Check, Printer } from "@/components/icons/appIcons";
+import { PropRow } from "@/components/design/DesignTaskCreateProps";
+import { Chip } from "@/components/ui/chip";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { buildPrintMethodOptions, rankPrintMethods, type DesignTaskPrintMethodOption } from "@/lib/designTaskPrintMethod";
 
 const NONE = "__none__";
 
@@ -84,23 +84,85 @@ export function PrintMethodSelect({ id, value, options, loading, disabled, class
 type CreatePrintMethodFieldProps = {
   teamId: string | null;
   value: DesignTaskPrintMethodOption | null;
+  /** Вид товару, якщо відомий: тоді на виду лише його нанесення. */
+  kind: { name: string; methodNames: string[] } | null;
   onChange: (next: DesignTaskPrintMethodOption | null) => void;
 };
 
-/** Поле у вікні «Нова дизайн-задача». */
-export function CreatePrintMethodField({ teamId, value, onChange }: CreatePrintMethodFieldProps) {
+/**
+ * Поле у вікні «Нова дизайн-задача»: чипи замість випадайки на 35 пунктів.
+ *
+ * Артем 15.12.2026: «дуже багато нанесень і незручно вводити». На виду —
+ * нанесення виду товару (товар упізнано з посилання чи каталогу) або шість
+ * найчастіших; решта довідника — у поповері з пошуком. Повторне натискання на
+ * обраний чип знімає вибір.
+ */
+export function CreatePrintMethodField({ teamId, value, kind, onChange }: CreatePrintMethodFieldProps) {
   const { data, isLoading } = usePrintMethodRows(teamId);
+  const [moreOpen, setMoreOpen] = useState(false);
   const options = buildPrintMethodOptions(data ?? [], value?.name);
+  const ranked = rankPrintMethods(options, kind?.methodNames, value?.name);
+  const selectedKey = value?.name.toLocaleLowerCase("uk") ?? null;
+  const isSelected = (option: DesignTaskPrintMethodOption) => option.name.toLocaleLowerCase("uk") === selectedKey;
+  const moreLabel = ranked.filteredByKind ? "Усі нанесення…" : `Інші… (ще ${ranked.rest.length})`;
+
   return (
-    <PropRow icon={<Printer />} label="Тип нанесення" htmlFor="standalone-design-print-method">
-      <PrintMethodSelect
-        id="standalone-design-print-method"
-        value={value?.name ?? null}
-        options={options}
-        loading={isLoading}
-        className={PROP_CONTROL_CLASS}
-        onChange={onChange}
-      />
+    <PropRow icon={<Printer />} label="Тип нанесення">
+      <div className="space-y-1.5 px-1 py-1" data-testid="print-method-chips">
+        {ranked.filteredByKind && kind ? (
+          <div className="px-1 text-xs text-muted-foreground">Для виду «{kind.name}»</div>
+        ) : null}
+        {isLoading && options.length === 0 ? (
+          <div className="px-2 text-sm text-muted-foreground">Завантаження…</div>
+        ) : (
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Тип нанесення">
+            {ranked.primary.map((option) => (
+              <Chip
+                key={option.id}
+                size="sm"
+                active={isSelected(option)}
+                icon={isSelected(option) ? <Check className="h-3.5 w-3.5" /> : undefined}
+                aria-pressed={isSelected(option)}
+                className="max-w-full"
+                onClick={() => onChange(isSelected(option) ? null : option)}
+              >
+                <span className="truncate">{option.name}</span>
+              </Chip>
+            ))}
+            {ranked.rest.length > 0 ? (
+              <Popover open={moreOpen} onOpenChange={setMoreOpen}>
+                <PopoverTrigger asChild>
+                  <Chip size="sm" className="border-dashed text-muted-foreground">
+                    {moreLabel}
+                  </Chip>
+                </PopoverTrigger>
+                <PopoverContent className="w-72 p-0" align="start" portalled={false}>
+                  <Command>
+                    <CommandInput placeholder="Пошук нанесення…" />
+                    <CommandList className="max-h-64">
+                      <CommandEmpty>Такого нанесення немає</CommandEmpty>
+                      <CommandGroup>
+                        {ranked.rest.map((option) => (
+                          <CommandItem
+                            key={option.id}
+                            value={option.name}
+                            onSelect={() => {
+                              onChange(option);
+                              setMoreOpen(false);
+                            }}
+                          >
+                            {option.name}
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
+            ) : null}
+          </div>
+        )}
+      </div>
     </PropRow>
   );
 }
