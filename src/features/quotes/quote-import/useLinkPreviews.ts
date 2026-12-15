@@ -181,3 +181,34 @@ export function countSettledPreviews(previews: LinkPreviewState) {
     withPhoto: values.filter((preview) => preview.status === "done").length,
   };
 }
+
+/** Що треба дизайн-задачі від посилання: назва, категорія постачальника й фото. */
+export type LinkProductInfo = {
+  title: string | null;
+  /** Категорія з пулу постачальника — є лише коли товар знайшовся в пулі. */
+  category: string | null;
+  imageUrl: string | null;
+  fromPool: boolean;
+};
+
+/**
+ * Той самий похід, що в імпорті прорахунку, але без картки кольорів: вікну
+ * дизайн-задачі з посилання треба тільки впізнати товар (вид → нанесення).
+ * `null` — сайт не відповів або сесії немає; вікно тоді просто не підказує.
+ */
+export async function fetchLinkProductInfo(url: string): Promise<LinkProductInfo | null> {
+  const { data: sessionData } = await supabase.auth.getSession();
+  const token = sessionData.session?.access_token;
+  if (!token) return null;
+  const payload = await askForPreview(url, token);
+  if (!payload) return null;
+  const fromPool = payload.source === "pool";
+  const title = payload.title?.trim() || null;
+  if (!title) return null;
+  return {
+    title,
+    category: fromPool ? (payload.variants?.find((row) => row.category)?.category ?? null) : null,
+    imageUrl: payload.imageUrl ?? null,
+    fromPool,
+  };
+}
