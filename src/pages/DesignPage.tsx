@@ -155,7 +155,8 @@ import { SegmentedGroup } from "@/components/ui/segmented-group";
 import { HoverTip } from "@/components/ui/hover-tip";
 import { MAX_BRIEF_FILES, planBriefFiles } from "@/features/design/briefFiles";
 import {
-  createFileFromDroppedUrl,
+  fetchFirstDroppedImage,
+  isImageDrop,
   extractImageUrlsFromDropText,
   getDroppedString,
   getTransferData,
@@ -3664,8 +3665,9 @@ export default function DesignPage() {
         )
       )
     );
-    const urlFiles = await Promise.all(urls.map((url, index) => createFileFromDroppedUrl(url, index)));
-    urlFiles.forEach(addFile);
+    // Адреси — лише коли справжніх файлів немає: інакше та сама картинка
+    // додалась би вдруге, уже скачана за посиланням.
+    if (files.size === 0 && urls.length > 0) addFile(await fetchFirstDroppedImage(urls));
 
     // Без обрізання: ліміт і повідомлення про зайве — на addFilesToCreate, який
     // один знає, скільки місця лишилось. Обрізавши тут, ми б сказали «додано 5
@@ -3679,9 +3681,13 @@ export default function DesignPage() {
       addFilesToCreate(droppedFiles);
       return;
     }
-    toast.error(
-      "Не вдалося отримати файл із перетягування. Спробуйте перетягнути саме файл, вставити картинку через Cmd/Ctrl+V або додати її через вибір файлу."
-    );
+    // Найчастіший випадок — фото з Telegram: застосунок Telegram віддає назовні
+    // лише файли, надіслані документом, а стиснене фото при перетягуванні не
+    // несе в браузер нічого. Тому підказуємо шлях, який точно працює.
+    toast.error("Цю картинку не вдалося перетягнути", {
+      description:
+        "Фото з Telegram так не передається. Клацніть по ньому правою кнопкою → «Копіювати зображення» і вставте тут через Cmd/Ctrl+V.",
+    });
   };
 
   const hasAttachmentPayload = (dataTransfer: DataTransfer | null) => {
@@ -5824,6 +5830,27 @@ export default function DesignPage() {
                   maxRows={16}
                   value={createBrief}
                   onChange={(event) => setCreateBrief(event.target.value)}
+                  // Картинку часто кидають просто в опис, а не в рамку нижче.
+                  // Перехоплюємо лише картинку: звичайний текст чи посилання
+                  // поле вставляє як завжди.
+                  onDragOver={(event) => {
+                    if (!Array.from(event.dataTransfer.types).includes("Files")) return;
+                    event.preventDefault();
+                    event.dataTransfer.dropEffect = "copy";
+                  }}
+                  // Вставка картинки, поки курсор у описі: загальний слухач
+                  // вставки поле вводу навмисно пропускає, тож Cmd+V скопійованого
+                  // з Telegram фото тут мовчки нічого не робив.
+                  onPaste={(event) => {
+                    if (!Array.from(event.clipboardData.files).some((file) => file.size > 0)) return;
+                    event.preventDefault();
+                    void handleCreateFilesDrop(event.clipboardData);
+                  }}
+                  onDrop={(event) => {
+                    if (!isImageDrop(event.dataTransfer)) return;
+                    event.preventDefault();
+                    void handleCreateFilesDrop(event.dataTransfer);
+                  }}
                   placeholder="Опишіть задачу: ціль, референси, формат, текст, обмеження."
                   className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
                 />

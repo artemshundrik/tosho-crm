@@ -188,6 +188,8 @@
     "probation-reminders.ts",
     "quote-comments.ts",
     "quote-import-link-preview.ts",
+    "dropped-image-fetch.ts",
+    "_lib/droppedImageFetch.test.ts",
     "quote-import-parse.ts",
     "quote-deadline-reminders.ts",
     "quote-import-research-background.ts",
