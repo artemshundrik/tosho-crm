@@ -64,28 +64,28 @@ export function useCatalogKindsWithMethods(teamId: string | null) {
 
 type LinkGuess = { url: string; status: "pending" } | { url: string; status: "done"; info: LinkProductInfo | null };
 
-/** Назва товару за посиланням — з паузою, щоб не бігати на кожну літеру. */
-export function useLinkProductInfo(rawUrl: string) {
+/**
+ * Назва товару за посиланням — з паузою, щоб не бігати на кожну літеру.
+ * Відповідь кешує react-query: повернулись до того самого посилання — без запиту.
+ */
+export function useLinkProductInfo(rawUrl: string): LinkGuess | null {
   const url = toDesignTaskProductUrl(rawUrl);
-  const [guess, setGuess] = useState<LinkGuess | null>(null);
+  const [settledUrl, setSettledUrl] = useState<string | null>(null);
   useEffect(() => {
-    if (!url) {
-      setGuess(null);
-      return;
-    }
-    let cancelled = false;
-    setGuess({ url, status: "pending" });
-    const timer = window.setTimeout(() => {
-      void fetchLinkProductInfo(url).then((info) => {
-        if (!cancelled) setGuess({ url, status: "done", info });
-      });
-    }, 500);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
+    const timer = window.setTimeout(() => setSettledUrl(url), 500);
+    return () => window.clearTimeout(timer);
   }, [url]);
-  return guess && guess.url === url ? guess : null;
+  const ready = !!url && settledUrl === url;
+  const query = useQuery({
+    queryKey: ["design-task-link-product", url],
+    queryFn: () => fetchLinkProductInfo(url!),
+    enabled: ready,
+    staleTime: 30 * 60_000,
+    retry: false,
+  });
+  if (!url) return null;
+  if (!ready || query.isPending) return { url, status: "pending" };
+  return { url, status: "done", info: query.data ?? null };
 }
 
 type ProductKindLineProps = {
