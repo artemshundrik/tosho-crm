@@ -110,7 +110,12 @@ function Calendar({
           const selected = options?.find((option) => String(option.value) === String(value))
           return (
             <Select value={value?.toString()} onValueChange={handleChange}>
-              <SelectTrigger className="h-[32px] min-w-0 pl-3 pr-2 gap-1 text-sm [&>svg]:ml-auto [&>svg]:shrink-0">
+              <SelectTrigger
+                // Ширина під найдовшу назву зі списку: «min-w-0» різав «грудень»
+                // до «груден», бо ширину давала поточна, а не найдовша назва.
+                style={{ minWidth: `calc(${Math.max(...(options ?? []).map((option) => String(option.label).length), 4)}ch + 2.75rem)` }}
+                className="h-[32px] pl-3 pr-2 gap-1 text-sm [&>svg]:ml-auto [&>svg]:shrink-0"
+              >
                 <SelectValue>{selected?.label}</SelectValue>
               </SelectTrigger>
               <SelectContent position="popper">

@@ -24,7 +24,7 @@ import { TagsInput, splitTags } from "@/components/ui/tags-input";
 import { PhoneListInput } from "@/components/ui/phone-list-input";
 import { formatUaPhone } from "@/components/ui/phone-input";
 import { DigitsInput } from "@/components/ui/digits-input";
-import { DateInput, TimeInput } from "@/components/ui/picker-input";
+import { DateTimeInput } from "@/components/ui/picker-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Sheet,
@@ -1391,19 +1391,18 @@ export default function ContractorsPage() {
               </div>
             ) : null}
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">Дата нагадування</label>
-              <DateInput
-                value={form.reminderDate}
-                onChange={(event) => setForm((current) => ({ ...current, reminderDate: event.target.value }))}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">Час нагадування</label>
-              <TimeInput
-                value={form.reminderTime}
-                onChange={(event) => setForm((current) => ({ ...current, reminderTime: event.target.value }))}
+            <div className="space-y-2 sm:col-span-2">
+              <label className="text-sm font-medium text-foreground">Нагадування</label>
+              {/* Одне поле «дата + час» зі спільною панеллю: раніше дата й час
+                  були двома полями, і час забували — нагадування ставало на 00:00. */}
+              <DateTimeInput
+                kind="reminder"
+                className="sm:max-w-[320px]"
+                value={form.reminderDate ? `${form.reminderDate}T${form.reminderTime || "10:00"}` : ""}
+                onChange={(event) => {
+                  const [date = "", time = ""] = event.target.value.split("T");
+                  setForm((current) => ({ ...current, reminderDate: date, reminderTime: date ? time.slice(0, 5) : "" }));
+                }}
               />
             </div>
 
