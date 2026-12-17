@@ -155,11 +155,15 @@ function Summary({ kind, value, withTime, placeholder }: { kind: DatePanelKind; 
   const overdue = tone === "danger";
   return (
     <div className="flex h-14 items-center justify-between gap-3 px-4" data-testid="date-panel-summary">
-      <div className="min-w-0 truncate text-base font-semibold tracking-tight text-foreground">
+      {/* key — щоб кожна нова дата м'яко «проявлялась»: видно, що клік спрацював. */}
+      <div
+        key={value.getTime()}
+        className="min-w-0 truncate text-base font-semibold tracking-tight text-foreground animate-in fade-in-0 slide-in-from-bottom-1 duration-200 motion-reduce:animate-none"
+      >
         {dayText}
         {withTime ? <span className="tabular-nums text-muted-foreground"> · {format(value, "HH:mm")}</span> : null}
       </div>
-      <span className={cn("inline-flex h-6 shrink-0 items-center rounded-full border px-2 text-xs font-medium", toneBadgeClass[tone])}>
+      <span className={cn("inline-flex h-6 shrink-0 items-center rounded-full border px-2 text-xs font-medium transition-colors duration-200", toneBadgeClass[tone])}>
         {overdue ? "прострочено" : relativeDayLabel(value)}
       </span>
     </div>
@@ -200,7 +204,7 @@ function Presets({
             aria-pressed={isOn(preset)}
             onClick={() => onPick(preset)}
             className={cn(
-              "h-8 truncate rounded-lg border px-1 text-xs font-medium transition-colors",
+              "h-8 truncate rounded-lg border px-1 text-xs font-medium transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/20",
               isOn(preset)
                 ? "border-control-active-border bg-control-active text-foreground"
@@ -216,22 +220,29 @@ function Presets({
 
   return (
     <div className="grid grid-cols-2 gap-1.5 px-3 pb-1 min-[520px]:flex min-[520px]:flex-col min-[520px]:gap-1 min-[520px]:px-2 min-[520px]:py-2">
-      {presets.map((preset) => (
+      {presets.map((preset, index) => (
         <button
           key={preset.label}
           type="button"
           aria-pressed={isOn(preset)}
+          aria-keyshortcuts={String(index + 1)}
           onClick={() => onPick(preset)}
           className={cn(
-            "flex min-w-0 flex-col items-start rounded-lg border px-2.5 py-1.5 text-left transition-colors",
+            "flex min-w-0 flex-col items-start rounded-lg border px-2.5 py-1.5 text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.98] motion-reduce:active:scale-100",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/20",
             "min-[520px]:border-transparent",
             isOn(preset)
               ? "border-control-active-border bg-control-active min-[520px]:border-control-active-border"
-              : "border-line-strong hover:bg-tint-subtle"
+              : "border-line-strong hover:bg-tint"
           )}
         >
-          <span className="w-full truncate text-xs font-semibold text-foreground">{preset.label}</span>
+          <span className="flex w-full items-center gap-2">
+            <span className="min-w-0 flex-1 truncate text-xs font-semibold text-foreground">{preset.label}</span>
+            {/* Цифра — клавіша варіанта (1–4). Лише на ПК: на телефоні клавіш немає. */}
+            <kbd className="hidden h-4 min-w-4 shrink-0 items-center justify-center rounded border border-line bg-background px-1 font-sans text-3xs text-muted-foreground min-[520px]:[@media(hover:hover)]:inline-flex">
+              {index + 1}
+            </kbd>
+          </span>
           <span className="w-full truncate text-2xs tabular-nums text-muted-foreground">{presetHint(preset.value)}</span>
         </button>
       ))}
@@ -359,6 +370,26 @@ export function DateTimePanel({
   // а випадайки забирали рядок і обрізали «грудень» до «груден».
   const longRange = kind === "date";
   const today = startOfDay(new Date());
+
+  /**
+   * Показаний місяць — КЕРОВАНИЙ і йде за значенням.
+   *
+   * Скарга з робочого чату 16.12.2026: перегорнули календар на листопад,
+   * натиснули «Сьогодні» — дата обралась, а сітка лишилась у листопаді, і щоб
+   * переконатись, що обралось правильно, доводилось гортати назад вручну.
+   * `defaultMonth` читається лише при першому показі, тож тепер кожна зміна
+   * значення (швидкий варіант, кнопка часу, день іншого місяця) переводить
+   * сітку на місяць обраної дати. Стрілки й далі гортають вільно.
+   */
+  // Ключ — сам момент, а не місяць: «Завтра» в тому ж грудні, поки сітка
+  // відгорнута на листопад, теж мусить повернути її на грудень.
+  const valueKey = safeValue ? safeValue.getTime() : null;
+  const [month, setMonth] = React.useState<Date>(safeValue ?? today);
+  const [seenValueKey, setSeenValueKey] = React.useState(valueKey);
+  if (valueKey !== seenValueKey) {
+    setSeenValueKey(valueKey);
+    if (safeValue) setMonth(safeValue);
+  }
   const currentYear = today.getFullYear();
   const selectedYear = safeValue?.getFullYear() ?? currentYear;
 
@@ -375,8 +406,37 @@ export function DateTimePanel({
   // полі — окремий рядок заради «Очистити» тут не потрібен.
   const showFooter = draft || withTime;
 
+  const pickPreset = (preset: DatePreset) => onChange(withTime ? preset.value : startOfDay(preset.value), "preset");
+
+  /**
+   * Клавіатура: 1–4 — швидкий варіант, Enter у полі тексту — «Зберегти» /
+   * «Готово». У полях цифри лишаються цифрами: «930» у полі часу не має
+   * обирати варіанти.
+   */
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+    const target = event.target as HTMLElement;
+    const typing = target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable;
+    if (!typing && /^[1-9]$/.test(event.key)) {
+      const preset = list[Number(event.key) - 1];
+      if (preset) {
+        event.preventDefault();
+        pickPreset(preset);
+      }
+      return;
+    }
+    if (typing && event.key === "Enter" && (draft || withTime)) {
+      event.preventDefault();
+      if (draft) void onDraftCommit?.();
+      else onClose();
+    }
+  };
+
   return (
-    <div className={cn("flex flex-col", saving && "pointer-events-none select-none opacity-60")}>
+    <div
+      onKeyDown={onKeyDown}
+      className={cn("flex flex-col", saving && "pointer-events-none select-none opacity-60")}
+    >
       <Summary
         kind={kind}
         value={safeValue}
@@ -397,7 +457,7 @@ export function DateTimePanel({
               value={safeValue}
               withTime={withTime}
               compact={compact}
-              onPick={(preset) => onChange(withTime ? preset.value : startOfDay(preset.value), "preset")}
+              onPick={pickPreset}
             />
           </div>
         ) : null}
@@ -405,7 +465,8 @@ export function DateTimePanel({
         <Calendar
           mode="single"
           selected={safeValue ?? undefined}
-          defaultMonth={safeValue ?? undefined}
+          month={month}
+          onMonthChange={setMonth}
           onSelect={pickDay}
           captionLayout={longRange ? "dropdown" : "label"}
           startMonth={longRange ? new Date(Math.min(currentYear - 80, selectedYear), 0) : undefined}
@@ -416,10 +477,20 @@ export function DateTimePanel({
           modifiers={{ weekend: { dayOfWeek: [0, 6] } }}
           locale={uk}
           autoFocus={canAutoFocus()}
+          animate
           className="p-2"
           classNames={{
             week: "mt-0.5 flex w-full",
-            day: "relative h-9 flex-1 p-0 text-center text-sm",
+            day: "relative h-9 flex-1 p-0.5 text-center text-sm",
+            // Своя кнопка дня: м'яке наведення, легке натискання, тонке кільце
+            // фокуса. Базове кільце на обраному дні читалось як друга рамка.
+            day_button: cn(
+              "relative inline-flex h-full w-full cursor-pointer items-center justify-center rounded-lg text-sm tabular-nums text-foreground",
+              "transition-[background-color,color,transform] duration-150 hover:bg-tint active:scale-[0.94] motion-reduce:active:scale-100",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
+            ),
+            selected:
+              "[&>button]:!bg-primary [&>button]:!text-primary-foreground [&>button]:!font-semibold [&>button]:shadow-sm [&>button]:hover:!bg-primary",
             today:
               "[&>button]:font-semibold [&>button]:text-primary [&>button]:after:absolute [&>button]:after:bottom-1 [&>button]:after:left-0 [&>button]:after:right-0 [&>button]:after:mx-auto [&>button]:after:h-1 [&>button]:after:w-1 [&>button]:after:rounded-full [&>button]:after:bg-current [&>button]:after:content-['']",
             // Минуле — просто бліде й некликабельне. Закреслення двох тижнів
@@ -441,7 +512,7 @@ export function DateTimePanel({
                 aria-pressed={time === timeValue}
                 onClick={() => pickTime(time)}
                 className={cn(
-                  "h-8 min-w-0 rounded-lg border px-0.5 text-xs font-medium tabular-nums transition-colors",
+                  "h-8 min-w-0 rounded-lg border px-0.5 text-xs font-medium tabular-nums transition-[background-color,border-color,transform] duration-150 active:scale-[0.96] motion-reduce:active:scale-100",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/20",
                   time === timeValue
                     ? "border-control-active-border bg-control-active text-foreground"

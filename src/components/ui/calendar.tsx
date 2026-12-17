@@ -6,6 +6,7 @@ import { DayPicker, type DropdownProps } from "react-day-picker"
 import { uk } from "date-fns/locale"
 
 import { cn } from "@/lib/utils"
+import "./calendar-motion.css"
 import { buttonVariants } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
@@ -96,6 +97,15 @@ function Calendar({
         range_end: "day-range-end",
         hidden: "invisible",
         dropdowns: "flex items-center gap-2 justify-center",
+        // Класи руху — діють лише там, де календарю передано `animate`.
+        weeks_before_enter: "cal-weeks-before-enter",
+        weeks_after_enter: "cal-weeks-after-enter",
+        weeks_before_exit: "cal-weeks-before-exit",
+        weeks_after_exit: "cal-weeks-after-exit",
+        caption_before_enter: "cal-caption-enter",
+        caption_after_enter: "cal-caption-enter",
+        caption_before_exit: "cal-caption-exit",
+        caption_after_exit: "cal-caption-exit",
         ...classNames,
       }}
       components={{
