@@ -365,7 +365,7 @@ function ReminderControl(props: {
   const [open, setOpen] = useState(false);
   const [draftAt, setDraftAt] = useState<Date | null>(saved);
   const [draftComment, setDraftComment] = useState(props.reminderComment);
-  const overdue = saved ? saved.getTime() < Date.now() : false;
+  const overdue = saved ? saved.getTime() < new Date().getTime() : false;
 
   return (
     <div className="flex items-center gap-1">
