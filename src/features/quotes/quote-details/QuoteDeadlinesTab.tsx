@@ -1,12 +1,10 @@
 import { useState } from "react";
-import { BellRing, Calendar, Check, Loader2, Pencil } from "@/components/icons/appIcons";
+import { toast } from "sonner";
+import { BellRing, Calendar, Check, Loader2, Pencil, Trash2 } from "@/components/icons/appIcons";
 
 import { Button } from "@/components/ui/button";
-import { Calendar as CalendarPicker } from "@/components/ui/calendar";
-import { DateQuickActions } from "@/components/ui/date-quick-actions";
 import { Input } from "@/components/ui/input";
-import { TimeInput } from "@/components/ui/picker-input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { DateTimePicker } from "@/components/ui/picker-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toneBadgeClass, toneSubtleClass, toneTextClass, type Tone } from "@/lib/statusTones";
 import { cn } from "@/lib/utils";
@@ -72,6 +70,10 @@ const toTimeInput = (value: string | null, fallback: string) => {
 const shortMonth = (date: Date) => date.toLocaleDateString("uk-UA", { month: "short" }).replace(/\.$/, "");
 const dayHint = (date: Date) =>
   `${date.toLocaleDateString("uk-UA", { weekday: "short" })} ${date.getDate()} ${shortMonth(date)}`;
+
+const quickToDate = (option: QuickDate) => new Date(`${option.date}T${option.time}:00`);
+const draftDateTime = (draft: QuoteDeadlineDraft) =>
+  draft.date ? new Date(`${draft.date}T${draft.time || "12:00"}:00`) : null;
 
 const addDays = (date: Date, days: number) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 const addWorkingDays = (date: Date, days: number) => {
@@ -188,15 +190,40 @@ export function QuoteDeadlinesTab({
     setTime(toTimeInput(saved, defaultTime));
   };
 
-  const startEditing = (key: QuoteDeadlineKey) => {
+  const startEditing = (key: QuoteDeadlineKey, openPicker = false) => {
     if (editing && editing !== key) resetDraft(editing);
-    setPickerOpen(false);
+    setPickerOpen(openPicker);
     setEditing(key);
   };
 
-  const save = async (key: QuoteDeadlineKey, override?: QuickDate) => {
+  const save = async (key: QuoteDeadlineKey, override?: { date: string; time: string }) => {
     const ok = await onSave(key, override ? { date: override.date, time: override.time } : undefined);
     if (ok) setEditing(null);
+    return ok;
+  };
+
+  /**
+   * Прибрати дедлайн. Лише для дизайну й замовника: відповідь замовнику
+   * обов'язкова, і сторінка її порожньою не збереже.
+   *
+   * Навіщо (19.12.2026): швидка кнопка на порожній картці зберігає одним
+   * кліком, а прибрати випадкову дату в інтерфейсі було нічим — довелось
+   * відкочувати разовим SQL (TS-1126-0004).
+   */
+  const clearable = (key: QuoteDeadlineKey) => key !== "answer";
+  const clear = (key: QuoteDeadlineKey) => save(key, { date: "", time: "" });
+
+  /**
+   * Швидка кнопка на порожній картці пише одразу — тож одразу ж і
+   * «Скасувати» в сповіщенні: один випадковий клік має відкочуватись одним.
+   */
+  const quickSave = async (key: QuoteDeadlineKey, option: QuickDate) => {
+    const ok = await save(key, option);
+    if (!ok) return;
+    const title = STEPS.find((step) => step.key === key)?.title ?? "Дедлайн";
+    toast.success(`${title}: ${option.hint}, ${option.time}`, {
+      action: clearable(key) ? { label: "Скасувати", onClick: () => void clear(key) } : undefined,
+    });
   };
 
   const today = new Date();
@@ -297,7 +324,7 @@ export function QuoteDeadlinesTab({
                             size="sm"
                             disabled={saving}
                             className="h-auto flex-col items-start gap-0 px-3 py-1.5 leading-tight"
-                            onClick={() => void save(step.key, option)}
+                            onClick={() => void quickSave(step.key, option)}
                           >
                             <span className="text-xs font-semibold">{option.label}</span>
                             <span className="text-2xs font-normal text-muted-foreground">{option.hint}</span>
@@ -307,7 +334,7 @@ export function QuoteDeadlinesTab({
                           variant="ghost"
                           size="sm"
                           className="h-auto gap-1.5 border border-dashed border-line-strong px-3 py-2 text-xs"
-                          onClick={() => startEditing(step.key)}
+                          onClick={() => startEditing(step.key, true)}
                         >
                           <Calendar className="h-3.5 w-3.5" />
                           Інша дата
@@ -331,72 +358,49 @@ export function QuoteDeadlinesTab({
 
                 {isEditing ? (
                   <div className="space-y-4 border-t border-line-subtle bg-tint-subtle p-3 sm:p-4 sm:pl-[112px]">
-                    <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_140px]">
-                      <div className="space-y-1.5">
-                        <div className="text-xs text-muted-foreground">Дата</div>
-                        <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
-                          <PopoverTrigger asChild>
-                            <Button variant="outline" className="w-full justify-start gap-2 font-normal">
-                              <Calendar className="h-4 w-4 text-muted-foreground" />
-                              {draft.date
-                                ? toLocalDate(draft.date)?.toLocaleDateString("uk-UA", {
-                                    weekday: "short",
-                                    day: "numeric",
-                                    month: "long",
-                                    year: "numeric",
-                                  })
-                                : "Оберіть день"}
-                            </Button>
-                          </PopoverTrigger>
-                          <PopoverContent align="start" className="w-fit max-w-[calc(100vw-2rem)] p-0">
-                            <CalendarPicker
-                              mode="single"
-                              selected={toLocalDate(draft.date)}
-                              onSelect={(date) => {
-                                draft.setDate(date ? toDateInput(date) : "");
-                                setPickerOpen(false);
-                              }}
-                            />
-                            <DateQuickActions
-                              onSelect={(date) => {
-                                draft.setDate(date ? toDateInput(date) : "");
-                                setPickerOpen(false);
-                              }}
-                            />
-                          </PopoverContent>
-                        </Popover>
-                      </div>
-                      <div className="space-y-1.5">
-                        <div className="text-xs text-muted-foreground">Час</div>
-                        <TimeInput
-                          controlSize="md"
-                          className="w-full"
-                          value={draft.time}
-                          onChange={(event) => draft.setTime(event.target.value)}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="mr-1 text-xs text-muted-foreground">Швидко:</span>
-                      {quick.map((option) => {
-                        const on = draft.date === option.date && draft.time === option.time;
-                        return (
+                    <div className="space-y-1.5">
+                      <div className="text-xs text-muted-foreground">Дата й час</div>
+                      {/* Спільна панель дати (як у шапках): швидкі варіанти цього
+                          дедлайну, календар і час — в одному місці. Раніше тут був
+                          свій календар без часу, окреме поле часу і ще один ряд
+                          «Швидко», що дублював кнопки в самій панелі. */}
+                      <DateTimePicker
+                        kind="deadline"
+                        value={draftDateTime(draft)}
+                        presets={quick.map((option) => ({ label: option.label, value: quickToDate(option) }))}
+                        clearable={clearable(step.key) && Boolean(draft.date)}
+                        open={pickerOpen}
+                        onOpenChange={setPickerOpen}
+                        onChange={(next) => {
+                          if (!next) {
+                            draft.setDate("");
+                            return;
+                          }
+                          draft.setDate(toDateInput(next));
+                          draft.setTime(`${pad(next.getHours())}:${pad(next.getMinutes())}`);
+                        }}
+                        trigger={
                           <Button
-                            key={option.label}
                             variant="outline"
-                            size="xs"
-                            aria-pressed={on}
-                            className={cn(on && "border-foreground/60 text-foreground")}
-                            onClick={() => {
-                              draft.setDate(option.date);
-                              draft.setTime(option.time);
-                            }}
+                            className="w-full justify-start gap-2 font-normal sm:max-w-[360px]"
+                            data-testid="deadline-date-trigger"
                           >
-                            {option.label}
+                            <Calendar className="h-4 w-4 text-muted-foreground" />
+                            {draft.date ? (
+                              <span className="truncate">
+                                {toLocalDate(draft.date)?.toLocaleDateString("uk-UA", {
+                                  weekday: "short",
+                                  day: "numeric",
+                                  month: "long",
+                                })}
+                                <span className="tabular-nums text-muted-foreground"> · {draft.time || defaultTime}</span>
+                              </span>
+                            ) : (
+                              <span className="text-muted-foreground">Оберіть день і час</span>
+                            )}
                           </Button>
-                        );
-                      })}
+                        }
+                      />
                     </div>
 
                     {step.key === "answer" ? (
@@ -441,7 +445,19 @@ export function QuoteDeadlinesTab({
                       </div>
                     ) : null}
 
-                    <div className="flex justify-end gap-2">
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                      {clearable(step.key) && draft.saved ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="mr-auto gap-1.5 text-muted-foreground hover:text-destructive"
+                          disabled={saving}
+                          onClick={() => void clear(step.key)}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Прибрати дедлайн
+                        </Button>
+                      ) : null}
                       <Button
                         variant="ghost"
                         size="sm"
@@ -455,7 +471,9 @@ export function QuoteDeadlinesTab({
                       <Button
                         size="sm"
                         className="gap-1.5"
-                        disabled={saving || !draft.date}
+                        // Порожня дата — теж рішення («прибрати»), але лише там,
+                        // де дедлайн необов'язковий і раніше був.
+                        disabled={saving || (!draft.date && !(clearable(step.key) && draft.saved))}
                         onClick={() => void save(step.key)}
                       >
                         {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}

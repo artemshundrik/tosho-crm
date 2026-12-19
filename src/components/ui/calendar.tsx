@@ -6,6 +6,7 @@ import { DayPicker, type DropdownProps } from "react-day-picker"
 import { uk } from "date-fns/locale"
 
 import { cn } from "@/lib/utils"
+import "./calendar-motion.css"
 import { buttonVariants } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
@@ -96,6 +97,15 @@ function Calendar({
         range_end: "day-range-end",
         hidden: "invisible",
         dropdowns: "flex items-center gap-2 justify-center",
+        // Класи руху — діють лише там, де календарю передано `animate`.
+        weeks_before_enter: "cal-weeks-before-enter",
+        weeks_after_enter: "cal-weeks-after-enter",
+        weeks_before_exit: "cal-weeks-before-exit",
+        weeks_after_exit: "cal-weeks-after-exit",
+        caption_before_enter: "cal-caption-enter",
+        caption_after_enter: "cal-caption-enter",
+        caption_before_exit: "cal-caption-exit",
+        caption_after_exit: "cal-caption-exit",
         ...classNames,
       }}
       components={{
@@ -110,7 +120,12 @@ function Calendar({
           const selected = options?.find((option) => String(option.value) === String(value))
           return (
             <Select value={value?.toString()} onValueChange={handleChange}>
-              <SelectTrigger className="h-[32px] min-w-0 pl-3 pr-2 gap-1 text-sm [&>svg]:ml-auto [&>svg]:shrink-0">
+              <SelectTrigger
+                // Ширина під найдовшу назву зі списку: «min-w-0» різав «грудень»
+                // до «груден», бо ширину давала поточна, а не найдовша назва.
+                style={{ minWidth: `calc(${Math.max(...(options ?? []).map((option) => String(option.label).length), 4)}ch + 2.75rem)` }}
+                className="h-[32px] pl-3 pr-2 gap-1 text-sm [&>svg]:ml-auto [&>svg]:shrink-0"
+              >
                 <SelectValue>{selected?.label}</SelectValue>
               </SelectTrigger>
               <SelectContent position="popper">

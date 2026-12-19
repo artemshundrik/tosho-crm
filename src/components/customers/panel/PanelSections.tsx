@@ -3,13 +3,13 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { EntityAvatar } from "@/components/app/avatar-kit";
 import { Button } from "@/components/ui/button";
 import { HoverCopyText } from "@/components/ui/hover-copy-text";
-import { DateInput } from "@/components/ui/picker-input";
+import { DateTimePicker } from "@/components/ui/picker-input";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { ExternalLink, Mail, Phone, Send } from "@/components/icons/appIcons";
+import { BellRing, ExternalLink, Mail, Phone, Send } from "@/components/icons/appIcons";
 import { statusClasses as quoteStatusClasses, statusLabels as quoteStatusLabels } from "@/features/quotes/quotes-page/config";
 import { DESIGN_STATUS_LABELS } from "@/lib/designTaskStatus";
 import { pluralWordUk } from "@/lib/lastSeen";
-import { getLocalReminderDateInputValue } from "@/lib/reminderDateTime";
 import { toneDotClass, toneTextClass } from "@/lib/statusTones";
 import { formatTelegramHandle } from "@/lib/telegramContact";
 import { cn } from "@/lib/utils";
@@ -323,9 +323,6 @@ export function NotesSection(props: {
     },
     [],
   );
-  const reminderLabel = props.reminderAt
-    ? new Date(props.reminderAt).toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
-    : null;
   return (
     <PeekSection
       title="Нотатки й нагадування"
@@ -341,37 +338,97 @@ export function NotesSection(props: {
           if (notes.trim() !== props.notes.trim()) props.onSaveNotes(notes);
         }}
       />
-      {reminderLabel ? (
-        <div className="flex items-center gap-2 text-sm">
-          <span className="flex-1">
-            Нагадування {reminderLabel}
-            {props.reminderComment ? <span className="text-muted-foreground"> · {props.reminderComment}</span> : null}
-          </span>
-          <Button type="button" variant="ghost" size="xs" onClick={() => props.onSetReminder(null)}>
-            Прибрати
-          </Button>
-        </div>
-      ) : null}
-      <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-muted-foreground">Нагадати:</span>
-        <Button type="button" variant="outline" size="xs" onClick={() => props.onSetReminder(reminderInDays(1))}>
-          Завтра
-        </Button>
-        <Button type="button" variant="outline" size="xs" onClick={() => props.onSetReminder(reminderInDays(7))}>
-          Через тиждень
-        </Button>
-        <DateInput
-          className="h-6 w-36"
-          value={getLocalReminderDateInputValue(props.reminderAt)}
-          onChange={(event) => {
-            const value = event.target.value;
-            if (!value) return;
-            const date = new Date(`${value}T10:00:00`);
-            if (!Number.isNaN(date.getTime())) props.onSetReminder(date.toISOString());
-          }}
-        />
-      </div>
+      <ReminderControl
+        reminderAt={props.reminderAt}
+        reminderComment={props.reminderComment}
+        onSetReminder={props.onSetReminder}
+      />
     </PeekSection>
+  );
+}
+
+/**
+ * Нагадування в панелі замовника й ліда — та сама панель дати, що й скрізь.
+ *
+ * БУЛО: «Нагадати: Завтра / Через тиждень» і поле дати висотою 24 px. Час не
+ * ставився взагалі (завжди 10:00), а текст нагадування звідси задати було
+ * неможливо — лише побачити. Тепер один рядок-кнопка відкриває панель з
+ * варіантами, календарем, часом і полем «Про що нагадати». Клік пише в базу,
+ * тому панель у режимі чернетки: запис — лише на «Зберегти».
+ */
+function ReminderControl(props: {
+  reminderAt: string | null;
+  reminderComment: string;
+  onSetReminder: (at: string | null, comment?: string) => void;
+}) {
+  const saved = props.reminderAt ? new Date(props.reminderAt) : null;
+  const [open, setOpen] = useState(false);
+  const [draftAt, setDraftAt] = useState<Date | null>(saved);
+  const [draftComment, setDraftComment] = useState(props.reminderComment);
+  const overdue = saved ? saved.getTime() < new Date().getTime() : false;
+
+  return (
+    <div className="flex items-center gap-1">
+      <DateTimePicker
+        kind="reminder"
+        value={draftAt}
+        onChange={setDraftAt}
+        open={open}
+        onOpenChange={(next) => {
+          // Кожне відкриття — від збереженого, а не від недозбереженої чернетки.
+          if (next) {
+            setDraftAt(saved);
+            setDraftComment(props.reminderComment);
+          }
+          setOpen(next);
+        }}
+        draft
+        onDraftCommit={() => {
+          props.onSetReminder(draftAt ? draftAt.toISOString() : null, draftAt ? draftComment.trim() : undefined);
+          setOpen(false);
+        }}
+        extra={
+          <Input
+            controlSize="sm"
+            value={draftComment}
+            maxLength={200}
+            placeholder="Про що нагадати (необовʼязково)"
+            aria-label="Текст нагадування"
+            onChange={(event) => setDraftComment(event.target.value)}
+          />
+        }
+        trigger={
+          <button
+            type="button"
+            data-testid="reminder-trigger"
+            className={cn(
+              "flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left text-sm transition-colors",
+              "hover:bg-tint-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/20",
+              saved ? "border-line" : "border-dashed border-line-strong text-muted-foreground"
+            )}
+          >
+            <BellRing className={cn("h-4 w-4 shrink-0", overdue ? "text-danger-foreground" : "text-muted-foreground")} />
+            {saved ? (
+              <span className="min-w-0 flex-1">
+                <span className={cn("tabular-nums", overdue && "text-danger-foreground")}>
+                  {saved.toLocaleString("uk-UA", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                </span>
+                {props.reminderComment ? (
+                  <span className="block truncate text-xs text-muted-foreground">{props.reminderComment}</span>
+                ) : null}
+              </span>
+            ) : (
+              <span className="flex-1">Додати нагадування</span>
+            )}
+          </button>
+        }
+      />
+      {saved ? (
+        <Button type="button" variant="ghost" size="xs" className="shrink-0" onClick={() => props.onSetReminder(null)}>
+          Прибрати
+        </Button>
+      ) : null}
+    </div>
   );
 }
 

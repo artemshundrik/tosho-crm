@@ -37,9 +37,11 @@ test.describe("Прорахунки", { tag: "@smoke" }, () => {
     const school = page.locator("[data-radix-popper-content-wrapper]").getByRole("button", { name: /IT-школа «Код»/ }).first();
     await openMenu(dialog.getByRole("button", { name: /Замовник \/ Лід/ }), school);
     await pick(school, "IT-школа");
-    const plus3 = page.locator("[data-radix-popper-content-wrapper]").getByRole("button", { name: "+3 дні" });
-    await openMenu(dialog.getByRole("button", { name: "Дедлайн", exact: true }), plus3);
-    await pick(plus3, "+3 дні");
+    // Швидкий варіант спільної панелі дати: ставить і день, і годину, і
+    // закриває панель. «+2 робочі дні» є завжди, хоч би коли йшов прогін.
+    const plus2 = page.locator("[data-radix-popper-content-wrapper]").getByRole("button", { name: /^\+2 робочі дні/ });
+    await openMenu(dialog.getByRole("button", { name: "Дедлайн", exact: true }), plus2);
+    await pick(plus2, "+2 робочі дні");
 
     // Позиція «як нова»: каталог у списку підказок згорнутий за постачальниками,
     // а пулу постачальників у тестовій базі немає. Нова позиція — те, що

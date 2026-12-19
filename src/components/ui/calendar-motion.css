@@ -1,0 +1,26 @@
+/*
+ * Рух календаря при перегортанні місяця.
+ *
+ * react-day-picker 10 сам кладе класи *_enter / *_exit, але свого CSS ми не
+ * підключаємо (його стилі зламали б наші). Тут — легша версія: не виїзд на всю
+ * ширину, як у бібліотеки, а зсув на 12 px з проявою. Повний виїзд у панелі
+ * завширшки 300 px читався як перехід на іншу сторінку, а не як «гортаю».
+ */
+@keyframes cal-in-left { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+@keyframes cal-in-right { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+@keyframes cal-out-left { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-12px); } }
+@keyframes cal-out-right { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(12px); } }
+@keyframes cal-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cal-fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+.cal-weeks-before-enter { animation: cal-in-left 180ms cubic-bezier(0.2, 0, 0, 1) both; }
+.cal-weeks-after-enter { animation: cal-in-right 180ms cubic-bezier(0.2, 0, 0, 1) both; }
+.cal-weeks-before-exit { animation: cal-out-right 140ms ease-in both; }
+.cal-weeks-after-exit { animation: cal-out-left 140ms ease-in both; }
+.cal-caption-enter { animation: cal-fade-in 180ms ease-out both; }
+.cal-caption-exit { animation: cal-fade-out 120ms ease-in both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cal-weeks-before-enter, .cal-weeks-after-enter, .cal-weeks-before-exit, .cal-weeks-after-exit,
+  .cal-caption-enter, .cal-caption-exit { animation: none; }
+}

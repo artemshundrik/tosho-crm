@@ -1,14 +1,17 @@
-import { canAutoFocus } from "@/lib/keyboardInset";
 import * as React from "react";
 import { format, parse, isValid } from "date-fns";
-import { uk } from "date-fns/locale";
 import { CalendarDays, Clock } from "@/components/icons/appIcons";
 
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import { Input, type InputControlSize } from "@/components/ui/input";
-import { Calendar } from "@/components/ui/calendar";
-import { DateQuickActions } from "@/components/ui/date-quick-actions";
+import {
+  DateTimePanel,
+  panelWidthClass,
+  shouldCloseAfter,
+  type DatePanelKind,
+  type DatePreset,
+  type PanelChangeReason,
+} from "@/components/ui/date-time-panel";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 /**
@@ -32,19 +35,11 @@ type PickerInputProps = Omit<React.ComponentProps<"input">, "type"> & {
   controlSize?: InputControlSize;
 };
 
-/** Робоча година за замовчуванням, коли дату обрали, а часу ще немає. */
-const DEFAULT_TIME = "10:00";
-const DEFAULT_TIME_PRESETS = ["10:00", "14:00", "18:00"];
 
 /**
- * Геометрія панелі — під найширший стан, а не під поточний вміст.
- *
- * 320px мінус поля 12px з боків = 296px. Це рівно три колонки швидких дій по
- * 94px із зазорами 6px, тобто найдовше «Очистити» влазить із запасом і сітка
- * ніколи не переноситься. Ширина фіксована в усіх станах: змінюється лише
- * висота, тож панель виглядає однаково в будь-якій формі.
+ * Геометрія й вміст панелі — у `date-time-panel.tsx`, спільному для всіх
+ * поповерів дати: полів, чіпів у шапках і вкладки «Дедлайни».
  */
-const PANEL_WIDTH_CLASS = "w-[320px] p-0";
 
 /**
  * Захист від обрізання краєм вікна — усі чотири боки.
@@ -178,130 +173,6 @@ function EmptyHint({ hint }: { hint: ReturnType<typeof useEmptyPlaceholder> }) {
   );
 }
 
-/** Спільна панель: календар → (час) → швидкі дії → (підтвердження). */
-function PickerPanel({
-  selected,
-  onPickDate,
-  timeValue,
-  onPickTime,
-  timePresets,
-  draft,
-  onDraftCommit,
-  onDraftCancel,
-  saving,
-}: {
-  selected?: Date;
-  onPickDate: (date: Date | null) => void;
-  /** undefined — блок часу не показуємо взагалі. */
-  timeValue?: string;
-  onPickTime?: (next: string) => void;
-  timePresets: string[];
-  draft: boolean;
-  onDraftCommit?: () => void | Promise<void>;
-  onDraftCancel: () => void;
-  saving: boolean;
-}) {
-  // Роки у випадайці: календар має діставати і до дат народження, і до
-  // договорів наперед. Межі рахуємо від ОБРАНОГО значення, а не лише від
-  // «сьогодні» — інакше вже збережена дата 1988 року в списку відсутня.
-  const currentYear = new Date().getFullYear();
-  const selectedYear = selected?.getFullYear() ?? currentYear;
-  const withTime = timeValue !== undefined;
-
-  return (
-    <>
-      <div className={cn(saving && "pointer-events-none select-none opacity-60")}>
-        <Calendar
-          mode="single"
-          selected={selected}
-          defaultMonth={selected}
-          onSelect={(date) => onPickDate(date ?? null)}
-          // v10: «dropdown-buttons» більше немає — випадайки й стрілки тепер
-          // разом за замовчуванням, а межі років задаються через startMonth/endMonth.
-          captionLayout="dropdown"
-          startMonth={new Date(Math.min(currentYear - 80, selectedYear), 0)}
-          endMonth={new Date(Math.max(currentYear + 10, selectedYear), 11)}
-          locale={uk}
-          autoFocus={canAutoFocus()}
-          classNames={{
-            // «Сьогодні» — лише крапка під числом, без заливки й обводки: обводка
-            // сперечалась із заливкою обраного дня, коли це один і той самий день.
-            today:
-              "[&>button]:font-semibold [&>button]:text-primary [&>button]:relative [&>button]:after:absolute [&>button]:after:bottom-1.5 [&>button]:after:left-0 [&>button]:after:right-0 [&>button]:after:mx-auto [&>button]:after:h-1 [&>button]:after:w-1 [&>button]:after:rounded-full [&>button]:after:bg-current [&>button]:after:content-['']",
-            // Недоступний день закреслюємо: бліде в календарі вже означає
-            // «інший місяць», два різні сенси одним прийомом читались би як помилка.
-            disabled: "[&>button]:text-muted-foreground/60 [&>button]:line-through",
-          }}
-        />
-
-        <div className="flex flex-col gap-3 border-t border-line-subtle p-3">
-          {withTime ? (
-            <div className="flex flex-col gap-1.5">
-              <span className="text-3xs font-semibold uppercase tracking-caps text-muted-foreground">Час</span>
-              <div className="grid grid-cols-3 gap-1.5">
-                {timePresets.map((preset) => (
-                  <Button
-                    key={preset}
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    className={cn(
-                      "h-[30px] w-full justify-center rounded-lg border px-1 text-xs font-medium tabular-nums",
-                      preset === timeValue
-                        ? "border-control-active-border bg-control-active text-foreground"
-                        : "border-line-strong hover:border-foreground/30 hover:text-foreground"
-                    )}
-                    onClick={() => onPickTime?.(preset)}
-                  >
-                    {preset}
-                  </Button>
-                ))}
-              </div>
-              {/*
-               * Поле довільного часу під пресетами.
-               *
-               * Пресети покривають типовий день, але не весь: дедлайн «до 12:00»
-               * ними не поставити взагалі, а там, де панель — ЄДИНИЙ вхід (пікер
-               * із довільним тригером у шапці задачі), альтернативи набрати час
-               * просто немає. У полі `DateTimeInput` час хоч набирався з
-               * клавіатури, у шапці — ні.
-               *
-               * Порожнє значення не комітимо: під час набору браузер віддає ""
-               * на кожному проміжному стані, і кожен такий крок збивав би час на
-               * 00:00 просто тому, що людина стирає години.
-               */}
-              <TimeInput
-                controlSize="sm"
-                value={timeValue}
-                onChange={(event) => {
-                  const next = event.target.value;
-                  if (next) onPickTime?.(next);
-                }}
-                aria-label="Свій час"
-              />
-            </div>
-          ) : null}
-
-          <div className="flex flex-col gap-1.5">
-            <span className="text-3xs font-semibold uppercase tracking-caps text-muted-foreground">Швидко</span>
-            <DateQuickActions flush onSelect={(date) => onPickDate(date)} />
-          </div>
-        </div>
-      </div>
-
-      {draft ? (
-        <div className="grid grid-cols-2 gap-2 border-t border-line-subtle p-3">
-          <Button type="button" variant="outline" size="sm" className="h-[34px]" disabled={saving} onClick={onDraftCancel}>
-            Скасувати
-          </Button>
-          <Button type="button" size="sm" className="h-[34px]" loading={saving} onClick={() => void onDraftCommit?.()}>
-            Зберегти
-          </Button>
-        </div>
-      ) : null}
-    </>
-  );
-}
 
 type PanelBehaviourProps = {
   /**
@@ -317,12 +188,35 @@ type PanelBehaviourProps = {
   /** Запит у дорозі: панель не приймає кліків, кнопка показує спінер. */
   saving?: boolean;
   timePresets?: string[];
+  /** Вид панелі: швидкі варіанти й чи можна обрати минуле. */
+  kind?: DatePanelKind;
+  /** Свої швидкі варіанти замість типових для виду. */
+  presets?: DatePreset[];
+  /** Підпис шапки панелі, коли нічого не обрано. */
+  emptyLabel?: string;
+  /** Додаткові поля в панелі під часом (текст нагадування тощо). */
+  extra?: React.ReactNode;
+  /** Чи можна очистити значення з панелі. */
+  clearable?: boolean;
 };
+
+function usePanelOpen(openProp?: boolean, onOpenChange?: (next: boolean) => void) {
+  const [openState, setOpenState] = React.useState(false);
+  const open = openProp ?? openState;
+  const setOpen = React.useCallback(
+    (next: boolean) => {
+      setOpenState(next);
+      onOpenChange?.(next);
+    },
+    [onOpenChange]
+  );
+  return [open, setOpen] as const;
+}
 
 /** Поле дати: набір із клавіатури + наш календар зі швидкими діями. */
 const DateInput = React.forwardRef<HTMLInputElement, PickerInputProps & PanelBehaviourProps>(
   (
-    { className, disabled, draft = false, onDraftCommit, saving = false, timePresets = DEFAULT_TIME_PRESETS, controlSize = "lg", placeholder, ...props },
+    { className, disabled, draft = false, onDraftCommit, saving = false, timePresets, kind = "date", presets, emptyLabel, extra, clearable = true, controlSize = "lg", placeholder, ...props },
     forwardedRef
   ) => {
     const { innerRef, setRefs } = useForwardedInputRef(forwardedRef);
@@ -331,16 +225,16 @@ const DateInput = React.forwardRef<HTMLInputElement, PickerInputProps & PanelBeh
 
     const rawValue = typeof props.value === "string" ? props.value : "";
     const selected = React.useMemo(() => {
-      if (!rawValue) return undefined;
+      if (!rawValue) return null;
       const parsed = parse(rawValue, "yyyy-MM-dd", new Date());
-      return isValid(parsed) ? parsed : undefined;
+      return isValid(parsed) ? parsed : null;
     }, [rawValue]);
 
-    const pickDate = React.useCallback(
-      (date: Date | null) => {
+    const change = React.useCallback(
+      (date: Date | null, reason: PanelChangeReason) => {
         const node = innerRef.current;
         if (node) commitNativeValue(node, date ? format(date, "yyyy-MM-dd") : "");
-        if (!draft) setOpen(false);
+        if (shouldCloseAfter(reason, false, draft)) setOpen(false);
       },
       [innerRef, draft]
     );
@@ -363,14 +257,20 @@ const DateInput = React.forwardRef<HTMLInputElement, PickerInputProps & PanelBeh
               <CalendarDays className="h-4 w-4" aria-hidden />
             </button>
           </PopoverTrigger>
-          <PopoverContent align="end" className={PANEL_WIDTH_CLASS} {...COLLISION_PROPS}>
-            <PickerPanel
-              selected={selected}
-              onPickDate={pickDate}
+          <PopoverContent align="end" className={panelWidthClass(kind, false)} {...COLLISION_PROPS}>
+            <DateTimePanel
+              kind={kind}
+              value={selected}
+              withTime={false}
+              onChange={change}
+              presets={presets}
               timePresets={timePresets}
+              placeholder={emptyLabel}
+              extra={extra}
+              clearable={clearable}
               draft={draft}
               onDraftCommit={onDraftCommit}
-              onDraftCancel={() => setOpen(false)}
+              onClose={() => setOpen(false)}
               saving={saving}
             />
           </PopoverContent>
@@ -386,14 +286,14 @@ DateInput.displayName = "DateInput";
  *
  * Дедлайни й нагадування завжди йдуть парою «день + година», і двома полями це
  * два окремі рухи: половина нагадувань у базі стоїть на 00:00, бо час просто
- * забували. Тут «Завтра» ставить і день, і робочу годину, а саме поле показує
+ * забували. Тут «Завтра, 10:00» ставить і день, і годину, а саме поле показує
  * обидві частини — не треба відкривати панель, щоб побачити час.
  *
  * Значення — нативний формат `datetime-local`: «YYYY-MM-DDTHH:MM».
  */
 const DateTimeInput = React.forwardRef<HTMLInputElement, PickerInputProps & PanelBehaviourProps>(
   (
-    { className, disabled, draft = false, onDraftCommit, saving = false, timePresets = DEFAULT_TIME_PRESETS, controlSize = "lg", placeholder, ...props },
+    { className, disabled, draft = false, onDraftCommit, saving = false, timePresets, kind = "reminder", presets, emptyLabel, extra, clearable = true, controlSize = "lg", placeholder, ...props },
     forwardedRef
   ) => {
     const { innerRef, setRefs } = useForwardedInputRef(forwardedRef);
@@ -401,38 +301,19 @@ const DateTimeInput = React.forwardRef<HTMLInputElement, PickerInputProps & Pane
     const hint = useEmptyPlaceholder({ kind: "datetime-local", value: props.value, placeholder, controlSize, onFocus: props.onFocus, onBlur: props.onBlur });
 
     const rawValue = typeof props.value === "string" ? props.value : "";
-    const [datePart = "", timePart = ""] = rawValue.split("T");
     const selected = React.useMemo(() => {
-      if (!datePart) return undefined;
-      const parsed = parse(datePart, "yyyy-MM-dd", new Date());
-      return isValid(parsed) ? parsed : undefined;
-    }, [datePart]);
+      if (!rawValue) return null;
+      const parsed = parse(rawValue.slice(0, 16), "yyyy-MM-dd'T'HH:mm", new Date());
+      return isValid(parsed) ? parsed : null;
+    }, [rawValue]);
 
-    const write = React.useCallback(
-      (nextDate: string, nextTime: string) => {
+    const change = React.useCallback(
+      (date: Date | null, reason: PanelChangeReason) => {
         const node = innerRef.current;
-        if (!node) return;
-        commitNativeValue(node, nextDate ? `${nextDate}T${nextTime || DEFAULT_TIME}` : "");
+        if (node) commitNativeValue(node, date ? format(date, "yyyy-MM-dd'T'HH:mm") : "");
+        if (shouldCloseAfter(reason, true, draft)) setOpen(false);
       },
-      [innerRef]
-    );
-
-    const pickDate = React.useCallback(
-      (date: Date | null) => {
-        // Очистити — значить очистити цілком: дата без часу тут не існує.
-        write(date ? format(date, "yyyy-MM-dd") : "", timePart);
-        if (!draft) setOpen(false);
-      },
-      [write, timePart, draft]
-    );
-
-    const pickTime = React.useCallback(
-      (next: string) => {
-        // Час без дати — теж не значення. Якщо дати ще немає, беремо сьогодні:
-        // людина клікнула годину, отже має на увазі найближчий день.
-        write(datePart || format(new Date(), "yyyy-MM-dd"), next);
-      },
-      [write, datePart]
+      [innerRef, draft]
     );
 
     return (
@@ -453,16 +334,20 @@ const DateTimeInput = React.forwardRef<HTMLInputElement, PickerInputProps & Pane
               <CalendarDays className="h-4 w-4" aria-hidden />
             </button>
           </PopoverTrigger>
-          <PopoverContent align="end" className={PANEL_WIDTH_CLASS} {...COLLISION_PROPS}>
-            <PickerPanel
-              selected={selected}
-              onPickDate={pickDate}
-              timeValue={timePart || ""}
-              onPickTime={pickTime}
+          <PopoverContent align="end" className={panelWidthClass(kind, true)} {...COLLISION_PROPS}>
+            <DateTimePanel
+              kind={kind}
+              value={selected}
+              withTime
+              onChange={change}
+              presets={presets}
               timePresets={timePresets}
+              placeholder={emptyLabel}
+              extra={extra}
+              clearable={clearable}
               draft={draft}
               onDraftCommit={onDraftCommit}
-              onDraftCancel={() => setOpen(false)}
+              onClose={() => setOpen(false)}
               saving={saving}
             />
           </PopoverContent>
@@ -543,14 +428,14 @@ export function deadlineUrgencyTone(value: Date | null | undefined): "neutral" |
   return "neutral";
 }
 
+
 /**
  * Пікер із ДОВІЛЬНИМ тригером — для шапок і тулбарів, де дата не вводиться, а
  * читається («Дедлайн: Завтра 14:00»).
  *
  * Тригер свідомо лишається за викликачем. Ці пікери стоять у рядах з іншими
  * чіпами (валюта, менеджер, замовник), і власний вигляд кнопки тут розсинхронив
- * би весь ряд. Уніфікуємо ПАНЕЛЬ і поведінку — календар, швидкі дії, час,
- * захист від країв вікна, — а не форму того, за що її смикають.
+ * би весь ряд. Уніфікуємо ПАНЕЛЬ і поведінку, а не форму того, за що її смикають.
  */
 const DateTimePicker = React.forwardRef<
   HTMLDivElement,
@@ -560,7 +445,6 @@ const DateTimePicker = React.forwardRef<
     /** Будь-який елемент; отримує onClick від Popover через asChild. */
     trigger: React.ReactNode;
     withTime?: boolean;
-    timePresets?: string[];
     align?: "start" | "center" | "end";
     /**
      * Контрольоване відкриття — коли панель має відкриватись ззовні. Напр.
@@ -572,59 +456,37 @@ const DateTimePicker = React.forwardRef<
   } & PanelBehaviourProps
 >(
   (
-    { value, onChange, trigger, withTime = true, timePresets = DEFAULT_TIME_PRESETS, align = "start", open: openProp, onOpenChange, draft = false, onDraftCommit, saving = false },
+    { value, onChange, trigger, withTime = true, timePresets, align = "start", open: openProp, onOpenChange, draft = false, onDraftCommit, saving = false, kind = "deadline", presets, emptyLabel, extra, clearable = true },
     forwardedRef
   ) => {
-    const [openState, setOpenState] = React.useState(false);
-    const open = openProp ?? openState;
-    const setOpen = React.useCallback(
-      (next: boolean) => {
-        setOpenState(next);
-        onOpenChange?.(next);
-      },
-      [onOpenChange]
-    );
-    const timeValue = value ? format(value, "HH:mm") : "";
+    const [open, setOpen] = usePanelOpen(openProp, onOpenChange);
 
-    const pickDate = React.useCallback(
-      (date: Date | null) => {
-        if (!date) {
-          onChange(null);
-        } else {
-          const next = new Date(date);
-          const [h, m] = (timeValue || DEFAULT_TIME).split(":").map(Number);
-          next.setHours(h || 0, m || 0, 0, 0);
-          onChange(next);
-        }
-        if (!draft) setOpen(false);
+    const change = React.useCallback(
+      (next: Date | null, reason: PanelChangeReason) => {
+        onChange(next);
+        if (shouldCloseAfter(reason, withTime, draft)) setOpen(false);
       },
-      [onChange, timeValue, draft, setOpen]
-    );
-
-    const pickTime = React.useCallback(
-      (next: string) => {
-        const [h, m] = next.split(":").map(Number);
-        const base = value ? new Date(value) : new Date();
-        base.setHours(h || 0, m || 0, 0, 0);
-        onChange(base);
-      },
-      [onChange, value]
+      [onChange, withTime, draft, setOpen]
     );
 
     return (
       <div ref={forwardedRef} className="contents">
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-          <PopoverContent align={align} className={PANEL_WIDTH_CLASS} {...COLLISION_PROPS}>
-            <PickerPanel
-              selected={value ?? undefined}
-              onPickDate={pickDate}
-              timeValue={withTime ? timeValue : undefined}
-              onPickTime={pickTime}
+          <PopoverContent align={align} className={panelWidthClass(kind, withTime)} {...COLLISION_PROPS}>
+            <DateTimePanel
+              kind={kind}
+              value={value}
+              withTime={withTime}
+              onChange={change}
+              presets={presets}
               timePresets={timePresets}
+              placeholder={emptyLabel}
+              extra={extra}
+              clearable={clearable}
               draft={draft}
               onDraftCommit={onDraftCommit}
-              onDraftCancel={() => setOpen(false)}
+              onClose={() => setOpen(false)}
               saving={saving}
             />
           </PopoverContent>
@@ -636,3 +498,4 @@ const DateTimePicker = React.forwardRef<
 DateTimePicker.displayName = "DateTimePicker";
 
 export { DateInput, DateTimeInput, DateTimePicker, TimeInput };
+export type { DatePanelKind, DatePreset };
