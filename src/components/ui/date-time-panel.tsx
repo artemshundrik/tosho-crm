@@ -402,9 +402,8 @@ export function DateTimePanel({
     onChange(at(safeValue ?? today, time), "time");
   };
 
-  // Проста дата без чернетки: день закриває панель, а стерти можна в самому
-  // полі — окремий рядок заради «Очистити» тут не потрібен.
-  const showFooter = draft || withTime;
+  // Для простої дати рядок з'являється лише заради «Очистити», коли є що чистити.
+  const showFooter = draft || withTime || (clearable && Boolean(safeValue));
 
   const pickPreset = (preset: DatePreset) => onChange(withTime ? preset.value : startOfDay(preset.value), "preset");
 

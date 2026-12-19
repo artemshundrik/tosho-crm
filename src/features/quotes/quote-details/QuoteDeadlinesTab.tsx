@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { BellRing, Calendar, Check, Loader2, Pencil } from "@/components/icons/appIcons";
+import { toast } from "sonner";
+import { BellRing, Calendar, Check, Loader2, Pencil, Trash2 } from "@/components/icons/appIcons";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -195,9 +196,34 @@ export function QuoteDeadlinesTab({
     setEditing(key);
   };
 
-  const save = async (key: QuoteDeadlineKey, override?: QuickDate) => {
+  const save = async (key: QuoteDeadlineKey, override?: { date: string; time: string }) => {
     const ok = await onSave(key, override ? { date: override.date, time: override.time } : undefined);
     if (ok) setEditing(null);
+    return ok;
+  };
+
+  /**
+   * Прибрати дедлайн. Лише для дизайну й замовника: відповідь замовнику
+   * обов'язкова, і сторінка її порожньою не збереже.
+   *
+   * Навіщо (19.12.2026): швидка кнопка на порожній картці зберігає одним
+   * кліком, а прибрати випадкову дату в інтерфейсі було нічим — довелось
+   * відкочувати разовим SQL (TS-1126-0004).
+   */
+  const clearable = (key: QuoteDeadlineKey) => key !== "answer";
+  const clear = (key: QuoteDeadlineKey) => save(key, { date: "", time: "" });
+
+  /**
+   * Швидка кнопка на порожній картці пише одразу — тож одразу ж і
+   * «Скасувати» в сповіщенні: один випадковий клік має відкочуватись одним.
+   */
+  const quickSave = async (key: QuoteDeadlineKey, option: QuickDate) => {
+    const ok = await save(key, option);
+    if (!ok) return;
+    const title = STEPS.find((step) => step.key === key)?.title ?? "Дедлайн";
+    toast.success(`${title}: ${option.hint}, ${option.time}`, {
+      action: clearable(key) ? { label: "Скасувати", onClick: () => void clear(key) } : undefined,
+    });
   };
 
   const today = new Date();
@@ -298,7 +324,7 @@ export function QuoteDeadlinesTab({
                             size="sm"
                             disabled={saving}
                             className="h-auto flex-col items-start gap-0 px-3 py-1.5 leading-tight"
-                            onClick={() => void save(step.key, option)}
+                            onClick={() => void quickSave(step.key, option)}
                           >
                             <span className="text-xs font-semibold">{option.label}</span>
                             <span className="text-2xs font-normal text-muted-foreground">{option.hint}</span>
@@ -342,11 +368,14 @@ export function QuoteDeadlinesTab({
                         kind="deadline"
                         value={draftDateTime(draft)}
                         presets={quick.map((option) => ({ label: option.label, value: quickToDate(option) }))}
-                        clearable={false}
+                        clearable={clearable(step.key) && Boolean(draft.date)}
                         open={pickerOpen}
                         onOpenChange={setPickerOpen}
                         onChange={(next) => {
-                          if (!next) return;
+                          if (!next) {
+                            draft.setDate("");
+                            return;
+                          }
                           draft.setDate(toDateInput(next));
                           draft.setTime(`${pad(next.getHours())}:${pad(next.getMinutes())}`);
                         }}
@@ -416,7 +445,19 @@ export function QuoteDeadlinesTab({
                       </div>
                     ) : null}
 
-                    <div className="flex justify-end gap-2">
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                      {clearable(step.key) && draft.saved ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="mr-auto gap-1.5 text-muted-foreground hover:text-destructive"
+                          disabled={saving}
+                          onClick={() => void clear(step.key)}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Прибрати дедлайн
+                        </Button>
+                      ) : null}
                       <Button
                         variant="ghost"
                         size="sm"
@@ -430,7 +471,9 @@ export function QuoteDeadlinesTab({
                       <Button
                         size="sm"
                         className="gap-1.5"
-                        disabled={saving || !draft.date}
+                        // Порожня дата — теж рішення («прибрати»), але лише там,
+                        // де дедлайн необов'язковий і раніше був.
+                        disabled={saving || (!draft.date && !(clearable(step.key) && draft.saved))}
                         onClick={() => void save(step.key)}
                       >
                         {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
