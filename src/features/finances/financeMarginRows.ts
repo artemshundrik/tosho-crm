@@ -10,7 +10,7 @@ import {
 } from "./types";
 import { orderSpend, type Shipment } from "@/features/logistics/shipments";
 
-export type MarginOrderInfo = { number: string; customerName: string; orderId?: string };
+export type MarginOrderInfo = { number: string; customerName: string; orderIds?: string[] };
 
 export type MarginRow = {
   /** `quoteId`; для замовлення без прорахунку — його `orderId` (ним же ключуються платежі й рахунки). */
@@ -88,11 +88,14 @@ export function buildFinanceMarginRows(params: {
     }
   }
   if (shipments?.length) {
-    // Відправка знає id замовлення, а рядок ключується прорахунком.
-    const spentByOrder = orderSpend(shipments);
+    // Відправка знає id замовлення, а рядок ключується прорахунком. Замовлення
+    // не знайшли — лишаємо окремим рядком, щоб гроші не зникли мовчки.
+    const quoteByOrder = new Map<string, string>();
     for (const [quoteId, order] of ordersByQuote) {
-      const spent = order.orderId ? spentByOrder.get(order.orderId) : undefined;
-      if (spent) ensure(quoteId).expenses += spent;
+      for (const orderId of order.orderIds ?? []) quoteByOrder.set(orderId, quoteId);
+    }
+    for (const [orderId, spent] of orderSpend(shipments)) {
+      if (spent) ensure(quoteByOrder.get(orderId) ?? orderId).expenses += spent;
     }
   }
 

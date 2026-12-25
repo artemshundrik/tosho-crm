@@ -4,8 +4,8 @@ import type { Database } from "@/lib/database.types";
 import {
   normalizeTtn,
   shipmentsToTrack,
-  isPaidByOther,
-  statusFromNpCode,
+  shipmentToForm,
+  trackingPatch,
   type Shipment,
   type ShipmentForm,
   type ShipmentStatus,
@@ -40,6 +40,7 @@ const toShipment = (row: Row): Shipment => ({
   trackingCheckedAt: row.tracking_checked_at,
   createdBy: row.created_by,
   createdAt: row.created_at,
+  updatedAt: row.updated_at,
 });
 
 const toError = (error: { code?: string; message?: string }) => {
@@ -48,13 +49,15 @@ const toError = (error: { code?: string; message?: string }) => {
   return new Error("Не вдалося зберегти відправку. Спробуй ще раз.", { cause: error });
 };
 
-/** null — таблиці ще немає: код викотився на кілька хвилин раніше за міграцію. */
-export async function listShipments(teamId: string): Promise<Shipment[] | null> {
+/**
+ * Відправки команди або одного замовлення. null — таблиці ще немає: код
+ * викотився на кілька хвилин раніше за міграцію.
+ */
+export async function listShipments(teamId: string, orderId?: string): Promise<Shipment[] | null> {
   const rows: Row[] = [];
   for (let from = 0; ; from += PAGE) {
-    const { data, error } = await table()
-      .select("*")
-      .eq("team_id", teamId)
+    const query = table().select("*").eq("team_id", teamId);
+    const { data, error } = await (orderId ? query.eq("order_id", orderId) : query)
       .order("created_at", { ascending: false })
       .order("id")
       .range(from, from + PAGE - 1);
@@ -97,7 +100,13 @@ export async function saveShipment(teamId: string, form: ShipmentForm, existing:
     row.ttn_number === existing.ttnNumber && row.carrier === existing.carrier
       ? {}
       : { tracking_status: null, tracking_code: null, tracking_changed_at: null, tracking_checked_at: null };
-  await updateShipment(existing.id, { ...row, ...resetTracking });
+  // Лише змінене у формі: поки вона була відкрита, стан чи ціну міг оновити хтось інший.
+  const before = formToRow(shipmentToForm(existing));
+  const changed = Object.fromEntries(
+    Object.entries(row).filter(([key, value]) => value !== before[key as keyof typeof before])
+  ) as Update;
+  if (Object.keys(changed).length === 0) return;
+  await updateShipment(existing.id, { ...changed, ...resetTracking });
 }
 
 export async function updateShipment(id: string, patch: Update) {
@@ -119,32 +128,22 @@ export async function refreshTracking(shipments: Shipment[], today: string): Pro
   const results = await trackNpDocuments(due.map((item) => item.ttnNumber ?? ""));
   const nowIso = new Date().toISOString();
   await Promise.all(
-    due.map((item) => {
+    due.map(async (item) => {
       const result = results.get(item.ttnNumber ?? "");
-      if (!result) return updateShipment(item.id, { tracking_checked_at: nowIso });
-      const status = statusFromNpCode(result.statusCode) ?? item.status;
-      const changed = result.statusCode !== item.trackingCode;
-      return updateShipment(item.id, {
-        tracking_checked_at: nowIso,
-        tracking_status: result.status || null,
-        tracking_code: result.statusCode || null,
-        ...(changed ? { tracking_changed_at: nowIso } : {}),
-        // Платник не збігається — ціну не чіпаємо, інакше чужа доставка піде в наші витрати.
-        ...(item.cost === null &&
-        result.cost !== null &&
-        !(item.payer === "company" && isPaidByOther(item.direction, result.payerType))
-          ? { cost: result.cost }
-          : {}),
-        ...(!item.destination && result.destination ? { destination: result.destination.slice(0, 500) } : {}),
-        // Той самий код удруге стан не перетирає: людина могла поправити його руками.
-        ...(changed && status !== item.status
-          ? {
-              status,
-              ...(status === "in_transit" || status === "received" ? { shipped_on: item.shippedOn ?? today } : {}),
-              ...(status === "received" ? { received_on: today } : {}),
-            }
-          : {}),
-      });
+      const patch: Update = result
+        ? {
+            ...trackingPatch(item, result, today),
+            tracking_status: result.status || null,
+            tracking_code: result.statusCode || null,
+            ...(result.statusCode === item.trackingCode ? {} : { tracking_changed_at: nowIso }),
+          }
+        : {};
+      // Поки питали, рядок міг змінити або видалити хтось інший — тоді його правка важливіша за нашу.
+      const { error } = await table()
+        .update({ ...patch, tracking_checked_at: nowIso })
+        .eq("id", item.id)
+        .eq("updated_at", item.updatedAt);
+      if (error) throw toError(error);
     })
   );
   return true;
@@ -167,9 +166,10 @@ export async function recordOrderTtn(params: {
   const patch = {
     ttn_number: params.number,
     carrier: "nova_poshta",
-    cost: params.cost > 0 ? params.cost : null,
     payer: params.payer,
-    destination: params.destination.slice(0, 500) || null,
+    // НП не назвала ціни чи адреси — вписане в заготовку лишається.
+    ...(params.cost > 0 ? { cost: params.cost } : {}),
+    ...(params.destination ? { destination: params.destination.slice(0, 500) } : {}),
   };
   const { data, error } = await table()
     .select("id")

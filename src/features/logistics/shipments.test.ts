@@ -15,7 +15,9 @@ import {
   shipmentsToTrack,
   statusFromNpCode,
   summarizeMonth,
+  trackingPatch,
   validateShipment,
+  withDirection,
   withStatus,
   type Shipment,
 } from "./shipments";
@@ -45,6 +47,7 @@ const shipment = (patch: Partial<Shipment> = {}): Shipment => ({
   trackingCheckedAt: null,
   createdBy: null,
   createdAt: "2026-12-20T10:00:00Z",
+  updatedAt: "2026-12-20T10:00:00Z",
   ...patch,
 });
 
@@ -209,6 +212,31 @@ describe("заповнення за номером ТТН", () => {
     expect(fillFromTtn(empty, byRecipient, TODAY).form.payer).toBe("client");
     expect(fillFromTtn({ ...empty, direction: "supplier" }, byRecipient, TODAY).form.payer).toBe("company");
     expect(fillFromTtn({ ...empty, direction: "supplier" }, info, TODAY).form.payer).toBe("client");
+  });
+
+  it("після зміни напряму платника перераховує, вибір людини лишає", () => {
+    const { form, fill } = fillFromTtn(empty, { ...info, payerType: "Recipient" }, TODAY);
+    expect(withDirection(form, "supplier", "Recipient", fill).form.payer).toBe("company");
+    expect(withDirection({ ...form, payer: "company" }, "supplier", "Recipient", fill).form.payer).toBe("company");
+    expect(withDirection({ ...form, payer: "company" }, "contractor", "Recipient", fill).form.payer).toBe("company");
+    expect(withDirection(empty, "supplier", "", {}).form).toEqual({ ...empty, direction: "supplier" });
+  });
+
+  it("фонове оновлення бере дати від НП, а не день відкриття сторінки", () => {
+    const late = { ...info, shippedAt: "30-11-2026 18:00:00", actualDelivery: "2026-12-01 10:00:00" };
+    expect(trackingPatch(shipment({ cost: null }), late, TODAY)).toEqual({
+      cost: 95,
+      destination: "Львів, Відділення №12",
+      status: "received",
+      shipped_on: "2026-11-30",
+      received_on: "2026-12-01",
+    });
+  });
+
+  it("фонове оновлення не вертає стан назад і не бере чужу ціну", () => {
+    const onWay = shipment({ status: "in_transit", cost: null, destination: "Київ" });
+    expect(trackingPatch(onWay, { ...info, statusCode: "1", payerType: "Recipient" }, TODAY)).toEqual({});
+    expect(trackingPatch(shipment({ destination: "Київ", trackingCode: "9" }), info, TODAY)).toEqual({});
   });
 
   it("коли номер виправили, прибирає лише підставлене", () => {

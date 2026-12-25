@@ -67,7 +67,9 @@ export function FinanceMargin({ teamId, userId }: FinanceMarginProps) {
     orderMetaQuery.isPending ||
     // Без закупок маржа спершу показалася б завищеною, а потім «просіла».
     purchaseCostsQuery.isPending ||
-    shipmentsLoading;
+    shipmentsLoading ||
+    // Без замовлень не видно, до якого прорахунку належить відправка.
+    ordersQuery.isPending;
 
   const loadError =
     paymentsQuery.error ?? invoicesQuery.error ?? expensesQuery.error ?? orderMetaQuery.error ?? shipmentsError ?? null;

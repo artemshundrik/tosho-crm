@@ -31,6 +31,7 @@ export type Shipment = {
   trackingCheckedAt: string | null;
   createdBy: string | null;
   createdAt: string;
+  updatedAt: string;
 };
 
 export const DIRECTION_LABELS: Record<ShipmentDirection, string> = {
@@ -85,10 +86,12 @@ const NP_STATUS: Record<string, ShipmentStatus> = {
   "101": "in_transit",
   "102": "problem",
   "103": "problem",
+  "104": "in_transit",
   "105": "problem",
   "106": "received",
   "108": "problem",
   "111": "problem",
+  "112": "in_transit",
 };
 
 /** Стан відправки за кодом Нової пошти; null — код нічого не каже (напр. «номер не знайдено»). */
@@ -347,6 +350,23 @@ export const isKnownTtn = (code: string) => Boolean(code) && code !== "2" && cod
 export const isPaidByOther = (direction: ShipmentDirection, payerType: string) =>
   payerType === (direction === "supplier" ? "Sender" : "Recipient");
 
+/**
+ * Напрям змінили після того, як платника підставила НП: перерахувати. Якщо
+ * людина сама обрала іншого платника або вже поставила оплату — не чіпаємо.
+ */
+export function withDirection(
+  form: ShipmentForm,
+  direction: ShipmentDirection,
+  payerType: string,
+  fill: TtnFill
+): { form: ShipmentForm; fill: TtnFill } {
+  const payerFor = (value: ShipmentDirection): ShipmentPayer => (isPaidByOther(value, payerType) ? "client" : "company");
+  const next = { ...form, direction };
+  if (!payerType || form.paidOn || form.payer !== payerFor(form.direction)) return { form: next, fill };
+  const payer = payerFor(direction);
+  return { form: { ...next, payer }, fill: { ...fill, payer } };
+}
+
 /** Прибрати підставлене за попереднім номером, не чіпаючи того, що людина вписала сама. */
 export function clearTtnFill(form: ShipmentForm, fill: TtnFill): ShipmentForm {
   const blank: TtnFields = {
@@ -380,6 +400,35 @@ export function fillFromTtn(form: ShipmentForm, info: TtnInfo, today: string): {
     }
   }
   return { form: { ...form, ...fill }, fill };
+}
+
+/** Що фонове оновлення дописує у відправку з відповіді НП. Дати — від НП, а не день, коли відкрили сторінку. */
+export function trackingPatch(item: Shipment, info: TtnInfo, today: string) {
+  const status = statusFromNpCode(info.statusCode);
+  const patch: Partial<{
+    status: ShipmentStatus;
+    shipped_on: string;
+    received_on: string;
+    cost: number;
+    destination: string;
+  }> = {};
+  // Платник не збігається — ціну не чіпаємо, інакше чужа доставка піде в наші витрати.
+  const payerConflict = item.payer === "company" && isPaidByOther(item.direction, info.payerType);
+  if (item.cost === null && info.cost !== null && !payerConflict) patch.cost = info.cost;
+  if (!item.destination && info.destination) patch.destination = info.destination.slice(0, 500);
+  // Той самий код удруге стан не перетирає: людина могла поправити його руками.
+  // І назад у «Треба відправити» не вертаємо: НП дізнається про посилку пізніше за нас.
+  if (info.statusCode === item.trackingCode || !status || status === item.status || status === "to_send") return patch;
+  patch.status = status;
+  if (status === "in_transit" || status === "received") {
+    const shippedOn = item.shippedOn ?? (npDay(info.shippedAt, today) || today);
+    patch.shipped_on = shippedOn;
+    if (status === "received") {
+      const receivedOn = npDay(info.actualDelivery, today) || today;
+      patch.received_on = receivedOn < shippedOn ? shippedOn : receivedOn;
+    }
+  }
+  return patch;
 }
 
 export type ShipmentFormErrors = Partial<Record<keyof ShipmentForm, string>>;

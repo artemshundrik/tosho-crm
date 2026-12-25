@@ -52,7 +52,7 @@ const filterOptions = (allLabel: string, labels: Record<string, string>) => [
 export default function LogisticsPage() {
   const navigate = useNavigate();
   const { teamId, userId, accessRole, jobRole } = useAuth();
-  const { shipments, loading, error, reload } = useShipments(teamId);
+  const { shipments, loading, fresh, error, reload } = useShipments(teamId);
   const { records, loading: ordersLoading } = useOrderRecords(teamId, userId);
   const [params, setParams] = useSearchParams();
   const tab: Tab = params.get("tab") === "costs" ? "costs" : "shipments";
@@ -74,7 +74,8 @@ export default function LogisticsPage() {
   // Нову пошту питаємо раз на відкриття; що й коли питали — пам'ятає сам рядок.
   const trackedRef = useRef(false);
   useEffect(() => {
-    if (!shipments || trackedRef.current) return;
+    // Лише зі свіжих рядків: у запам'ятаних можуть бути вже виправлені кимось номер чи ціна.
+    if (!shipments || !fresh || trackedRef.current) return;
     trackedRef.current = true;
     void refreshTracking(shipments, kyivDay())
       .then((changed) => {
@@ -82,7 +83,7 @@ export default function LogisticsPage() {
         if (changed) return reload();
       })
       .catch(() => setTrackingFailed(true));
-  }, [shipments, reload]);
+  }, [shipments, fresh, reload]);
 
   const deferredSearch = useDeferredValue(search);
   const filtered = useMemo(

@@ -16,12 +16,12 @@ const ORDERS: DerivedOrderRecord[] = [];
 /** Усі відправки замовлення й скільки на них пішло — під карткою «Доставка». */
 export function OrderShipmentsCard({ record }: { record: DerivedOrderRecord }) {
   const { teamId, userId, accessRole, jobRole } = useAuth();
-  const { shipments, loading, error, reload } = useShipments(teamId);
+  const { shipments, loading, error, reload } = useShipments(teamId, record.id);
   const [sheet, setSheet] = useState<{ open: boolean; shipment: Shipment | null }>({ open: false, shipment: null });
 
   // null — таблиці ще немає (міграція доїжджає): картку просто не показуємо.
   if (!teamId || record.source !== "stored" || shipments === null) return null;
-  const own = (shipments ?? []).filter((item) => item.orderId === record.id);
+  const own = shipments ?? [];
   const spent = orderSpend(own).get(record.id) ?? 0;
 
   return (
