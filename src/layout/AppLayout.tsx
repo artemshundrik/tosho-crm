@@ -24,6 +24,7 @@ import {
   Palette,
   X as CloseIcon,
   Search,
+  Truck,
   ShieldAlert,
   Users,
   X,
@@ -525,6 +526,7 @@ const baseSidebarLinks: SidebarLink[] = [
   // Операції
   { label: "Каталог", to: ROUTES.catalogProducts, group: "operations", icon: FolderKanban, moduleKey: "catalog" },
   { label: "Дизайн", to: ROUTES.design, group: "operations", icon: Palette, moduleKey: "design" },
+  { label: "Логістика", to: ROUTES.logistics, group: "operations", icon: Truck, moduleKey: "logistics" },
   {
     label: "Підрядники",
     to: ROUTES.contractors,
@@ -549,8 +551,8 @@ const baseSidebarLinks: SidebarLink[] = [
   // Прибрано назавжди:
   //   • «Сповіщення» — дублікат: у дзвіночку в шапці вже є «Усі сповіщення»
   //     (NotificationsMenu). Пункт бачили всі шістнадцятеро.
-  //   • «Логістика» — модуль вимкнений усім, крім власника, а точки доставки
-  //     заповнені у 3 клієнтів зі 128 і в 0 лідів. Маршрут лишається.
+  // «Логістика» теж була прибрана (модуль стояв порожній) і повернулась
+  // 25.12.2026 разом із відправками.
   // «Ролі та доступи» лишились поруч із «Командою»: це не конфіг системи, а
   // щоденна робота з людьми — і ходять туди з того ж місця, що й до складу
   // команди. Маршрути ніде не чіпалися — рухались лише пункти навігації.

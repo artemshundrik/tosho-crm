@@ -51,6 +51,12 @@ export const isLogisticsJobRole = (value?: string | null) => {
   return jobRole === "logistics" || jobRole === "head_of_logistics";
 };
 
+/** Видаляти чужі відправки: логіст, бухгалтерія, CEO, власник. Дзеркало tosho.can_manage_shipments. */
+export const canManageShipments = (accessRole?: string | null, jobRole?: string | null) =>
+  normalizeAccessRole(accessRole) === "owner" ||
+  isLogisticsJobRole(jobRole) ||
+  ["seo", "accountant", "chief_accountant", "junior_accountant"].includes(normalizeJobRole(jobRole) ?? "");
+
 export const mapAccessRoleToTeamRole = (accessRole?: string | null): TeamRole => {
   const normalized = normalizeAccessRole(accessRole);
   if (normalized === "owner") return "super_admin";

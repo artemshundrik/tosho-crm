@@ -48,6 +48,7 @@ const ALLOW = [
   { file: "pages/DesignPage.tsx", component: "Button", token: "h-11", count: 1, why: "мобільна кнопка «+» у тулбарі — тач 44px" },
   { file: "pages/DevRequestsPage.tsx", component: "Button", token: "h-11", count: 1, why: "мобільна кнопка «+» у тулбарі — тач 44px" },
   { file: "pages/OrdersProductionPage.tsx", component: "Button", token: "h-11", count: 1, why: "мобільна кнопка «+» у тулбарі — тач 44px" },
+  { file: "pages/LogisticsPage.tsx", component: "Button", token: "h-11", count: 1, why: "мобільна кнопка «+» у тулбарі — тач 44px" },
   { file: "pages/TeamPage.tsx", component: "Button", token: "h-11", count: 1, why: "мобільна кнопка «+» у тулбарі — тач 44px" },
   { file: "components/catalog/CatalogModelPicker.tsx", component: "Button", token: "h-12", count: 1, why: "рядок-опція з мініатюрою моделі, не контрол" },
   { file: "components/catalog/CatalogModelPicker.tsx", component: "Button", token: "h-11", count: 1, why: "рядок-опція модифікації з мініатюрою, не контрол" },

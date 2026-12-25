@@ -176,7 +176,26 @@ export function ManagerAvatar({ record, size }: { record: DerivedOrderRecord; si
   );
 }
 
+/** Логістика: витрачено, а другим рядком — скільки заклали в прорахунку. */
+function LogisticsCell({ record, spent }: { record: DerivedOrderRecord; spent: number | null }) {
+  const planned = record.plannedLogistics ?? null;
+  if (spent === null && !planned) return <span className="text-xs text-muted-foreground">—</span>;
+  const over = spent !== null && planned !== null && spent > planned;
+  return (
+    <>
+      <div className={spent === null ? "text-xs text-muted-foreground" : cn(TABLE_MONEY_TEXT, over && "text-destructive")}>
+        {spent === null ? "ще не везли" : formatOrderMoney(spent, "UAH")}
+      </div>
+      {planned !== null ? (
+        <div className="truncate text-xs text-muted-foreground">із {formatOrderMoney(planned, "UAH")}</div>
+      ) : null}
+    </>
+  );
+}
+
 type RowHandlers = {
+  /** Скільки вже пішло на логістику; null — відправок із ціною ще немає. */
+  logisticsSpent: number | null;
   onOpen: (record: DerivedOrderRecord) => void;
   selected: boolean;
   /** null — можна обрати в групову СП; рядок — чому не можна. */
@@ -197,6 +216,7 @@ export function OrderListTableRow({
   peeked,
   onPeek,
   onHover,
+  logisticsSpent,
 }: { view: OrderListRowView } & RowHandlers) {
   const { record, step } = view;
   return (
@@ -242,6 +262,9 @@ export function OrderListTableRow({
       <TableCell>
         <DocMarks docs={view.docs} />
       </TableCell>
+      <TableCell className="text-right">
+        <LogisticsCell record={record} spent={logisticsSpent} />
+      </TableCell>
       <TableCell>
         <div className="flex min-w-0 items-center justify-between gap-2">
           <NextStep view={view} />
@@ -266,7 +289,15 @@ export function OrderListTableRow({
   );
 }
 
-export function OrderListMobileCard({ view, onOpen }: { view: OrderListRowView; onOpen: (record: DerivedOrderRecord) => void }) {
+export function OrderListMobileCard({
+  view,
+  onOpen,
+  logisticsSpent,
+}: {
+  view: OrderListRowView;
+  onOpen: (record: DerivedOrderRecord) => void;
+  logisticsSpent: number | null;
+}) {
   const { record } = view;
   const items = summarizeOrderItems(record);
   return (
@@ -299,6 +330,7 @@ export function OrderListMobileCard({ view, onOpen }: { view: OrderListRowView; 
       <div className="truncate text-xs text-muted-foreground">
         {items.name}
         {items.qty ? ` · ${items.qty}` : ""}
+        {logisticsSpent !== null ? ` · логістика ${formatOrderMoney(logisticsSpent, "UAH")}` : ""}
       </div>
       <div className="flex items-center justify-between gap-3">
         <PaidMiniBar paid={view.paid} />

@@ -183,4 +183,43 @@ from (values
    'e2e00000-0000-4000-c000-000000000003', 'Фестиваль «Літо»', 'creative', 'Банер 3×1 м на сцену')
 ) as t(user_id, actor, entity_id, title, kind, status, number, quote_id, customer_id, customer_name, task_type, brief);
 
+-- ── Замовлення й відправки (розділ «Логістика») ───────────────────────────
+-- Перше замовлення — з прорахунку, де на логістику заклали 1 500 ₴; друге — без
+-- прорахунку, тож і плану в нього немає. Дати рахуються від сьогодні.
+
+insert into tosho.quotes (id, team_id, customer_id, customer_name, number, status, title, quote_type, created_by, assigned_to)
+values ('e2e00000-0000-4000-f000-000000000004', 'e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-c000-000000000003', 'Фестиваль «Літо»', 'TS-1226-0004', 'approved', 'Чашки для волонтерів', 'merch', 'e2e00000-0000-4000-b000-000000000002', 'e2e00000-0000-4000-b000-000000000001');
+update tosho.quote_counters set counter = greatest(counter, 4) where team_id = 'e2e00000-0000-4000-a000-000000000001';
+
+insert into tosho.quote_items (id, team_id, quote_id, position, name, qty, unit, unit_price)
+values ('e2e00000-0000-4000-f200-000000000001', 'e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-f000-000000000004', 1, 'Чашка керамічна 330 мл', 400, 'шт', 130);
+
+-- Собівартість людині-менеджеру база не дає, тож тиражі пише «сервіс», без людини.
+select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true);
+insert into tosho.quote_item_runs (quote_id, quote_item_id, quantity, unit_price_model, logistics_cost, is_approved)
+values
+  ('e2e00000-0000-4000-f000-000000000004', 'e2e00000-0000-4000-f200-000000000001', 400, 80, 1500, true),
+  ('e2e00000-0000-4000-f000-000000000004', 'e2e00000-0000-4000-f200-000000000001', 200, 90, 900, false);
+
+insert into tosho.orders (id, team_id, quote_id, quote_number, customer_id, customer_name, manager_user_id, manager_label, total)
+values
+  ('e2e00000-0000-4000-f300-000000000001', 'e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-f000-000000000004', 'TO-1226-0001', 'e2e00000-0000-4000-c000-000000000003', 'Фестиваль «Літо»', 'e2e00000-0000-4000-b000-000000000001', 'Тест Власник', 52000),
+  ('e2e00000-0000-4000-f300-000000000002', 'e2e00000-0000-4000-a000-000000000001', null, 'TO-1226-0002', 'e2e00000-0000-4000-c000-000000000001', 'Кавʼярня «Зерно»', 'e2e00000-0000-4000-b000-000000000002', 'Марта Менеджерка', 18400);
+
+insert into tosho.order_items (id, team_id, order_id, quote_item_id, position, name, qty, unit, unit_price, line_total)
+values
+  ('e2e00000-0000-4000-f400-000000000001', 'e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-f300-000000000001', 'e2e00000-0000-4000-f200-000000000001', 1, 'Чашка керамічна 330 мл', 400, 'шт', 130, 52000),
+  ('e2e00000-0000-4000-f400-000000000002', 'e2e00000-0000-4000-a000-000000000001', 'e2e00000-0000-4000-f300-000000000002', null, 1, 'Фартух бариста', 20, 'шт', 920, 18400);
+
+insert into tosho.shipments (team_id, order_id, direction, title, destination, carrier, ttn_number, status, due_on, shipped_on, received_on, cost, payer, paid_on, tracking_status, tracking_code, tracking_changed_at, tracking_checked_at, created_by)
+select 'e2e00000-0000-4000-a000-000000000001', o, d, t, dest, c, ttn, st, current_date + due, current_date + sent, current_date + got, cost, payer, current_date + paid, tr, code,
+  now() + make_interval(days => changed), case when code is null then null else now() end, 'e2e00000-0000-4000-b000-000000000002'
+from (values
+  ('e2e00000-0000-4000-f300-000000000001'::uuid, 'supplier', 'Чашки білі, 400 шт', 'Наш склад', 'cargo', null, 'received', -9, -9, -8, 950::numeric, 'company', -8, null, null, null::int),
+  ('e2e00000-0000-4000-f300-000000000001', 'contractor', 'Чашки на деколь, 400 шт', 'Друкарня, вул. Промислова 4', 'taxi', null, 'to_send', 0, null, null, 780, 'company', null, null, null, null),
+  ('e2e00000-0000-4000-f300-000000000002', 'client', 'Фартухи, 20 шт', 'Львів, відділення №12', 'nova_poshta', '20451234567890', 'in_transit', -5, -5, null, 145, 'company', null, 'Прибув у відділення', '7', -4),
+  ('e2e00000-0000-4000-f300-000000000002', 'sample', 'Зразок фартуха', 'Львів, відділення №12', 'nova_poshta', '20451234567891', 'in_transit', -1, -1, null, null, 'client', null, 'Відправлення у місті Львів', '6', -1),
+  (null, 'other', 'Документи для бухгалтерії', 'Київ, вул. Хрещатик 1', 'taxi', null, 'to_send', -2, null, null, null, 'company', null, null, null, null)
+) as s(o, d, t, dest, c, ttn, st, due, sent, got, cost, payer, paid, tr, code, changed);
+
 commit;

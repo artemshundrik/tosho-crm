@@ -91,9 +91,10 @@ const getHeaderConfig = (pathname: string): HeaderConfig => {
   if (pathname.startsWith(ROUTES.logistics))
     return {
       title: "Логістика",
-      subtitle: "Доставка, маршрути та статуси відвантаження.",
+      subtitle: "Відправки, ТТН і витрати на доставку.",
       breadcrumbLabel: "Логістика",
       breadcrumbTo: ROUTES.logistics,
+      showPageHeader: false,
     };
   if (pathname.startsWith(ROUTES.design))
     return {

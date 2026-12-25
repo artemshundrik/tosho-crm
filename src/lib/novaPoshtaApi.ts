@@ -435,3 +435,21 @@ export async function trackNpDocument(documentNumber: string, phone?: string): P
     actualDelivery: str(row.ActualDeliveryDate) || str(row.RecipientDateTime),
   };
 }
+
+/** Статуси кількох ТТН одним запитом (НП приймає до 100 номерів). Ключ — номер накладної. */
+export async function trackNpDocuments(numbers: string[]): Promise<Map<string, NpTrackStatus>> {
+  const documents = numbers.map((number) => str(number).trim()).filter(Boolean);
+  const result = new Map<string, NpTrackStatus>();
+  if (documents.length === 0) return result;
+  const data = await callNovaPoshta("TrackingDocument", "getStatusDocuments", {
+    Documents: documents.map((number) => ({ DocumentNumber: number, Phone: "" })),
+  });
+  for (const row of data) {
+    result.set(str(row.Number), {
+      status: str(row.Status),
+      statusCode: str(row.StatusCode),
+      actualDelivery: str(row.ActualDeliveryDate) || str(row.RecipientDateTime),
+    });
+  }
+  return result;
+}

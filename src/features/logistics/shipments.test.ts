@@ -1,0 +1,161 @@
+import { describe, expect, it } from "vitest";
+import {
+  attentionReason,
+  costMonth,
+  emptyShipmentForm,
+  groupShipments,
+  matchesSearch,
+  monthLabel,
+  orderSpend,
+  previousMonth,
+  shipmentsToTrack,
+  statusFromNpCode,
+  summarizeMonth,
+  validateShipment,
+  withStatus,
+  type Shipment,
+} from "./shipments";
+
+const TODAY = "2026-12-25";
+const NOW = Date.parse("2026-12-25T10:00:00Z");
+
+const shipment = (patch: Partial<Shipment> = {}): Shipment => ({
+  id: "s1",
+  orderId: "o1",
+  direction: "client",
+  title: "Чашки",
+  destination: null,
+  carrier: "nova_poshta",
+  ttnNumber: null,
+  status: "to_send",
+  dueOn: null,
+  shippedOn: null,
+  receivedOn: null,
+  cost: 100,
+  payer: "company",
+  paidOn: null,
+  notes: null,
+  trackingStatus: null,
+  trackingCode: null,
+  trackingChangedAt: null,
+  trackingCheckedAt: null,
+  createdBy: null,
+  createdAt: "2026-12-20T10:00:00Z",
+  ...patch,
+});
+
+describe("витрати за місяць", () => {
+  it("не рахує скасовані й ті, що оплачує клієнт", () => {
+    const summary = summarizeMonth(
+      [
+        shipment({ cost: 100, paidOn: TODAY }),
+        shipment({ cost: 250, carrier: "taxi" }),
+        shipment({ cost: 900, status: "cancelled" }),
+        shipment({ cost: 500, payer: "client" }),
+        shipment({ cost: null }),
+      ],
+      "2026-12"
+    );
+    expect(summary).toMatchObject({ total: 350, unpaid: 250, count: 4, paidByClient: 1, withoutCost: 1 });
+    expect(summary.byCarrier).toEqual([{ id: "taxi", total: 250 }, { id: "nova_poshta", total: 100 }]);
+  });
+
+  it("місяць бере з дня відправлення, а не створення", () => {
+    expect(costMonth(shipment({ shippedOn: "2026-11-30" }))).toBe("2026-11");
+    expect(costMonth(shipment({ dueOn: "2027-01-02" }))).toBe("2027-01");
+    // 23:30 UTC 31 грудня — у Києві вже січень.
+    expect(costMonth(shipment({ createdAt: "2026-12-31T23:30:00Z" }))).toBe("2027-01");
+  });
+
+  it("порівнює із закладеним усе замовлення, а не лише місяць", () => {
+    const list = [shipment({ shippedOn: "2026-11-10", cost: 300 }), shipment({ shippedOn: "2026-12-10", cost: 200 }), shipment({ orderId: null, cost: 50 })];
+    expect(summarizeMonth(list, "2026-12").orders).toEqual([
+      { orderId: "o1", count: 1, spent: 200, spentTotal: 500 },
+      { orderId: null, count: 1, spent: 50, spentTotal: 0 },
+    ]);
+  });
+
+  it("замовлення без відомої ціни не показує як нуль", () => {
+    expect(orderSpend([shipment({ cost: null })]).has("o1")).toBe(false);
+    expect(orderSpend([shipment({ cost: 0 })]).get("o1")).toBe(0);
+  });
+
+  it("місяці", () => {
+    expect(previousMonth("2026-01")).toBe("2025-12");
+    expect(monthLabel("2026-12")).toBe("Грудень 2026");
+  });
+});
+
+describe("увага й групи", () => {
+  it("помічає прострочені, проблемні й незабрані", () => {
+    expect(attentionReason(shipment({ dueOn: "2026-12-24" }), TODAY, NOW)).toBe("Прострочено відправку");
+    expect(attentionReason(shipment({ dueOn: TODAY }), TODAY, NOW)).toBeNull();
+    expect(attentionReason(shipment({ status: "problem" }), TODAY, NOW)).toBeTruthy();
+    const waiting = (at: string) => shipment({ status: "in_transit", trackingCode: "7", trackingChangedAt: at });
+    expect(attentionReason(waiting("2026-12-21T09:00:00Z"), TODAY, NOW)).toBe("Не забирають уже 4 дн.");
+    expect(attentionReason(waiting("2026-12-24T09:00:00Z"), TODAY, NOW)).toBeNull();
+  });
+
+  it("групує за терміновістю, без дати — внизу", () => {
+    const groups = groupShipments(
+      [shipment({ id: "a" }), shipment({ id: "b", dueOn: "2026-12-26" }), shipment({ id: "c", dueOn: "2026-12-01" }), shipment({ id: "d", status: "received" })],
+      TODAY,
+      NOW
+    );
+    expect(groups.map((group) => [group.key, group.items.map((item) => item.id)])).toEqual([
+      ["attention", ["c"]],
+      ["to_send", ["b", "a"]],
+      ["received", ["d"]],
+    ]);
+  });
+});
+
+describe("Нова пошта", () => {
+  it("питає лише незавершені накладні й не частіше ніж раз на пів години", () => {
+    const base = { ttnNumber: "20450000000001", status: "in_transit" } as const;
+    expect(
+      shipmentsToTrack(
+        [
+          shipment({ id: "ask", ...base }),
+          shipment({ id: "fresh", ...base, trackingCheckedAt: "2026-12-25T09:50:00Z" }),
+          shipment({ id: "done", ...base, status: "received" }),
+          shipment({ id: "taxi", ...base, carrier: "taxi" }),
+          shipment({ id: "no-ttn" }),
+        ],
+        NOW
+      ).map((item) => item.id)
+    ).toEqual(["ask"]);
+  });
+
+  it("невідомий код стану не міняє", () => {
+    expect(statusFromNpCode("9")).toBe("received");
+    expect(statusFromNpCode("3")).toBeNull();
+  });
+});
+
+describe("форма", () => {
+  const form = (patch = {}) => ({ ...emptyShipmentForm(TODAY), title: "Чашки", ...patch });
+
+  it("вимагає назву й правильну ТТН", () => {
+    expect(validateShipment(form(), TODAY)).toEqual({});
+    expect(validateShipment(form({ title: "  " }), TODAY)).toHaveProperty("title");
+    expect(validateShipment(form({ ttnNumber: "123" }), TODAY)).toHaveProperty("ttnNumber");
+    expect(validateShipment(form({ ttnNumber: "20 4500 0000 0001" }), TODAY)).toEqual({});
+    expect(validateShipment(form({ ttnNumber: "UK-1", carrier: "cargo" }), TODAY)).toEqual({});
+  });
+
+  it("не приймає майбутніх дат і отримання раніше за відправлення", () => {
+    expect(validateShipment(form({ shippedOn: "2026-12-26" }), TODAY)).toHaveProperty("shippedOn");
+    expect(validateShipment(form({ shippedOn: "2026-12-20", receivedOn: "2026-12-19" }), TODAY)).toHaveProperty("receivedOn");
+  });
+
+  it("стан сам ставить дати", () => {
+    expect(withStatus(form(), "received", TODAY)).toMatchObject({ shippedOn: TODAY, receivedOn: TODAY });
+    expect(withStatus(form({ shippedOn: TODAY }), "to_send", TODAY).shippedOn).toBe("");
+  });
+});
+
+it("пошук знаходить ТТН, набрану з пробілами", () => {
+  expect(matchesSearch(["20450000000001"], "2045 0000")).toBe(true);
+  expect(matchesSearch(["Чашки", null], "футболки")).toBe(false);
+});

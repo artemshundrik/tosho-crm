@@ -251,6 +251,14 @@ Practical implication:
 - Write only via security-definer RPCs `record_order_payment` / `cancel_order_payment` / `undo_order_payment` — gated by `is_order_invoice_issuer` + `is_team_member`. `list_order_payments` returns account name and payment-order № only to invoice issuers or `has_finance_access`; others get `null`.
 - Internal GUC `tosho.payment_sync` marks writes coming from these functions so the guards let them through.
 
+### Shipments ([scripts/shipments.sql](../scripts/shipments.sql), «Логістика»)
+
+- `shipments` — one row = one trip/parcel; an order may have several, or none (`order_id` nullable, `on delete set null`, so monthly costs survive). `direction` client|contractor|supplier|sample|other, `carrier` nova_poshta|taxi|cargo|pickup|other, `status` to_send|in_transit|received|problem|cancelled. `cost` null = price unknown (≠ 0). Only `payer='company'` and non-cancelled rows count as our cost; month = `shipped_on` → `due_on` → `created_at`.
+- `ttn_number` is unique per team among non-cancelled rows. The order's main waybill still lives in `orders.np_ttn_*`; `NovaPoshtaTtnDialog` mirrors it here (`recordOrderTtn` / `cancelOrderTtn`).
+- `tracking_*` — last Nova Poshta answer, refreshed when `/logistics` is opened (at most every 30 min per row).
+- RLS: read / insert / update = `is_team_member`; the order must belong to the same team, `created_by` must be the caller; `team_id`, `created_by`, `created_at` are not updatable (column grants). Delete = author or `tosho.can_manage_shipments` (finance access or logistics job roles). No anon.
+- Not linked to `finance_expenses`: do not enter the same trips in Finances by hand.
+
 ### Order purchases ([scripts/order-purchases.sql](/Users/artem/Projects/tosho-crm/scripts/order-purchases.sql), REQ-56 c7, c9–c12; spec [order-economics-design](/Users/artem/Projects/tosho-crm/docs/superpowers/specs/2026-10-22-order-economics-design.md))
 
 - `order_purchases` — one row = one supplier/contractor invoice under an order item (`order_item_id`, `on delete set null` → "на все замовлення") or the whole order (`order_id`, `on delete cascade`). `amount` is the invoice sum; `vat_mode` `with_vat` | `no_vat` (ФОП); `cost_with_vat` is **generated**: `with_vat` → `amount`, `no_vat` → `round(amount × 1.2, 2)`. Receipt fields (`received_on`, `received_qty`, `received_doc_kind` `waybill`|`act`, `received_doc_number`, `received_by`, `received_at`) are set by the warehouse.
