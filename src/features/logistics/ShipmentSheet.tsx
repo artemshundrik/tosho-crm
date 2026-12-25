@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/app/ConfirmDialog";
@@ -76,21 +76,23 @@ export function ShipmentSheet({
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  useEffect(() => {
-    if (!open) return;
-    setSubmitted(false);
-    setForm(
-      shipment
-        ? shipmentToForm(shipment)
-        : {
-            ...emptyShipmentForm(kyivDay()),
-            orderId: lockedOrder?.id ?? null,
-            title: lockedOrder ? orderTitle(lockedOrder) : "",
-          }
-    );
-    // Лише на відкриття: фонове оновлення списку не має затирати набране.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  // Лише на відкриття: фонове оновлення списку не має затирати набране.
+  const [wasOpen, setWasOpen] = useState(false);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setSubmitted(false);
+      setForm(
+        shipment
+          ? shipmentToForm(shipment)
+          : {
+              ...emptyShipmentForm(kyivDay()),
+              orderId: lockedOrder?.id ?? null,
+              title: lockedOrder ? orderTitle(lockedOrder) : "",
+            }
+      );
+    }
+  }
 
   const today = kyivDay();
   const errors = submitted ? validateShipment(form, today) : {};
