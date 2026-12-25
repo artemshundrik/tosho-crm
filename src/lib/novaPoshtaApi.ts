@@ -418,6 +418,32 @@ export type NpTrackStatus = {
   statusCode: string;
   /** Фактична дата отримання, якщо вже доставлено (рядок як від НП). */
   actualDelivery: string;
+  /** Вартість доставки; null — НП її не показала. */
+  cost: number | null;
+  /** "Sender" / "Recipient" / "ThirdPerson"; порожньо — НП не показала. */
+  payerType: string;
+  destination: string;
+  description: string;
+  /** Коли відділення прийняло посилку, інакше коли створили ТТН (рядок як від НП). */
+  shippedAt: string;
+};
+
+const toTrackStatus = (row: Record<string, unknown>): NpTrackStatus => {
+  const cost = Number(row.DocumentCost ?? 0);
+  // Незаповнену дату НП віддає як 0001-01-01.
+  const scanned = str(row.DateScan);
+  return {
+    status: str(row.Status),
+    statusCode: str(row.StatusCode),
+    actualDelivery: str(row.ActualDeliveryDate) || str(row.RecipientDateTime),
+    cost: cost > 0 ? cost : null,
+    payerType: str(row.PayerType),
+    destination: [str(row.CityRecipient), str(row.WarehouseRecipient) || str(row.RecipientAddress)]
+      .filter(Boolean)
+      .join(", "),
+    description: str(row.CargoDescriptionString),
+    shippedAt: scanned && !scanned.includes("0001") ? scanned : str(row.DateCreated),
+  };
 };
 
 /** Поточний статус ТТН (TrackingDocument.getStatusDocuments, read-only). */
@@ -428,12 +454,7 @@ export async function trackNpDocument(documentNumber: string, phone?: string): P
     Documents: [{ DocumentNumber: number, Phone: phone ? npPhone(phone) : "" }],
   });
   const row = data[0];
-  if (!row) return null;
-  return {
-    status: str(row.Status),
-    statusCode: str(row.StatusCode),
-    actualDelivery: str(row.ActualDeliveryDate) || str(row.RecipientDateTime),
-  };
+  return row ? toTrackStatus(row) : null;
 }
 
 /** Статуси кількох ТТН одним запитом (НП приймає до 100 номерів). Ключ — номер накладної. */
@@ -445,11 +466,7 @@ export async function trackNpDocuments(numbers: string[]): Promise<Map<string, N
     Documents: documents.map((number) => ({ DocumentNumber: number, Phone: "" })),
   });
   for (const row of data) {
-    result.set(str(row.Number), {
-      status: str(row.Status),
-      statusCode: str(row.StatusCode),
-      actualDelivery: str(row.ActualDeliveryDate) || str(row.RecipientDateTime),
-    });
+    result.set(str(row.Number), toTrackStatus(row));
   }
   return result;
 }

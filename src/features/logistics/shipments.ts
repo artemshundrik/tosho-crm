@@ -303,12 +303,83 @@ export const shipmentToForm = (item: Shipment): ShipmentForm => ({
 
 export const normalizeTtn = (value: string) => value.replace(/[\s-]/g, "");
 
+/** 14 цифр; 11 — старий формат НП. */
+export const isTtnNumber = (value: string) => /^\d{11}$|^\d{14}$/.test(value);
+
 /** Новий стан ставить і дату: «Отримано» без дати відправлення не лишається. */
 export function withStatus(form: ShipmentForm, status: ShipmentStatus, today: string): ShipmentForm {
   if (status === "to_send") return { ...form, status, shippedOn: "", receivedOn: "" };
   if (status === "in_transit") return { ...form, status, shippedOn: form.shippedOn || today, receivedOn: "" };
   if (status === "received") return { ...form, status, shippedOn: form.shippedOn || today, receivedOn: form.receivedOn || today };
   return { ...form, status };
+}
+
+/** Те, що форма бере з відповіді Нової пошти за номером ТТН. */
+export type TtnInfo = {
+  statusCode: string;
+  cost: number | null;
+  payerType: string;
+  destination: string;
+  description: string;
+  shippedAt: string;
+  actualDelivery: string;
+};
+
+/** Дата з відповіді НП («25-12-2026 10:00», «10:00 25.12.2026», «2026-12-25 …») → yyyy-MM-dd; порожньо, якщо її немає. */
+export function npDay(value: string, today: string): string {
+  const iso = /(\d{4})-(\d{2})-(\d{2})/.exec(value);
+  const local = /(\d{2})[-.](\d{2})[-.](\d{4})/.exec(value);
+  const day = iso ? iso[0] : local ? `${local[3]}-${local[2]}-${local[1]}` : "";
+  return day >= "2014" && day <= today ? day : "";
+}
+
+type TtnFields = Pick<
+  ShipmentForm,
+  "title" | "destination" | "cost" | "payer" | "status" | "shippedOn" | "receivedOn"
+>;
+/** Що у форму підставили ми, а не людина: це можна замінити, коли номер виправили. */
+export type TtnFill = Partial<TtnFields>;
+
+/** НП знає таку накладну: 2 — видалена, 3 — номер не знайдено. */
+export const isKnownTtn = (code: string) => Boolean(code) && code !== "2" && code !== "3";
+
+/** Доставку платить інша сторона. Від постачальника отримувач — ми, в усіх інших напрямах ми відправник. */
+export const isPaidByOther = (direction: ShipmentDirection, payerType: string) =>
+  payerType === (direction === "supplier" ? "Sender" : "Recipient");
+
+/** Прибрати підставлене за попереднім номером, не чіпаючи того, що людина вписала сама. */
+export function clearTtnFill(form: ShipmentForm, fill: TtnFill): ShipmentForm {
+  const blank: TtnFields = {
+    title: "",
+    destination: "",
+    cost: null,
+    payer: "company",
+    status: "to_send",
+    shippedOn: "",
+    receivedOn: "",
+  };
+  const stale = (Object.keys(fill) as Array<keyof TtnFields>).filter((key) => form[key] === fill[key]);
+  return { ...form, ...Object.fromEntries(stale.map((key) => [key, blank[key]])) };
+}
+
+/** Заповнити порожнє з відповіді НП. Вписане руками не перетираємо. */
+export function fillFromTtn(form: ShipmentForm, info: TtnInfo, today: string): { form: ShipmentForm; fill: TtnFill } {
+  const fill: TtnFill = {};
+  if (!form.title.trim() && info.description.trim()) fill.title = info.description.trim().slice(0, 300);
+  if (!form.destination.trim() && info.destination) fill.destination = info.destination.slice(0, 500);
+  if (form.cost === null && info.cost !== null) fill.cost = info.cost;
+  if (form.payer === "company" && !form.paidOn && isPaidByOther(form.direction, info.payerType)) fill.payer = "client";
+  const status = statusFromNpCode(info.statusCode);
+  if (form.status === "to_send" && status && status !== "to_send" && status !== "cancelled") {
+    fill.status = status;
+    const shippedOn = form.shippedOn || npDay(info.shippedAt, today) || today;
+    fill.shippedOn = shippedOn;
+    if (status === "received") {
+      const receivedOn = npDay(info.actualDelivery, today) || today;
+      fill.receivedOn = receivedOn < shippedOn ? shippedOn : receivedOn;
+    }
+  }
+  return { form: { ...form, ...fill }, fill };
 }
 
 export type ShipmentFormErrors = Partial<Record<keyof ShipmentForm, string>>;
@@ -321,7 +392,7 @@ export function validateShipment(form: ShipmentForm, today: string): ShipmentFor
   if (form.destination.trim().length > 500) errors.destination = "Не довше 500 символів";
   if (form.carrier === "nova_poshta") {
     const ttn = normalizeTtn(form.ttnNumber);
-    if (ttn && !/^\d{11}$|^\d{14}$/.test(ttn)) errors.ttnNumber = "Номер ТТН — 14 цифр";
+    if (ttn && !isTtnNumber(ttn)) errors.ttnNumber = "Номер ТТН — 14 цифр";
   } else if (normalizeTtn(form.ttnNumber).length > 40) errors.ttnNumber = "Не довше 40 символів";
   if (form.cost !== null && form.cost > 9_999_999) errors.cost = "Завелика сума, перевір";
   if (form.shippedOn && form.shippedOn > today) errors.shippedOn = "Дата ще не настала";

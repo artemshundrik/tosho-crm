@@ -87,6 +87,11 @@ NP delivery data through a quote.
 order (`orders.np_ttn_*`) and mirrors it into `shipments`. Further waybills of the same order are
 added by number in «Нова відправка»; their status is tracked the same way.
 
+Entering a number there asks `TrackingDocument.getStatusDocuments` and fills only empty fields
+(`fillFromTtn`): cost, payer, destination, title, status, dates. Correcting the number removes what
+was auto-filled, never what was typed. The periodic refresh adds a missing cost/destination too, but
+skips the cost when Nova Poshta names the other side as payer.
+
 ## Known issues
 
 - No entry in `docs/AUDIT-2026-07-11.md` for this module (Phase 1 post-dates it). Open latent

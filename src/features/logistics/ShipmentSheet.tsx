@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/app/ConfirmDialog";
@@ -26,19 +26,26 @@ import { summarizeOrderItems } from "@/features/orders/order-list/OrderListRows"
 import { kyivDay } from "@/features/orders/kyivDate";
 import type { DerivedOrderRecord } from "@/features/orders/orderRecords";
 import { cn } from "@/lib/utils";
+import { trackNpDocument } from "@/lib/novaPoshtaApi";
 import { deleteShipment, saveShipment } from "./shipmentQueries";
 import {
   CARRIER_LABELS,
   DIRECTION_LABELS,
   PAYER_LABELS,
   STATUS_LABELS,
+  clearTtnFill,
   emptyShipmentForm,
+  fillFromTtn,
+  isKnownTtn,
+  isTtnNumber,
+  normalizeTtn,
   shipmentToForm,
   validateShipment,
   withStatus,
   type Shipment,
   type ShipmentForm,
   type ShipmentPayer,
+  type TtnFill,
 } from "./shipments";
 
 const options = <K extends string>(labels: Record<K, string>) =>
@@ -47,6 +54,18 @@ const options = <K extends string>(labels: Record<K, string>) =>
 const orderTitle = (record: DerivedOrderRecord) => {
   const items = summarizeOrderItems(record);
   return record.items.length > 0 ? [items.name, items.qty].filter(Boolean).join(", ") : "";
+};
+
+type TtnLookup = { number: string; state: "idle" | "loading" | "filled" | "noCost" | "unknown" | "failed"; fill: TtnFill };
+const NO_LOOKUP: TtnLookup = { number: "", state: "idle", fill: {} };
+
+const TTN_HINTS: Record<TtnLookup["state"], string> = {
+  idle: "Встав номер, решта заповниться сама.",
+  loading: "Питаємо Нову пошту…",
+  filled: "Заповнили за даними Нової пошти, перевір.",
+  noCost: "Ціну Нова пошта не показала, впиши її.",
+  unknown: "Нова пошта не знає такого номера, перевір його.",
+  failed: "Нова пошта не відповіла, впиши ціну й адресу сам.",
 };
 
 /** Вікно відправки: нова або наявна. Замкнене замовлення (`lockedOrder`) — коли відкрили з його картки. */
@@ -75,6 +94,7 @@ export function ShipmentSheet({
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [ttn, setTtn] = useState<TtnLookup>(NO_LOOKUP);
 
   // Лише на відкриття: фонове оновлення списку не має затирати набране.
   const [wasOpen, setWasOpen] = useState(false);
@@ -82,6 +102,7 @@ export function ShipmentSheet({
     setWasOpen(open);
     if (open) {
       setSubmitted(false);
+      setTtn({ ...NO_LOOKUP, number: shipment?.ttnNumber ?? "" });
       setForm(
         shipment
           ? shipmentToForm(shipment)
@@ -94,10 +115,36 @@ export function ShipmentSheet({
     }
   }
 
+  const latest = useRef({ form, open });
+  useEffect(() => {
+    latest.current = { form, open };
+  }, [form, open]);
+
   const today = kyivDay();
   const errors = submitted ? validateShipment(form, today) : {};
   const set = <K extends keyof ShipmentForm>(key: K, value: ShipmentForm[K]) =>
     setForm((current) => ({ ...current, [key]: value }));
+
+  /** Запитати НП про накладну й заповнити порожні поля. Той самий номер двічі не питаємо. */
+  const lookupTtn = async (next: ShipmentForm) => {
+    const number = normalizeTtn(next.ttnNumber);
+    if (next.carrier !== "nova_poshta" || !isTtnNumber(number) || number === ttn.number) return;
+    setTtn({ number, state: "loading", fill: {} });
+    const info = await trackNpDocument(number).catch(() => undefined);
+    // Поки чекали, номер могли змінити або відкрити іншу відправку.
+    const current = latest.current;
+    if (!current.open || current.form.carrier !== "nova_poshta" || normalizeTtn(current.form.ttnNumber) !== number) {
+      setTtn((lookup) => (lookup.number === number ? { ...lookup, number: "", state: "idle" } : lookup));
+      return;
+    }
+    if (!info || !isKnownTtn(info.statusCode)) {
+      setTtn({ number: info === undefined ? "" : number, state: info === undefined ? "failed" : "unknown", fill: {} });
+      return;
+    }
+    const result = fillFromTtn(current.form, info, kyivDay());
+    setForm(result.form);
+    setTtn({ number, state: result.form.cost === null ? "noCost" : "filled", fill: result.fill });
+  };
 
   const orderRefs = useMemo(
     () =>
@@ -156,7 +203,14 @@ export function ShipmentSheet({
   const picker = <K extends "direction" | "carrier">(key: K, label: string, labels: Record<ShipmentForm[K], string>) => (
     <FormField label={label}>
       {({ fieldProps }) => (
-        <Select value={form[key]} onValueChange={(value) => set(key, value as ShipmentForm[K])}>
+        <Select
+          value={form[key]}
+          onValueChange={(value) => {
+            const next = { ...form, [key]: value as ShipmentForm[K] };
+            setForm(next);
+            void lookupTtn(next);
+          }}
+        >
           <SelectTrigger {...fieldProps}>
             <SelectValue />
           </SelectTrigger>
@@ -219,27 +273,36 @@ export function ShipmentSheet({
             <div className="grid gap-4 sm:grid-cols-2">
               {picker("direction", "Напрям", DIRECTION_LABELS)}
               {picker("carrier", "Чим веземо", CARRIER_LABELS)}
-              <FormField label="Куди" error={errors.destination} className="sm:col-span-2">
-                <Input
-                  value={form.destination}
-                  onChange={(event) => set("destination", event.target.value)}
-                  placeholder="Місто, адреса або відділення"
-                />
-              </FormField>
               <FormField
                 label={form.carrier === "nova_poshta" ? "Номер ТТН" : "Номер накладної"}
                 error={errors.ttnNumber}
-                hint={form.carrier === "nova_poshta" ? "Статус посилки оновиться сам." : undefined}
+                hint={form.carrier === "nova_poshta" ? TTN_HINTS[ttn.state] : undefined}
               >
                 <Input
                   value={form.ttnNumber}
-                  onChange={(event) => set("ttnNumber", event.target.value)}
+                  onChange={(event) => {
+                    const typed = { ...form, ttnNumber: event.target.value };
+                    const changed = normalizeTtn(typed.ttnNumber) !== ttn.number;
+                    const next = changed ? clearTtnFill(typed, ttn.fill) : typed;
+                    setForm(next);
+                    if (changed) setTtn(NO_LOOKUP);
+                    // 11 цифр — ще й початок довгого номера, тож короткий питаємо, коли з поля вийшли.
+                    if (normalizeTtn(next.ttnNumber).length === 14) void lookupTtn(next);
+                  }}
+                  onBlur={() => void lookupTtn(form)}
                   inputMode={form.carrier === "nova_poshta" ? "numeric" : "text"}
                   placeholder={form.carrier === "nova_poshta" ? "14 цифр" : "Якщо є"}
                 />
               </FormField>
               <FormField label="Відправити до">
                 <DateInput controlSize="md" value={form.dueOn} onChange={(event) => set("dueOn", event.target.value)} />
+              </FormField>
+              <FormField label="Куди" error={errors.destination} className="sm:col-span-2">
+                <Input
+                  value={form.destination}
+                  onChange={(event) => set("destination", event.target.value)}
+                  placeholder="Місто, адреса або відділення"
+                />
               </FormField>
             </div>
 
