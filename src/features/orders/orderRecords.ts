@@ -57,7 +57,7 @@ import {
 } from "@/lib/toshoApi";
 import { needsApprovedRunChoice, pickApprovedRun } from "@/lib/quoteRuns";
 import { isQuoteItemIncluded } from "@/lib/quoteItemApproval";
-import { collectRunsForItem, getRunLineTotal, getRunUnitPrice } from "@/features/orders/orderItemPricing";
+import { collectRunsForItem, getPlannedLogistics, getRunLineTotal, getRunUnitPrice } from "@/features/orders/orderItemPricing";
 import { formatQuoteItemMethodsSummary } from "@/features/orders/quoteItemMethodsSummary";
 import {
   PAYMENT_METHOD_LABELS,
@@ -395,6 +395,8 @@ export type DerivedOrderRecord = {
   /** Логістика: у ручних замовлень живе на самому замовленні, інакше — у прорахунку. */
   deliveryType: string | null;
   deliveryDetails: unknown | null;
+  /** Скільки на логістику заклали в прорахунку (погоджені тиражі позицій). null — прорахунку немає. */
+  plannedLogistics?: number | null;
   /** Пакування — вільний опис (лише ручні замовлення). */
   packaging: string | null;
   /** Soft-link на дизайн-задачу, обрану/створену із замовлення. */
@@ -1612,6 +1614,13 @@ export async function loadDerivedOrders(teamId: string, userId?: string | null):
         };
       });
       const computedTotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
+      const plannedLogistics = getPlannedLogistics(
+        baseItems.map((item) => {
+          const itemQuoteId = (item.quoteItemId ? storedQuoteItemById.get(item.quoteItemId)?.quote_id : null) ?? order.quote_id;
+          const itemRuns = collectRunsForItem(itemQuoteId ? linkedRunsByQuoteId.get(itemQuoteId) ?? [] : [], item, baseItems.length);
+          return pickApprovedRun(itemRuns) ?? itemRuns[0] ?? null;
+        })
+      );
       // Прапорці погодження пишуться один раз при створенні замовлення. Замовлення без
       // нанесення дизайну не потребує взагалі — вважаємо вимогу закритою, інакше СП і
       // техкарта вічно чекали б на візуал, якого ніхто не малюватиме.
@@ -1743,6 +1752,7 @@ export async function loadDerivedOrders(teamId: string, userId?: string | null):
         sourceQuoteNumber: linkedQuote?.number ?? null,
         deliveryType: order.delivery_type?.trim?.() || null,
         deliveryDetails: order.delivery_details ?? null,
+        plannedLogistics,
         packaging: order.packaging?.trim?.() || null,
         designTaskId: order.design_task_id?.trim?.() || null,
         designTaskNumber: order.design_task_number?.trim?.() || null,

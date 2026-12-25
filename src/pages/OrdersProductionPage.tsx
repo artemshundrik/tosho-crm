@@ -28,6 +28,8 @@ import {
 import { OrderListMobileCard, OrderListTableRow, type OrderListRowView } from "@/features/orders/order-list/OrderListRows";
 import { OrderPeek } from "@/features/orders/order-list/OrderPeek";
 import { OrderStageStrip, type OrderListScope } from "@/features/orders/order-list/OrderStageStrip";
+import { orderSpend } from "@/features/logistics/shipments";
+import { useShipments } from "@/features/logistics/useShipments";
 import { useOrderRecords } from "@/features/orders/order-list/useOrderRecords";
 import {
   ACTIVE_ORDER_STAGES,
@@ -109,6 +111,8 @@ export default function OrdersProductionPage() {
   const canApproveLaunch = canApproveOrderLaunch(jobRole);
   const isNarrowViewport = useIsNarrowViewport();
   const { records, setRecords, loading, refreshing, error, reload } = useOrderRecords(teamId, userId);
+  const { shipments } = useShipments(teamId);
+  const logisticsByOrder = useMemo(() => orderSpend(shipments ?? []), [shipments]);
 
   const restored = useMemo(() => {
     const stored = readFilters(teamId);
@@ -460,7 +464,12 @@ export default function OrdersProductionPage() {
               className={MOBILE_CHIPS_ROW}
             />
             {filteredViews.map((view) => (
-              <OrderListMobileCard key={view.record.id} view={view} onOpen={openRecord} />
+              <OrderListMobileCard
+                key={view.record.id}
+                view={view}
+                onOpen={openRecord}
+                logisticsSpent={logisticsByOrder.get(view.record.id) ?? null}
+              />
             ))}
           </div>
         ) : (
@@ -475,6 +484,7 @@ export default function OrdersProductionPage() {
                 <ResizableHead spec={ORDERS_TABLE_COLUMNS} columnId="total" controller={ordersColumns} className="text-right" />
                 <ResizableHead spec={ORDERS_TABLE_COLUMNS} columnId="payment" controller={ordersColumns} />
                 <ResizableHead spec={ORDERS_TABLE_COLUMNS} columnId="documents" controller={ordersColumns} />
+                <ResizableHead spec={ORDERS_TABLE_COLUMNS} columnId="logistics" controller={ordersColumns} className="text-right" />
                 <ResizableHead spec={ORDERS_TABLE_COLUMNS} columnId="next" controller={ordersColumns} />
                 <TableHead className="min-w-[56px] pr-6" aria-label="Менеджер" />
               </TableRow>
@@ -491,6 +501,7 @@ export default function OrdersProductionPage() {
                   peeked={peek.peekId === view.record.id}
                   onPeek={(record) => peek.toggle(record.id)}
                   onHover={peek.setHovered}
+                  logisticsSpent={logisticsByOrder.get(view.record.id) ?? null}
                 />
               ))}
             </TableBody>

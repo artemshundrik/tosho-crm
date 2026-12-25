@@ -5248,6 +5248,92 @@ export type Database = {
         }
         Relationships: []
       }
+      shipments: {
+        Row: {
+          carrier: string
+          cost: number | null
+          created_at: string
+          created_by: string | null
+          destination: string | null
+          direction: string
+          due_on: string | null
+          id: string
+          notes: string | null
+          order_id: string | null
+          paid_on: string | null
+          payer: string
+          received_on: string | null
+          shipped_on: string | null
+          status: string
+          team_id: string
+          title: string
+          tracking_changed_at: string | null
+          tracking_checked_at: string | null
+          tracking_code: string | null
+          tracking_status: string | null
+          ttn_number: string | null
+          updated_at: string
+        }
+        Insert: {
+          carrier?: string
+          cost?: number | null
+          created_at?: string
+          created_by?: string | null
+          destination?: string | null
+          direction?: string
+          due_on?: string | null
+          id?: string
+          notes?: string | null
+          order_id?: string | null
+          paid_on?: string | null
+          payer?: string
+          received_on?: string | null
+          shipped_on?: string | null
+          status?: string
+          team_id: string
+          title: string
+          tracking_changed_at?: string | null
+          tracking_checked_at?: string | null
+          tracking_code?: string | null
+          tracking_status?: string | null
+          ttn_number?: string | null
+          updated_at?: string
+        }
+        Update: {
+          carrier?: string
+          cost?: number | null
+          created_at?: string
+          created_by?: string | null
+          destination?: string | null
+          direction?: string
+          due_on?: string | null
+          id?: string
+          notes?: string | null
+          order_id?: string | null
+          paid_on?: string | null
+          payer?: string
+          received_on?: string | null
+          shipped_on?: string | null
+          status?: string
+          team_id?: string
+          title?: string
+          tracking_changed_at?: string | null
+          tracking_checked_at?: string | null
+          tracking_code?: string | null
+          tracking_status?: string | null
+          ttn_number?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shipments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       site_listing_announcements: {
         Row: {
           announced_at: string

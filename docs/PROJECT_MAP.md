@@ -34,7 +34,8 @@
 | Підрядники, склад зразків | `/contractors`, `/stock/samples` | `ContractorsPage.tsx`, `SampleStockPage.tsx` | — |
 | Дошка доробок (REQ-N) | `/dev/backlog` | `DevRequestsPage.tsx` | `features/devRequests/` |
 | Огляд, стрічка, «Мій хід», сповіщення | `/overview`, `/activity`, `/my-turn`, `/notifications` | `OverviewPage.tsx`, `ActivityPage.tsx`, `MyTurnPage.tsx`, `NotificationsPage.tsx` | `features/overview/`, `features/myTurn/`, `features/inbox/` |
-| Логістика, маркетинг, профіль | `/logistics`, `/marketing`, `/profile` | `LogisticsPage.tsx`, `MarketingPage.tsx`, `ProfilePage.tsx` | — |
+| Логістика (відправки, витрати за місяць) | `/logistics` | `LogisticsPage.tsx` | `features/logistics/` |
+| Маркетинг, профіль | `/marketing`, `/profile` | `MarketingPage.tsx`, `ProfilePage.tsx` | — |
 | Що нового, довідник | `/whats-new`, `/whats-new/features`, `/whats-new/handbook` | `WhatsNewPage.tsx`, `FeaturesPage.tsx`, `HandbookPage.tsx` | `features/features/` |
 | Розробка: релізи, стек, здоров'я | `/dev/releases`, `/dev/stack`, `/dev/health` | `ReleasesPage.tsx`, `StackPage.tsx`, `AdminObservabilityPage.tsx` | `features/stack/`, `features/observability/` |
 | Вхід і запрошення | `/login`, `/enter`, `/invite`, `/reset-password`, `/update-password` | `LoginPage` (у `App.tsx`), `EnterPage.tsx`, `InvitePage.tsx`, `ResetPasswordPage.tsx`, `UpdatePasswordPage.tsx` | `src/auth/AuthProvider.tsx` |

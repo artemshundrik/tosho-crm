@@ -134,7 +134,7 @@ export const MODULE_DEFINITIONS: ModuleDefinition[] = [
   { key: "shipping", label: "До відвантаження", group: "orders", inheritsFrom: "orders" },
 
   { key: "catalog", label: "Каталог", group: "operations" },
-  { key: "logistics", label: "Логістика", group: "operations" },
+  { key: "logistics", label: "Логістика", group: "operations", forcedFor: ownerOrSeo },
   { key: "design", label: "Дизайн", group: "operations" },
   {
     key: "contractors",

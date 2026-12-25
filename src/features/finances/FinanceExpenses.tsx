@@ -128,6 +128,8 @@ import {
   SUBSCRIPTION_BRANDS,
 } from "./subscriptionBrands";
 import { FinanceSkeleton } from "./FinanceSkeleton";
+import { FinanceLogistics } from "./FinanceLogistics";
+import { isLogisticsCategory, useFinanceLogistics } from "./useFinanceLogistics";
 
 type FinanceExpensesProps = {
   teamId: string | null;
@@ -161,6 +163,8 @@ type MonthSection = {
   perMonth: boolean;
   /** Скільки журнальних витрат секції не мають запису за вибраний місяць. */
   missingCount?: number;
+  /** Скільки рядків, коли вони не з реєстру витрат (відправки). */
+  count?: number;
 };
 
 // shiftMonthKey живе в ./monthClose — там же правило «місяць не закритий»,
@@ -496,8 +500,10 @@ export function FinanceExpenses({ teamId, userId, canSeeSensitive }: FinanceExpe
   // Подія в «разом за місяць» входить (це витрачені гроші), але в «регулярну базу»
   // — ні: корпоратив не є щомісячним зобовʼязанням. Тому окремий доданок.
   const eventsTotal = React.useMemo(() => sumMonthly(events), [events, sumMonthly]);
-  const monthTotal = fixedBaseline + eventsTotal + selectedVariableSum;
   const prevMonthKey = shiftMonthKey(selectedMonth, -1);
+  const logistics = useFinanceLogistics(teamId, selectedMonth, prevMonthKey);
+  const monthTotal = fixedBaseline + eventsTotal + selectedVariableSum + logistics.summary.total;
+  const manualLogistics = sumMonthly([...fixed, ...selectedItems].filter((e) => isLogisticsCategory(categoryById.get(e.categoryId ?? ""))));
 
   // Той самий підрахунок, що й для вибраного місяця, тільки за попередній:
   // регулярні — місячною вартістю (змінні — фактом того місяця), плюс події того
@@ -521,8 +527,8 @@ export function FinanceExpenses({ teamId, userId, canSeeSensitive }: FinanceExpe
       (sum, e) => sum + (expenseUahAmount(e, rates) ?? 0),
       0
     );
-    return regular + eventsPrev + variablePrev;
-  }, [visibleExpenses, monthlyFor, prevMonthKey, variableByMonth, rates, entriesForMonth]);
+    return regular + eventsPrev + variablePrev + logistics.prevTotal;
+  }, [visibleExpenses, monthlyFor, prevMonthKey, variableByMonth, rates, entriesForMonth, logistics.prevTotal]);
 
   // Δ% до попереднього місяця; null — якщо порівнювати нема з чим.
   const monthDeltaPct = prevMonthTotal > 0 ? ((monthTotal - prevMonthTotal) / prevMonthTotal) * 100 : null;
@@ -558,6 +564,7 @@ export function FinanceExpenses({ teamId, userId, canSeeSensitive }: FinanceExpe
           : { key: "untagged", label: "Без обʼєкта", legend: "Без обʼєкта", items: group.items, total: group.total, perMonth: true }
       );
     }
+    sections.push(...logistics.sections);
     // Змінні — завжди остання секція, навіть порожня (щоб місяць читався повністю).
     sections.push({
       key: "variable",
@@ -584,7 +591,7 @@ export function FinanceExpenses({ teamId, userId, canSeeSensitive }: FinanceExpe
       }
     }
     return { monthSections: sections, monthBuckets: buckets, sectionColor: colors };
-  }, [services, servicesBaseline, otherByObject, selectedItems, selectedVariableSum, events, eventsTotal, missingEntryIds]);
+  }, [services, servicesBaseline, otherByObject, selectedItems, selectedVariableSum, events, eventsTotal, missingEntryIds, logistics.sections]);
 
   // Розгорнутість секцій: за замовчуванням відкриті, вибір живе в localStorage
   // (ключі динамічні — обʼєкти зʼявляються з даних, тому оверрайди поверх бази).
@@ -1084,9 +1091,9 @@ export function FinanceExpenses({ teamId, userId, canSeeSensitive }: FinanceExpe
 
   return (
     <div className="space-y-4">
-      {loading ? (
+      {loading || logistics.loading ? (
         <FinanceSkeleton variant="stats" />
-      ) : visibleExpenses.length === 0 ? (
+      ) : visibleExpenses.length === 0 && !logistics.hasShipments ? (
         <div className="rounded-xl border border-dashed border-line bg-tint-subtle p-8 text-center">
           <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-background">
             <PiggyBank className="h-5 w-5 text-muted-foreground" />
@@ -1153,14 +1160,16 @@ export function FinanceExpenses({ teamId, userId, canSeeSensitive }: FinanceExpe
                 sectionKey={s.key}
                 colorClass={sectionColor.get(s.key) ?? "bg-muted-foreground/25"}
                 label={s.key === "variable" ? `${s.label} · ${monthLabel(selectedMonth)}` : s.label}
-                count={s.items.length}
+                count={s.count ?? s.items.length}
                 missingCount={s.missingCount}
                 totalText={`${formatOrderMoney(s.total, "UAH")}${s.perMonth ? " / міс" : ""}`}
                 open={isSectionOpen(s.key)}
                 onToggle={() => toggleSection(s.key)}
                 registerEl={registerSectionEl}
               >
-                {s.key === "variable" ? (
+                {s.key === "logistics" ? (
+                  <FinanceLogistics summary={logistics.summary} manualTotal={manualLogistics} />
+                ) : s.key === "variable" ? (
                   s.items.length > 0 ? (
                     <div className="grid gap-2">{s.items.map(renderRow)}</div>
                   ) : (

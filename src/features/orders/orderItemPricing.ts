@@ -33,3 +33,9 @@ export const collectRunsForItem = (
 export const getRunUnitPrice = (run: QuoteRun) => getRunSalePricingFromRun(run).saleUnitPrice ?? 0;
 
 export const getRunLineTotal = (run: QuoteRun) => getRunSalePricingFromRun(run).saleTotal;
+
+/** Закладена логістика замовлення: по одному обраному тиражу на позицію. Жодного тиражу — null, а не нуль. */
+export const getPlannedLogistics = (runs: Array<Pick<QuoteRun, "logistics_cost"> | null>): number | null => {
+  const known = runs.filter((run) => run !== null);
+  return known.length > 0 ? known.reduce((sum, run) => sum + (Number(run.logistics_cost) || 0), 0) : null;
+};

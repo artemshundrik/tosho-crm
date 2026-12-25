@@ -157,6 +157,7 @@ export function useFinanceTaxes(teamId: string | null) {
 }
 
 export type FinanceDerivedOrderInfo = {
+  orderId: string;
   number: string;
   customerName: string;
   total: number;
@@ -177,7 +178,7 @@ export function useFinanceDerivedOrderInfo(teamId: string | null, userId: string
         return new Map<string, FinanceDerivedOrderInfo>(
           records.map((r) => [
             r.quoteId,
-            { number: r.quoteNumber, customerName: r.customerName, total: r.total, currency: r.currency },
+            { orderId: r.id, number: r.quoteNumber, customerName: r.customerName, total: r.total, currency: r.currency },
           ])
         );
       } catch {

@@ -19,7 +19,7 @@ canonical guide, not above it. If a module doc disagrees with code, code wins �
 | Customers & Leads | `/orders/customers` | OrdersCustomersPage | [customers.md](modules/customers.md) | ✅ |
 | Design Workflow | `/design`, `/design/:id` | DesignPage, DesignTaskPage | [design.md](modules/design.md) | ✅ |
 | Orders / Production | `/orders/production`, `/orders/production/:id`, `/orders/ready-to-ship` | OrdersProduction* | [orders-production.md](modules/orders-production.md) | ✅ |
-| Logistics | `/logistics` | LogisticsPage (stub) + quote/order/customer delivery UI | [logistics.md](modules/logistics.md) | ✅ |
+| Logistics | `/logistics` | LogisticsPage (shipments, monthly costs) + quote/order/customer delivery UI | [logistics.md](modules/logistics.md) | ✅ |
 | Catalog | `/catalog/products` | features/catalog | [catalog.md](modules/catalog.md) | ✅ |
 | Contractors | `/contractors` | ContractorsPage | [contractors.md](modules/contractors.md) | ✅ |
 | Sample Stock | `/stock/samples` | SampleStockPage | [sample-stock.md](modules/sample-stock.md) | ✅ |

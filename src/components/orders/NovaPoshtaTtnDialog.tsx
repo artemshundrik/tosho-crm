@@ -584,6 +584,21 @@ export function NovaPoshtaTtnDialog({
         cost: result.cost,
         estimatedDelivery: result.estimatedDelivery,
       });
+      try {
+        const { recordOrderTtn } = await import("@/features/logistics/shipmentQueries");
+        await recordOrderTtn({
+          teamId,
+          orderId,
+          number: result.number,
+          cost: result.cost,
+          payer: cargo.payer === "Sender" ? "company" : "client",
+          title: cargo.description,
+          destination: [recipient.cityName, recipient.warehouseName].filter(Boolean).join(", "),
+        });
+      } catch {
+        // Накладна вже справжня — через список логістики її не відкидаємо.
+        toast.warning("ТТН створено, але в «Логістику» вона не потрапила. Додай її там за номером.");
+      }
       onSaved(result);
       toast.success(`ТТН ${result.number} створено`);
     } catch (error) {
@@ -615,6 +630,12 @@ export function NovaPoshtaTtnDialog({
       if (shownTtn.ref) await deleteNpInternetDocument(shownTtn.ref);
       const { updateOrderNovaPoshtaTtn } = await import("@/features/orders/orderRecords");
       await updateOrderNovaPoshtaTtn({ teamId, orderId, ttn: null });
+      try {
+        const { cancelOrderTtn } = await import("@/features/logistics/shipmentQueries");
+        await cancelOrderTtn({ teamId, orderId, number: shownTtn.number });
+      } catch {
+        toast.warning("ТТН скасовано, але в «Логістиці» вона лишилась. Скасуй її там.");
+      }
       onSaved(null);
       toast.success("ТТН скасовано");
       onOpenChange(false);

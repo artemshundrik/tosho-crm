@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { purchaseCostWithVat } from "@/features/orders/orderPurchases";
 
+import type { Shipment } from "@/features/logistics/shipments";
+
 import { buildFinanceMarginRows } from "./financeMarginRows";
 import type { FinanceExpense, FinanceInvoice, FinancePayment, PaidPurchaseCost } from "./types";
 
@@ -114,6 +116,19 @@ describe("buildFinanceMarginRows", () => {
     expect(rows[0].number).toBe("ZM-1026-0007");
     expect(rows[0].expenses).toBe(300);
     expect(rows[0].margin).toBe(700);
+  });
+
+  it("логістика замовлення зменшує маржу його прорахунку, чужа й клієнтська — ні", () => {
+    const trip = (over: Partial<Shipment>) =>
+      ({ orderId: "o1", payer: "company", status: "received", cost: 150, ...over }) as Shipment;
+    const rows = build({
+      payments: [payment("q1", 1000)],
+      ordersByQuote: new Map([["q1", { number: "ZM-1", customerName: "Замовник", orderId: "o1" }]]),
+      shipments: [trip({}), trip({ payer: "client" }), trip({ status: "cancelled" }), trip({ orderId: null }), trip({ orderId: "o2" })],
+    });
+    expect(rows).toHaveLength(1);
+    expect(rows[0].expenses).toBe(150);
+    expect(rows[0].margin).toBe(850);
   });
 
   it("сума кількох закупок одного прорахунку округлюється до копійок", () => {

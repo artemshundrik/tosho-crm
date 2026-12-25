@@ -98,3 +98,30 @@ test.describe("Дизайн", { tag: "@smoke" }, () => {
     await shot(page, "22-design-created");
   });
 });
+
+test.describe("Логістика", { tag: "@smoke" }, () => {
+  test("відправка створюється, їде й потрапляє у витрати", async ({ page }) => {
+    const title = `Банери ${Date.now().toString().slice(-6)}`;
+    await page.goto("/logistics");
+    await waitForBody(page);
+    await expect(page.getByText("Фартухи, 20 шт")).toBeVisible({ timeout: 30_000 });
+
+    await page.getByRole("button", { name: "Нова відправка" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Додати відправку" }).click();
+    await expect(dialog.getByText("Напиши, що веземо")).toBeVisible();
+    await dialog.getByLabel(/Що веземо/).fill(title);
+    await dialog.getByLabel("Ціна, ₴").fill("321");
+    await dialog.getByRole("button", { name: "Додати відправку" }).click();
+
+    const row = page.locator("tr", { hasText: title });
+    await row.getByRole("button", { name: "Відправлено" }).click();
+    await expect(row.getByText("У дорозі")).toBeVisible();
+    await shot(page, "30-logistics");
+
+    await page.getByRole("tab", { name: "Витрати" }).click();
+    await expect(page.getByText("По замовленнях")).toBeVisible();
+    await expect(page.getByText("Нова пошта").first()).toBeVisible();
+    await shot(page, "31-logistics-costs");
+  });
+});

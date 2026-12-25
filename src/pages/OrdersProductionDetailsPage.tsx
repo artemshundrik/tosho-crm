@@ -133,6 +133,7 @@ import { getDocumentApprovalState, isDocumentCleared } from "@/features/orders/o
 import { OrderApprovalDeskCard } from "@/features/orders/order-details/OrderApprovalDeskCard";
 import { useOrderApprovalFlow } from "@/features/orders/order-details/useOrderApprovalFlow";
 import { IncotermsHint } from "@/features/orders/order-details/IncotermsHint";
+import { OrderShipmentsCard } from "@/features/logistics/OrderShipmentsCard";
 import { OrderDeliveryCard } from "@/features/orders/order-details/OrderDeliveryCard";
 import { OrderDocumentsCard } from "@/features/orders/order-details/OrderDocumentsCard";
 import { OrderMarkSentDialog } from "@/features/orders/order-details/OrderMarkSentDialog";
@@ -727,7 +728,9 @@ export default function OrdersProductionDetailsPage() {
     teamId,
     onRecordPatch: patchRecord,
   });
-  const [activeTab, setActiveTab] = useState<OrderPageTab>("launch");
+  const [activeTab, setActiveTab] = useState<OrderPageTab>(() =>
+    new URLSearchParams(window.location.search).get("tab") === "delivery" ? "delivery" : "launch"
+  );
   const layoutRootRef = useRef<HTMLDivElement>(null);
   useRecordPageHeight(layoutRootRef);
   const threadDockRef = useRef<ThreadDockHandle>(null);
@@ -1587,6 +1590,7 @@ export default function OrdersProductionDetailsPage() {
               />
             ) : null}
             {activeTab === "delivery" ? (
+              <>
               <OrderDeliveryCard
                 record={record}
                 delivery={orderDelivery}
@@ -1594,6 +1598,8 @@ export default function OrdersProductionDetailsPage() {
                 onEditDelivery={() => setDeliveryDialogOpen(true)}
                 onOpenTtn={openTtnDialog}
               />
+              <OrderShipmentsCard key={record.npTtnNumber ?? "none"} record={record} />
+              </>
             ) : null}
           </div>
         </main>
