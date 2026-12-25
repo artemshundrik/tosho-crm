@@ -33,6 +33,8 @@ import {
   type FinancePayment,
   type FinanceTax,
 } from "./types";
+import { useShipments } from "@/features/logistics/useShipments";
+import { logisticsSpent } from "@/features/logistics/shipments";
 import { FinanceSkeleton } from "./FinanceSkeleton";
 
 type FinanceReportsProps = { teamId: string | null; canSeeSensitive: boolean };
@@ -72,6 +74,7 @@ export function FinanceReports({ teamId, canSeeSensitive }: FinanceReportsProps)
   const entitiesQuery = useFinanceLegalEntities(teamId);
   const categoriesQuery = useFinanceExpenseCategories(teamId);
   const entriesQuery = useFinanceExpenseEntries(teamId);
+  const { shipments, loading: shipmentsLoading, error: shipmentsError } = useShipments(teamId);
   // Курс той самий, що в шапці: без нього валютні підписки рахувались як гривневі.
   const rates = useFxRates();
 
@@ -91,7 +94,8 @@ export function FinanceReports({ teamId, canSeeSensitive }: FinanceReportsProps)
     accountsQuery.isPending ||
     entitiesQuery.isPending ||
     categoriesQuery.isPending ||
-    entriesQuery.isPending;
+    entriesQuery.isPending ||
+    shipmentsLoading;
 
   const loadError =
     paymentsQuery.error ??
@@ -100,6 +104,7 @@ export function FinanceReports({ teamId, canSeeSensitive }: FinanceReportsProps)
     taxesQuery.error ??
     accountsQuery.error ??
     entitiesQuery.error ??
+    shipmentsError ??
     null;
   React.useEffect(() => {
     if (loadError) {
@@ -146,7 +151,15 @@ export function FinanceReports({ teamId, canSeeSensitive }: FinanceReportsProps)
   );
 
   const received = React.useMemo(() => visiblePayments.reduce((s, p) => s + paymentUahValue(p), 0), [visiblePayments]);
-  const spent = React.useMemo(() => expenseRows.reduce((s, row) => s + row.uah, 0), [expenseRows]);
+  // Відправки з «Логістики» — окремим рядком: у finance_expenses їх немає.
+  const logistics = React.useMemo(
+    () => logisticsSpent(shipments ?? [], start.slice(0, 7), currentMonth),
+    [shipments, start, currentMonth]
+  );
+  const spent = React.useMemo(
+    () => expenseRows.reduce((s, row) => s + row.uah, 0) + logistics,
+    [expenseRows, logistics]
+  );
   const profit = received - spent;
 
   const receivable = React.useMemo(() => {
@@ -172,7 +185,7 @@ export function FinanceReports({ teamId, canSeeSensitive }: FinanceReportsProps)
   }, [visiblePayments, accountById]);
 
   const categoryName = React.useCallback(
-    (id: string) => (id === "none" ? "Без статті" : categories.find((c) => c.id === id)?.name ?? "Стаття"),
+    (id: string) => (id === "none" ? "Без статті" : id === "shipments" ? "Логістика (відправки)" : categories.find((c) => c.id === id)?.name ?? "Стаття"),
     [categories]
   );
 
@@ -183,8 +196,9 @@ export function FinanceReports({ teamId, canSeeSensitive }: FinanceReportsProps)
       const key = row.expense.categoryId ?? "none";
       map.set(key, (map.get(key) ?? 0) + row.uah);
     }
+    if (logistics > 0) map.set("shipments", logistics);
     return Array.from(map.entries()).sort((a, b) => b[1] - a[1]);
-  }, [expenseRows]);
+  }, [expenseRows, logistics]);
 
   const taxSummary = React.useMemo(() => {
     const inRange = taxes.filter((t) => t.period >= start || range === "all");

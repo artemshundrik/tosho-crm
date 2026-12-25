@@ -68,7 +68,7 @@ NP delivery data through a quote.
 
 ## Gotchas / conservative zones
 
-- **Costs are not in Finances** — `shipments` is not linked to `finance_expenses`; entering the same trips there by hand doubles them.
+- **Finances reads shipment costs live** (`useFinanceLogistics`, `logisticsSpent`, `buildFinanceMarginRows`): Витрати, Звіти, Маржа. Nothing is copied to `finance_expenses`; entering the same trips there by hand doubles them (Витрати warns when the «Логістика» category has manual sums that month).
 - **Planned cost** = `logistics_cost` of the approved run per order item (`getPlannedLogistics`), never the sum of all runs.
 - **Comboboxes are deliberately NOT Radix Popover** — a Radix trigger on `<Input>` intercepted
   pointer/focus and made the field untypeable; they use a hand-rolled absolute dropdown closed

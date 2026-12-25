@@ -21,6 +21,7 @@ import {
 } from "./types";
 import { buildFinanceMarginRows, type MarginOrderInfo } from "./financeMarginRows";
 import { Badge } from "@/components/ui/badge";
+import { useShipments } from "@/features/logistics/useShipments";
 import { FinanceSkeleton } from "./FinanceSkeleton";
 
 type FinanceMarginProps = {
@@ -51,6 +52,8 @@ export function FinanceMargin({ teamId, userId }: FinanceMarginProps) {
   // Закупки під замовлення: збій читання (таблиці ще нема) не блокує маржу — тоді їх просто нема.
   const purchaseCostsQuery = useFinancePaidPurchaseCosts(teamId);
 
+  const { shipments, loading: shipmentsLoading, error: shipmentsError } = useShipments(teamId);
+
   const payments = paymentsQuery.data ?? EMPTY_PAYMENTS;
   const invoices = invoicesQuery.data ?? EMPTY_INVOICES;
   const expenses = expensesQuery.data ?? EMPTY_EXPENSES;
@@ -63,10 +66,11 @@ export function FinanceMargin({ teamId, userId }: FinanceMarginProps) {
     expensesQuery.isPending ||
     orderMetaQuery.isPending ||
     // Без закупок маржа спершу показалася б завищеною, а потім «просіла».
-    purchaseCostsQuery.isPending;
+    purchaseCostsQuery.isPending ||
+    shipmentsLoading;
 
   const loadError =
-    paymentsQuery.error ?? invoicesQuery.error ?? expensesQuery.error ?? orderMetaQuery.error ?? null;
+    paymentsQuery.error ?? invoicesQuery.error ?? expensesQuery.error ?? orderMetaQuery.error ?? shipmentsError ?? null;
   React.useEffect(() => {
     if (loadError) {
       toast.error("Не вдалося завантажити маржу", { description: getErrorMessage(loadError, "") });
@@ -75,8 +79,16 @@ export function FinanceMargin({ teamId, userId }: FinanceMarginProps) {
 
   const rows = React.useMemo(
     () =>
-      buildFinanceMarginRows({ invoices, payments, expenses, purchaseCosts, ordersByQuote, orderMeta }),
-    [invoices, payments, expenses, purchaseCosts, ordersByQuote, orderMeta]
+      buildFinanceMarginRows({
+        invoices,
+        payments,
+        expenses,
+        purchaseCosts,
+        shipments: shipments ?? undefined,
+        ordersByQuote,
+        orderMeta,
+      }),
+    [invoices, payments, expenses, purchaseCosts, shipments, ordersByQuote, orderMeta]
   );
 
   const totals = React.useMemo(() => {
@@ -106,8 +118,8 @@ export function FinanceMargin({ teamId, userId }: FinanceMarginProps) {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Фактична маржа = отримано − витрати (оплачені закупки замовлення з ПДВ + розподілені витрати), по кожному
-        замовленню. Закупка, оплачена з Фінансів як витрата, рахується один раз. Планова маржа (з прорахунку)
+        Фактична маржа = отримано − витрати (оплачені закупки замовлення з ПДВ + розподілені витрати + логістика
+        замовлення), по кожному замовленню. Закупка, оплачена з Фінансів як витрата, рахується один раз. Планова маржа (з прорахунку)
         з'явиться згодом. Сортування — від найгіршої маржі.
       </p>
 

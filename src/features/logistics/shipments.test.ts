@@ -4,6 +4,7 @@ import {
   costMonth,
   emptyShipmentForm,
   groupShipments,
+  logisticsSpent,
   matchesSearch,
   monthLabel,
   orderSpend,
@@ -158,4 +159,15 @@ describe("форма", () => {
 it("пошук знаходить ТТН, набрану з пробілами", () => {
   expect(matchesSearch(["20450000000001"], "2045 0000")).toBe(true);
   expect(matchesSearch(["Чашки", null], "футболки")).toBe(false);
+});
+
+it("витрати за період беруть лише наші відправки цих місяців", () => {
+  const items = [
+    shipment({ cost: 100, shippedOn: "2026-11-30" }),
+    shipment({ cost: 200, shippedOn: "2026-12-01" }),
+    shipment({ cost: 400, shippedOn: "2026-12-02", payer: "client" }),
+    shipment({ cost: 800, shippedOn: "2027-01-02" }),
+  ];
+  expect(logisticsSpent(items, "2026-12", "2026-12")).toBe(200);
+  expect(logisticsSpent(items, "0000-01", "2026-12")).toBe(300);
 });

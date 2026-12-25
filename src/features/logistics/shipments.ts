@@ -231,6 +231,13 @@ export function summarizeMonth(shipments: Shipment[], month: string) {
   };
 }
 
+/** Наші витрати на логістику за місяці від `from` до `to` включно (yyyy-MM). */
+export const logisticsSpent = (shipments: Shipment[], from: string, to: string) =>
+  shipments.reduce((sum, item) => {
+    const month = costMonth(item);
+    return month >= from && month <= to ? sum + ourCost(item) : sum;
+  }, 0);
+
 /** Наші витрати на логістику по кожному замовленню. */
 export function orderSpend(shipments: Shipment[]) {
   const totals = new Map<string, number>();

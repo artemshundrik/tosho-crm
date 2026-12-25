@@ -257,7 +257,7 @@ Practical implication:
 - `ttn_number` is unique per team among non-cancelled rows. The order's main waybill still lives in `orders.np_ttn_*`; `NovaPoshtaTtnDialog` mirrors it here (`recordOrderTtn` / `cancelOrderTtn`).
 - `tracking_*` — last Nova Poshta answer, refreshed when `/logistics` is opened (at most every 30 min per row).
 - RLS: read / insert / update = `is_team_member`; the order must belong to the same team, `created_by` must be the caller; `team_id`, `created_by`, `created_at` are not updatable (column grants). Delete = author or `tosho.can_manage_shipments` (finance access or logistics job roles). No anon.
-- Not linked to `finance_expenses`: do not enter the same trips in Finances by hand.
+- Not copied to `finance_expenses`: Finances (Витрати, Звіти, Маржа) sums these rows live, so do not enter the same trips there by hand.
 
 ### Order purchases ([scripts/order-purchases.sql](/Users/artem/Projects/tosho-crm/scripts/order-purchases.sql), REQ-56 c7, c9–c12; spec [order-economics-design](/Users/artem/Projects/tosho-crm/docs/superpowers/specs/2026-10-22-order-economics-design.md))
 

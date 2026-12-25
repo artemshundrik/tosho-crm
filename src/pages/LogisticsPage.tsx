@@ -28,6 +28,7 @@ import {
   availableMonths,
   groupShipments,
   matchesSearch,
+  ourCost,
   monthLabel,
   summarizeMonth,
   type Shipment,
@@ -186,7 +187,11 @@ export default function LogisticsPage() {
             <ToolbarMeta
               count={filtered.length}
               unit={["відправка", "відправки", "відправок"]}
-              extra={`${formatOrderMoney(monthTotal, "UAH")} цього місяця`}
+              extra={
+                activeFilters > 0 || Boolean(search)
+                  ? `на ${formatOrderMoney(filtered.reduce((sum, item) => sum + ourCost(item), 0), "UAH")}`
+                  : `${formatOrderMoney(monthTotal, "UAH")} цього місяця`
+              }
               onReset={resetFilters}
               showReset={activeFilters > 0 || Boolean(search)}
               loading={loading}
@@ -195,7 +200,7 @@ export default function LogisticsPage() {
         }
       />
     );
-  }, [tab, tabs, isNarrow, month, months, activeFilters, openNew, ready, search, direction, carrier, filtered.length, monthTotal, resetFilters, loading]);
+  }, [tab, tabs, isNarrow, month, months, activeFilters, openNew, ready, search, direction, carrier, filtered, monthTotal, resetFilters, loading]);
   usePageHeaderActions(headerActions, [headerActions]);
 
   const advance = async (item: Shipment) => {

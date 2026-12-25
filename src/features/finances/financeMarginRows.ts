@@ -8,8 +8,9 @@ import {
   type OrderType,
   type PaidPurchaseCost,
 } from "./types";
+import { orderSpend, type Shipment } from "@/features/logistics/shipments";
 
-export type MarginOrderInfo = { number: string; customerName: string };
+export type MarginOrderInfo = { number: string; customerName: string; orderId?: string };
 
 export type MarginRow = {
   /** `quoteId`; для замовлення без прорахунку — його `orderId` (ним же ключуються платежі й рахунки). */
@@ -28,7 +29,8 @@ const kopecks = (value: number) => Math.round(value * 100) / 100;
 /**
  * Рядки маржі по замовленнях.
  *
- * Витрати рядка = вартість із ПДВ оплачених закупок + розподіли звичайних витрат.
+ * Витрати рядка = вартість із ПДВ оплачених закупок + розподіли звичайних витрат +
+ * логістика замовлення (наші відправки з ціною, розділ «Логістика»).
  * Витрата, що виросла із закупки (`expenseId` є серед `purchaseCosts`), у розподілах
  * ігнорується: інакше та сама закупка порахувалась би двічі — раз із рядка закупки,
  * раз із розподілу її витрати на той самий прорахунок.
@@ -38,10 +40,11 @@ export function buildFinanceMarginRows(params: {
   payments: FinancePayment[];
   expenses: FinanceExpense[];
   purchaseCosts: PaidPurchaseCost[];
+  shipments?: Shipment[];
   ordersByQuote: Map<string, MarginOrderInfo>;
   orderMeta?: Map<string, Pick<FinanceOrderMeta, "orderType">>;
 }): MarginRow[] {
-  const { invoices, payments, expenses, purchaseCosts, ordersByQuote, orderMeta } = params;
+  const { invoices, payments, expenses, purchaseCosts, shipments, ordersByQuote, orderMeta } = params;
   const byKey = new Map<string, MarginRow>();
 
   const ensure = (quoteId: string, fallbackNumber?: string): MarginRow => {
@@ -82,6 +85,14 @@ export function buildFinanceMarginRows(params: {
     if (purchaseExpenseIds.has(exp.id)) continue;
     for (const alloc of exp.allocations) {
       ensure(alloc.quoteId).expenses += alloc.amount;
+    }
+  }
+  if (shipments?.length) {
+    // Відправка знає id замовлення, а рядок ключується прорахунком.
+    const spentByOrder = orderSpend(shipments);
+    for (const [quoteId, order] of ordersByQuote) {
+      const spent = order.orderId ? spentByOrder.get(order.orderId) : undefined;
+      if (spent) ensure(quoteId).expenses += spent;
     }
   }
 
