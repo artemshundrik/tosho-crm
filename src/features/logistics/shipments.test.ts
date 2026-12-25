@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   attentionReason,
+  clearTtnFill,
   costMonth,
   emptyShipmentForm,
+  fillFromTtn,
   groupShipments,
   logisticsSpent,
   matchesSearch,
   monthLabel,
+  npDay,
   orderSpend,
   previousMonth,
   shipmentsToTrack,
@@ -170,4 +173,53 @@ it("витрати за період беруть лише наші відпра
   ];
   expect(logisticsSpent(items, "2026-12", "2026-12")).toBe(200);
   expect(logisticsSpent(items, "0000-01", "2026-12")).toBe(300);
+});
+
+describe("заповнення за номером ТТН", () => {
+  const info = {
+    statusCode: "9",
+    cost: 95,
+    payerType: "Sender",
+    destination: "Львів, Відділення №12",
+    description: "Чашки",
+    shippedAt: "20-12-2026 10:15:00",
+    actualDelivery: "2026-12-22 14:00:00",
+  };
+  const empty = emptyShipmentForm(TODAY);
+
+  it("підставляє ціну, адресу, стан і дати", () => {
+    expect(fillFromTtn(empty, info, TODAY).form).toMatchObject({
+      title: "Чашки",
+      destination: "Львів, Відділення №12",
+      cost: 95,
+      payer: "company",
+      status: "received",
+      shippedOn: "2026-12-20",
+      receivedOn: "2026-12-22",
+    });
+  });
+
+  it("вписане руками не перетирає", () => {
+    const typed = { ...empty, title: "Моє", destination: "Київ", cost: 0 };
+    expect(fillFromTtn(typed, info, TODAY).form).toMatchObject({ title: "Моє", destination: "Київ", cost: 0 });
+  });
+
+  it("платника визначає за напрямом", () => {
+    const byRecipient = { ...info, payerType: "Recipient" };
+    expect(fillFromTtn(empty, byRecipient, TODAY).form.payer).toBe("client");
+    expect(fillFromTtn({ ...empty, direction: "supplier" }, byRecipient, TODAY).form.payer).toBe("company");
+    expect(fillFromTtn({ ...empty, direction: "supplier" }, info, TODAY).form.payer).toBe("client");
+  });
+
+  it("коли номер виправили, прибирає лише підставлене", () => {
+    const { form, fill } = fillFromTtn(empty, info, TODAY);
+    expect(clearTtnFill(form, fill)).toEqual(empty);
+    expect(clearTtnFill({ ...form, cost: 120 }, fill).cost).toBe(120);
+  });
+
+  it("дати НП читає в усіх форматах, майбутні й порожні відкидає", () => {
+    expect(npDay("10:00 25.12.2026", TODAY)).toBe("2026-12-25");
+    expect(npDay("0001-01-01 00:00:00", TODAY)).toBe("");
+    expect(npDay("2027-01-01", TODAY)).toBe("");
+  });
 });

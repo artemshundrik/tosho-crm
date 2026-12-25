@@ -4,6 +4,7 @@ import type { Database } from "@/lib/database.types";
 import {
   normalizeTtn,
   shipmentsToTrack,
+  isPaidByOther,
   statusFromNpCode,
   type Shipment,
   type ShipmentForm,
@@ -128,6 +129,13 @@ export async function refreshTracking(shipments: Shipment[], today: string): Pro
         tracking_status: result.status || null,
         tracking_code: result.statusCode || null,
         ...(changed ? { tracking_changed_at: nowIso } : {}),
+        // Платник не збігається — ціну не чіпаємо, інакше чужа доставка піде в наші витрати.
+        ...(item.cost === null &&
+        result.cost !== null &&
+        !(item.payer === "company" && isPaidByOther(item.direction, result.payerType))
+          ? { cost: result.cost }
+          : {}),
+        ...(!item.destination && result.destination ? { destination: result.destination.slice(0, 500) } : {}),
         // Той самий код удруге стан не перетирає: людина могла поправити його руками.
         ...(changed && status !== item.status
           ? {
