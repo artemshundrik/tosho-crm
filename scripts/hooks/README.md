@@ -103,8 +103,12 @@ git config core.hooksPath
 
 ## pre-push — перевірки коду (блокують)
 
-Перед пушем ганяє **сімнадцять** перевірок і **зупиняє пуш**, якщо хоч одна
-впала. Часи заміряні 29.08.2026 на цій машині, після переїзду на oxlint (REQ-208):
+Перед пушем ганяє **двадцять шість** перевірок (станом на 14.12.2026 — дев'ять
+додались після 29.08.2026 разом із картою CRM, aудитом RPC/типів бази й
+ратчетами дизайн-токенів) і **зупиняє пуш**, якщо хоч одна впала. Часи для
+перших сімнадцяти заміряні 29.08.2026 на машині автора, після переїзду на
+oxlint (REQ-208); решта (²) — 14.12.2026 у хмарній сесії й можуть не збігатися
+з тією самою машиною:
 
 | Перевірка | Команда | ~час |
 |---|---|---|
@@ -116,22 +120,34 @@ git config core.hooksPath
 | ключі фіч | `npm run check:feature-keys` | 0.1 с |
 | реєстр поверхонь | `npm run check:page-surfaces` | 0.1 с |
 | копії спільних модулів | `npm run check:duplicate-singletons` | 0.1 с |
+| читачі правил | `npm run check:rule-readers` | 0.05 с |
 | заглушки правил хуків | `node scripts/check-hook-disables.mjs` | 0.1 с |
-| читачі правил | `node scripts/check-rule-readers.mjs` | 0.05 с |
+| перевизначення контролів ² | `node scripts/check-control-overrides.mjs` | ~1 с |
+| сирі таблиці ² | `node scripts/check-raw-tables.mjs` | 0.1 с |
+| шкала тексту ² | `node scripts/check-type-scale.mjs` | 0.1 с |
+| ролі ліній ² | `node scripts/check-line-tokens.mjs` | 0.2 с |
+| прозорості токенів ² | `node scripts/check-token-alpha.mjs` | 0.3 с |
 | розростання файлів | `node scripts/check-file-growth.mjs` | 0.05 с |
 | розмір інструкцій | `node scripts/check-instruction-size.mjs` | 0.05 с |
+| карта CRM ² | `node scripts/check-project-map.mjs` | 0.05 с |
 | знімок стеку | `node scripts/check-stack-snapshot.mjs` | 0.03 с |
+| eval-сценарії ² | `node scripts/check-eval-cases.mjs` | 0.05 с |
 | версія Node | `node scripts/check-node-version.mjs` | 0.02 с |
 | адреси кронів ¹ | `node scripts/check-cron-endpoints.mjs` | 0.7 с |
+| виклики RPC ¹ ² | `node scripts/check-rpc-contracts.mjs` | ~2.5 с |
 | захист БД ¹ | `node scripts/check-db-guards.mjs` | 2.2 с |
+| типи бази ¹ ² | `node scripts/db-types-sync.mjs` | ~2.5 с |
 | SQL-журнал ¹ | `node scripts/check-sql-journal.mjs` | 0.6 с |
 
-¹ Дивиться в ЖИВУ базу через `BACKUP_DB_URL` із `.env.backup`. Немає доступу
-(CI, свіжий клон, чужа машина) — перевірка мовчки пропускається.
+¹ Дивиться в ЖИВУ базу через `BACKUP_DB_URL` із `.env.backup` (або лише на
+читання через `CLAUDE_RO_TOKEN` у хмарних сесіях). Немає доступу (CI, свіжий
+клон, чужа машина) — перевірка мовчки пропускається.
 
-Разом **11 секунд**. Було майже дві хвилини, з яких 88 с їв ESLint. Падіння
-однієї перевірки не зупиняє решту — усі проблеми видно за один прогін, а не по
-черзі.
+Рядки без ² сумарно давали **11 секунд** на машині автора 29.08.2026 (було
+майже дві хвилини, з яких 88 с їв ESLint). Дев'ять пізніших перевірок додають
+до цього ще кілька секунд — зведений час усіх двадцяти шести на тій самій
+машині не переміряно. Падіння однієї перевірки не зупиняє решту — усі
+проблеми видно за один прогін, а не по черзі.
 
 **Чого тут більше немає: борг перед React Compiler.** Ця перевірка коштує 90 с
 і швидшою не стає — це прохід компілятора всередині `eslint-plugin-react-hooks`,
