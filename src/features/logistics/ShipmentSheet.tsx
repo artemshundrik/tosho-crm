@@ -41,6 +41,7 @@ import {
   normalizeTtn,
   shipmentToForm,
   validateShipment,
+  withDirection,
   withStatus,
   type Shipment,
   type ShipmentForm,
@@ -56,7 +57,7 @@ const orderTitle = (record: DerivedOrderRecord) => {
   return record.items.length > 0 ? [items.name, items.qty].filter(Boolean).join(", ") : "";
 };
 
-type TtnLookup = { number: string; state: "idle" | "loading" | "filled" | "noCost" | "unknown" | "failed"; fill: TtnFill };
+type TtnLookup = { number: string; state: "idle" | "loading" | "filled" | "noCost" | "unknown" | "failed"; fill: TtnFill; payerType?: string };
 const NO_LOOKUP: TtnLookup = { number: "", state: "idle", fill: {} };
 
 const TTN_HINTS: Record<TtnLookup["state"], string> = {
@@ -143,7 +144,7 @@ export function ShipmentSheet({
     }
     const result = fillFromTtn(current.form, info, kyivDay());
     setForm(result.form);
-    setTtn({ number, state: result.form.cost === null ? "noCost" : "filled", fill: result.fill });
+    setTtn({ number, state: result.form.cost === null ? "noCost" : "filled", fill: result.fill, payerType: info.payerType });
   };
 
   const orderRefs = useMemo(
@@ -206,6 +207,12 @@ export function ShipmentSheet({
         <Select
           value={form[key]}
           onValueChange={(value) => {
+            if (key === "direction") {
+              const next = withDirection(form, value as ShipmentForm["direction"], ttn.payerType ?? "", ttn.fill);
+              setForm(next.form);
+              setTtn((lookup) => ({ ...lookup, fill: next.fill }));
+              return;
+            }
             const next = { ...form, [key]: value as ShipmentForm[K] };
             setForm(next);
             void lookupTtn(next);

@@ -118,17 +118,18 @@ describe("buildFinanceMarginRows", () => {
     expect(rows[0].margin).toBe(700);
   });
 
-  it("логістика замовлення зменшує маржу його прорахунку, чужа й клієнтська — ні", () => {
+  it("логістика всіх замовлень прорахунку зменшує його маржу, клієнтська — ні, невідоме замовлення не губиться", () => {
     const trip = (over: Partial<Shipment>) =>
       ({ orderId: "o1", payer: "company", status: "received", cost: 150, ...over }) as Shipment;
     const rows = build({
       payments: [payment("q1", 1000)],
-      ordersByQuote: new Map([["q1", { number: "ZM-1", customerName: "Замовник", orderId: "o1" }]]),
-      shipments: [trip({}), trip({ payer: "client" }), trip({ status: "cancelled" }), trip({ orderId: null }), trip({ orderId: "o2" })],
+      ordersByQuote: new Map([["q1", { number: "ZM-1", customerName: "Замовник", orderIds: ["o1", "o2"] }]]),
+      shipments: [trip({}), trip({ payer: "client" }), trip({ status: "cancelled" }), trip({ orderId: null }), trip({ orderId: "o2", cost: 50 }), trip({ orderId: "o9", cost: 7 })],
     });
-    expect(rows).toHaveLength(1);
-    expect(rows[0].expenses).toBe(150);
-    expect(rows[0].margin).toBe(850);
+    expect(rows.map((row) => [row.key, row.expenses, row.margin])).toEqual([
+      ["o9", 7, -7],
+      ["q1", 200, 800],
+    ]);
   });
 
   it("сума кількох закупок одного прорахунку округлюється до копійок", () => {

@@ -92,6 +92,10 @@ Entering a number there asks `TrackingDocument.getStatusDocuments` and fills onl
 was auto-filled, never what was typed. The periodic refresh adds a missing cost/destination too, but
 skips the cost when Nova Poshta names the other side as payer.
 
+Rules worth keeping: dates come from Nova Poshta, not from the day the page was opened (they decide
+the cost month); the refresh writes only if `updated_at` is unchanged and never moves a shipment back
+to `to_send`; the form saves only changed fields; margin sums the shipments of every order of a quote.
+
 ## Known issues
 
 - No entry in `docs/AUDIT-2026-07-11.md` for this module (Phase 1 post-dates it). Open latent

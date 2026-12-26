@@ -157,7 +157,8 @@ export function useFinanceTaxes(teamId: string | null) {
 }
 
 export type FinanceDerivedOrderInfo = {
-  orderId: string;
+  /** Усі замовлення прорахунку: решту позицій можуть замовити окремо. */
+  orderIds: string[];
   number: string;
   customerName: string;
   total: number;
@@ -175,12 +176,17 @@ export function useFinanceDerivedOrderInfo(teamId: string | null, userId: string
     queryFn: async () => {
       try {
         const records = await loadDerivedOrders(teamId as string, userId);
-        return new Map<string, FinanceDerivedOrderInfo>(
-          records.map((r) => [
-            r.quoteId,
-            { orderId: r.id, number: r.quoteNumber, customerName: r.customerName, total: r.total, currency: r.currency },
-          ])
-        );
+        const byQuote = new Map<string, FinanceDerivedOrderInfo>();
+        for (const r of records) {
+          byQuote.set(r.quoteId, {
+            orderIds: [...(byQuote.get(r.quoteId)?.orderIds ?? []), r.id],
+            number: r.quoteNumber,
+            customerName: r.customerName,
+            total: r.total,
+            currency: r.currency,
+          });
+        }
+        return byQuote;
       } catch {
         return new Map<string, FinanceDerivedOrderInfo>();
       }
